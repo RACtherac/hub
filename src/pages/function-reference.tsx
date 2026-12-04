@@ -65,14 +65,14 @@ const PROJECTS: Project[] = [
       {
         name: "SiteBackup()",
         description: "'Export all data' and 'Import all data' buttons that save or restore everything every project keeps in localStorage.",
-        detail: "Export builds a backup with buildBackup(localStorage) and downloads it as hub-backup-YYYY-MM-DD.json, or says 'Nothing saved yet' when storage is empty. Import reads the chosen file, checks it with parseBackup(), asks with window.confirm which projects will be replaced (projects not in the file are left alone), then writes it with restoreBackup(). The file input is reset after each pick so the same file can be chosen twice. Results and errors show in a status line, with a full browser storage reported as 'The browser's storage is full.'",
+        detail: "The home page shows 'Last backup: 12 days ago' (or 'Never backed up') from backupReminder(), turning to the accent colour with the Export button highlighted after 14 days. Export builds a backup with buildBackup(localStorage) and downloads it as hub-backup-YYYY-MM-DD.json, or says 'Nothing saved yet' when storage is empty. Import reads the chosen file, checks it with parseBackup(), asks with window.confirm which projects will be replaced (projects not in the file are left alone), then writes it with restoreBackup(). A successful export saves its date under hub-last-backup. The file input is reset after each pick so the same file can be chosen twice. Results and errors show in a status line, with a full browser storage reported as 'The browser's storage is full.'",
         file: "src/components/SiteBackup.tsx",
-        state: ["message: { text: string; error?: boolean } | null"],
+        state: ["message: { text: string; error?: boolean } | null", "lastBackup: string | null", "hasData: boolean"],
       },
       {
         name: "Site backup (buildBackup() / parseBackup() / restoreBackup())",
         description: "Bundles every localStorage key into one versioned JSON file and writes it back, tagging each key with its project.",
-        detail: "PROJECT_KEYS maps each known key (army-builder-saves, warhammer-game-tracker, whk-dice-tester-v1, project-tree-data, dm-screen-v1 and so on) to a project name, and unknown keys are still exported under 'Other'. buildBackup() reads every non-empty key in sorted order and keeps the value as parsed JSON only when it writes back to exactly the same string, otherwise as text, so restoring never changes a value. summarizeBackup() counts keys per project. parseBackup() throws a readable error for invalid JSON, a file that isn't a hub backup, a newer backup version or a damaged entry. restoreBackup() writes every key in the backup and leaves other keys alone. The functions take a small KeyValueStore interface instead of Storage, so siteBackup.test.ts can pass a plain object.",
+        detail: "PROJECT_KEYS maps each known key (army-builder-saves, army-builder-settings, army-builder-custom-images, miniature-paint-records, warhammer-game-tracker, whk-dice-tester-v1, project-tree-data, dm-screen-v1 and so on) to a project name, and unknown keys are still exported under 'Other'. buildBackup() reads every non-empty key in sorted order and keeps the value as parsed JSON only when it writes back to exactly the same string, otherwise as text, so restoring never changes a value. summarizeBackup() counts keys per project. parseBackup() throws a readable error for invalid JSON, a file that isn't a hub backup, a newer backup version or a damaged entry. restoreBackup() writes every key in the backup and leaves other keys alone. hub-last-backup (LAST_BACKUP_KEY) is never exported or restored, so importing an old file doesn't reset the reminder. hasSavedData() says whether there's anything to back up, and backupReminder() counts calendar days since the last export (BACKUP_REMINDER_DAYS = 14). The functions take a small KeyValueStore interface instead of Storage, so siteBackup.test.ts can pass a plain object.",
         file: "src/utils/siteBackup.ts",
       },
       {
@@ -154,10 +154,11 @@ const PROJECTS: Project[] = [
     label: "Warhammer Army Builder",
     tag: "tool",
     route: "/warhammer-army-builder",
-    description: "Army list creator for Warhammer 40K — pick a faction, build a roster, attach characters, select wargear, search units, and track points against a configurable limit.",
+    description: "Army list creator for Warhammer 40K — pick a faction, build a roster, attach characters, select wargear, search units, and track points against a configurable limit. Unit and character pictures can be swapped for photos of your own painted minis from the Paint Tracker, or for uploaded pictures.",
     tree: {
       name: "ArmyBuilder()",
       children: [
+        { name: "CustomImagesManager()" },
         {
           name: "UnitCard()",
           children: [
@@ -182,15 +183,31 @@ const PROJECTS: Project[] = [
       "Export army list to PDF or a printable format for use at the table.",
       "Add a faction comparison view showing all units side-by-side across two factions.",
       "Allow sharing an army via a URL (encode the army as a query string or short ID).",
-      "Add images to more units — currently many use a placeholder.",
+      "Add images to more units — currently many use a placeholder (players can now use their own photos instead, see CustomImagesManager()).",
+      "Let a unit's own picture change with the model count, like the default art's image5 / image10 fields.",
+      "Offer a crop and zoom step when uploading a picture, so the model sits nicely in the card frame.",
     ],
     functions: [
       {
         name: "ArmyBuilder()",
         description: "Main page. Orchestrates faction picker, army save manager, unit roster, and points tracking.",
-        detail: "The root component for the army builder. Manages a list of ArmyUnit objects (one per unit card) in state. Handles the faction selector which filters the unit/character lists. Reads and writes armies to localStorage as JSON for save/load. Computes the running points total by summing all unit costs, wargear costs, and character costs. Provides the sidebar unit picker (filtered by faction) and the main army list area.",
+        detail: "The root component for the army builder. Manages a list of ArmyUnit objects (one per unit card) in state. Handles the faction selector which filters the unit/character lists. Reads and writes armies to localStorage as JSON for save/load. Computes the running points total by summing all unit costs, wargear costs, and character costs. Provides the sidebar unit picker (filtered by faction) and the main army list area. The units and characters from useWarhammerData() are first passed through withCustomImage() when the 'Use my own images' setting is on, so every card, picker and modal shows the player's own pictures without knowing about them. Painted minis are re-read from the Paint Tracker's storage when the window regains focus or another tab changes storage. The Settings modal has a '// your images' section with the 'Use my own images' and 'Match painted minis by name' toggles and a button that opens CustomImagesManager() for the selected faction. With 'Show painting progress' on, the header shows a 'Painted x / y' model count and bar next to the points, from armyProgress() over every unit, attached character and standalone character; its tooltip lists every unit with its painted count and the mini it counts (e.g. 'Intercessor Squad: 1 / 10 (from Single man)'), from progressBreakdown(), then how many units are finished.",
         file: "src/components/Warhammer/Armybuilder/Armybuilder.tsx",
-        state: ["selectedFaction: string", "armyUnits: ArmyUnit[]", "savedArmies: SavedArmy[]", "totalPoints: number"],
+        state: ["selectedFaction: string", "armyUnits: ArmyUnit[]", "savedArmies: SavedArmy[]", "totalPoints: number", "customImages: CustomImages", "paintedMinis: PaintedMini[]", "imagesOpen: boolean"],
+      },
+      {
+        name: "CustomImagesManager()",
+        description: "Modal for choosing each unit's and character's picture: automatic, a Paint Tracker photo, an uploaded picture, or the default art.",
+        detail: "Lists the selected faction's units and characters with a 64px thumbnail and a status line ('Your uploaded picture', 'Paint Tracker: name (matched by name)' or 'Default art'). A search box filters by name, and 'Only units in my army' (ticked by default when the army has units) limits the list to the current roster. Each row has a select of the painted minis that have a photo, with the name match first and marked ★ and each mini's model and painted counts, an Upload button that shrinks the file with shrinkImage() and saves it, and a Reset button that clears the choice. The header counts how many entries use the player's own picture. It warns when 'Use my own images' is off, links to the Paint Tracker when there are no minis with photos, and shows an error when the browser's storage is full (onChange returns false). A Paint Tracker status also shows the mini's model and painted counts, and when that count differs from what the entry fields in the army (characters are always one model) an amber warning from modelMismatch() says how many models count as painted.",
+        file: "src/components/Warhammer/CustomImages/CustomImagesManager.tsx",
+        props: ["factionLabel: string", "entries: ImageEntry[]", "armyModels: Map<string, number>", "custom: CustomImages", "onChange: (next: CustomImages) => boolean", "minis: PaintedMini[]", "autoMatch: boolean", "knownFactions: string[]", "enabled: boolean", "onClose: () => void"],
+        state: ["search: string", "onlyArmy: boolean", "error: string | null", "uploadFor: string | null"],
+      },
+      {
+        name: "Custom images (resolveImage() / findMatchingMini() / withCustomImage() / shrinkImage())",
+        description: "Decides which picture a unit or character shows, and links Paint Tracker photos to units by name.",
+        detail: "Choices are saved under army-builder-custom-images as { [unitId]: { source: 'paint', recordId } | { source: 'upload', image } }, and painted minis are read from miniature-paint-records (only those with a photo). resolveImage() picks an uploaded picture first, then a chosen Paint Tracker mini (if it still exists), then an automatic match, then the default art. findMatchingMini() compares names with normalizeName() (lower case, accents stripped, letters and digits only) and ignores a plural 's' and a trailing 'Squad', so 'Intercessors' matches 'Intercessor Squad'. A mini whose faction field names another army is skipped; the longest army name in the text wins, so 'Chaos Space Marines' isn't read as 'Space Marines', while a chapter name like 'Ultramarines' still matches. withCustomImage() returns a copy with the new image and customImage: true, dropping imageCredit and the per-model-count images. shrinkImage() scales an upload to at most 640px and saves it as WebP so it fits in localStorage. Tested in customImages.test.ts.",
+        file: "src/utils/customImages.ts",
       },
       {
         name: "ArmyBuilderPage()",
@@ -243,7 +260,7 @@ const PROJECTS: Project[] = [
       {
         name: "UnitImage()",
         description: "Faction-tinted unit portrait card with image or placeholder.",
-        detail: "Selects the correct image field from the unit based on the current model count (image3, image5, image6, image10, image20, or image). Applies a CSS filter tinted to the faction's colour. Falls back to a styled placeholder with the unit's initials if no image is set. Used inside UnitCard as the visual thumbnail. Image box sizes: unit frame 280×260px (img 240px wide), attached character frame 200×200px (img 180px wide), standalone CharacterCard frame 280×260px (img 240px wide). Recommended image resolution: 480×480px minimum (square, PNG).",
+        detail: "Selects the correct image field from the unit based on the current model count (image3, image5, image6, image10, image20, or image). Applies a CSS filter tinted to the faction's colour. Falls back to a styled placeholder with the unit's initials if no image is set. Used inside UnitCard as the visual thumbnail. Image box sizes: unit frame 280×260px (img 240px wide), attached character frame 200×200px (img 180px wide), standalone CharacterCard frame 280×260px (img 240px wide). Recommended image resolution: 480×480px minimum (square, PNG). A player's own picture (unit.customImage) is shown 240px tall with object-fit: contain, anchored to the bottom, so photos of any shape fit the frame.",
         file: "src/components/Warhammer/UnitImage/UnitImage.tsx",
         props: ["unit: Unit", "modelCount: number", "faction: string"],
       },
@@ -254,7 +271,7 @@ const PROJECTS: Project[] = [
     label: "Mini Paint Tracker",
     tag: "tool",
     route: "/paint-tracker",
-    description: "Gallery and editor for recording miniature paint recipes — colours, layers, and notes for each model. Supports drag-and-drop between paint groups, JSON export, and PDF export.",
+    description: "Gallery and editor for recording miniature paint recipes — colours, layers, and notes for each model. Tracks unit type and how far each model has got (built, primed, base coated, painted, based), with a progress panel, a painting goal and a weekly chart. Supports drag-and-drop between paint groups, JSON export, and PDF export.",
     tree: {
       name: "PaintTracker()",
       children: [
@@ -265,14 +282,36 @@ const PROJECTS: Project[] = [
     },
     improvements: [
       "Tag recipes by colour scheme, army, or difficulty so they're easier to find.",
+      "Show on each mini which Army Builder units use its photo, with a link to change it.",
+      "Mark a mini as painted on a chosen date, so a backlog can be added to the weekly chart.",
+      "Fill in the unit type and model count from the Army Builder's unit data when the name matches a unit.",
     ],
     functions: [
       {
         name: "PaintTracker()",
         description: "Single-component page managing Gallery, Detail, and Editor views.",
-        detail: "Manages three internal views in one component using a view state variable. Gallery shows a responsive grid of all saved recipes loaded from localStorage. Clicking a recipe transitions to Detail view (read-only display of colours, layers, and notes). From Detail, clicking Edit transitions to the Editor view where the user can update or delete the recipe. Saving in the Editor writes back to localStorage and returns to Gallery. New recipes start from a blank template in the Editor.",
+        detail: "Manages three internal views in one component using a view state variable. Gallery shows a responsive grid of all saved recipes loaded from localStorage. Clicking a recipe transitions to Detail view (read-only display of colours, layers, and notes). From Detail, clicking Edit transitions to the Editor view where the user can update or delete the recipe. Saving in the Editor writes back to localStorage and returns to Gallery. New recipes start from a blank template in the Editor. A hint under the Miniature Name field explains that a mini named after its unit (e.g. 'Intercessors') has its photo used in the Army Builder automatically. Each mini also has a Unit Type (Character, Battleline, Infantry, Vehicle, Monster, Mounted, Beast, Swarm, Fortification, Other), Models in Unit and a stage editor: how many models are Built, Primed, Base coated, Painted and Based, each with − / + and 'all' (raising a stage raises the ones before it, lowering one lowers the ones after). The same stage editor sits on the detail view and saves straight away. The gallery opens with a '// painting progress' panel: models painted out of the total, units finished, a stage bar with a legend of every stage's total, and one tile per unit type that filters the gallery when clicked. Below it, GoalPanel() shows the goal and the weekly chart. Every change to an existing mini's painted count is logged with withChange(); adding a new mini isn't, since it's often one painted long ago. Cards show 'x / y painted' (or '✓ painted') with a stage bar and a +1 button that raises the Painted stage, and the search also matches mini names.",
         file: "src/pages/paint-tracker.tsx",
-        state: ["view: 'gallery' | 'detail' | 'editor'", "recipes: PaintRecipe[]", "selectedRecipe: PaintRecipe | null"],
+        state: ["view: 'gallery' | 'detail' | 'editor'", "recipes: PaintRecipe[]", "selectedRecipe: PaintRecipe | null", "typeFilter: string | null", "history: HistoryEntry[]", "goal: PaintGoal | null"],
+      },
+      {
+        name: "Painting progress (recordStages() / setStage() / collectionProgress() / armyProgress())",
+        description: "Painting stages per mini, and painted-model counts across the Paint Tracker, per unit type, and for an army in the Army Builder.",
+        detail: "STAGES lists Built, Primed, Base coated, Painted and Based in order. recordStages() reads a mini's stages, clamped to its model count (missing or below one counts as one) and kept in order so a later stage never has more models than an earlier one; a mini saved before stages existed counts its modelsPainted at every stage. setStage() changes one stage and raises earlier ones or lowers later ones to keep the order. stageSegments() splits the models by their furthest stage for a stacked bar. recordModels() returns the model count and the Painted stage, which is what 'painted' means everywhere; records also keep modelsPainted equal to it for older code and backups. collectionProgress() totals models, painted models, units and finished units, overall and per unit type in UNIT_TYPES order (untyped minis under 'Other'), plus every stage's total. armyProgress() takes the army's units and characters with their model counts and links each to a Paint Tracker mini: the one picked for it under Army Builder → Your images, or else the mini named after it (findMatchingMini() from customImages.ts, photo or not). A mini counts at most as many painted models as the army fields. loadProgressRecords() reads every record from miniature-paint-records. armyProgress() also returns per-entry details (painted, models, the mini's name), which progressBreakdown() turns into one tooltip line per unit. modelMismatch() returns a warning when a mini's model count differs from the unit's, saying how many models count as painted. Tested in paintProgress.test.ts.",
+        file: "src/utils/paintProgress.ts",
+      },
+      {
+        name: "Painting history and goal (withChange() / goalProgress() / weeklyTotals())",
+        description: "Logs every change to a mini's painted count, and counts it against a goal of models per week or month.",
+        detail: "The log is saved under paint-tracker-history as { date, recordId, painted } entries, painted being the change (negative when a count was corrected down), and keeps the latest 5000. withChange() returns the history with a new entry, or the same array when the count didn't move. The goal is saved under paint-tracker-goal as { models, period: 'week' | 'month' }. Weeks start on Monday (startOfWeek()), in local time. goalProgress() sums the net change since the start of this week or month, never below zero, and says whether the goal is reached. weeklyTotals() returns the net models painted in each of the last 12 weeks, oldest first. Both keys are in the site backup under Mini Paint Tracker. Tested in paintHistory.test.ts.",
+        file: "src/utils/paintHistory.ts",
+      },
+      {
+        name: "StageBar() / StageEditor() / GoalPanel()",
+        description: "The Paint Tracker's stage bar, stage editor, and goal panel with the weekly chart.",
+        detail: "StageBar() draws one bar split by each model's furthest stage, in darker steps of the accent for later stages (one hue, light → dark, since the stages are ordered) with a 2px gap between segments and grey for models not started; its title and aria-label list the counts, and legend adds each stage's total below. StageEditor() has a row per stage with − / + / all buttons and calls onChange with setStage(). GoalPanel() shows 'x / y models this week/month' with a bar, a form to set, change or remove the goal, and WeeklyChart(): a 12-week bar chart of models painted (one series, so no legend) with the largest value on the axis, a tooltip on hover, a note when nothing is logged yet, and a visually hidden table of the same numbers for screen readers.",
+        file: "src/components/PaintProgress/PaintProgress.tsx",
+        props: ["StageBar: counts: StageCounts, models: number, legend?: boolean", "StageEditor: counts: StageCounts, models: number, onChange: (next: StageCounts) => void", "GoalPanel: history: HistoryEntry[], goal: PaintGoal | null, onGoalChange: (goal: PaintGoal | null) => void"],
       },
       {
         name: "PaintInventory()",
