@@ -1,23 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../components/styles/paint-tracker.css";
-
-interface InventoryEntry {
-  id: string;
-  brand: string;
-  color: string;
-  category?: string;
-}
-
-const INVENTORY_KEY = "paint-inventory";
-
-function loadInventory(): InventoryEntry[] {
-  try {
-    return JSON.parse(localStorage.getItem(INVENTORY_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
+import ShoppingList from "../components/PaintInventory/ShoppingList";
+import { INVENTORY_KEY, loadInventory, loadMiniatures, paintUsage, type InventoryPaint as InventoryEntry, type PaintUse } from "../utils/paintInventory";
 
 function saveInventory(items: InventoryEntry[]) {
   localStorage.setItem(INVENTORY_KEY, JSON.stringify(items));
@@ -31,6 +16,10 @@ export default function PaintInventory() {
   const colorRef = useRef<HTMLInputElement | null>(null);
   const brandRef = useRef<HTMLInputElement | null>(null);
   const [newCategory, setNewCategory] = useState<string>("base");
+  const [miniatures] = useState(loadMiniatures);
+  const usage = useMemo(() => paintUsage(items, miniatures), [items, miniatures]);
+  const [tab, setTab] = useState<"inventory" | "shopping">(() => (new URLSearchParams(window.location.search).get("tab") === "shopping" ? "shopping" : "inventory"));
+  const lowCount = items.filter((it) => it.low).length;
 
   useEffect(() => {
     saveInventory(items);
@@ -43,6 +32,10 @@ export default function PaintInventory() {
     setItems((prev) => [{ id: crypto.randomUUID(), brand, color, category: newCategory || "" }, ...prev]);
     if (colorRef.current) colorRef.current.value = "";
     if (brandRef.current) brandRef.current.value = "";
+  }
+
+  function toggleLow(id: string) {
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, low: !i.low } : i)));
   }
 
   function removeItem(id: string) {
@@ -96,6 +89,20 @@ export default function PaintInventory() {
           <p className="pt-subtitle">Manage your commonly used paint brands and colours.</p>
         </header>
 
+        <div className="pt-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "inventory"} className={tab === "inventory" ? "pt-tab active" : "pt-tab"} onClick={() => setTab("inventory")}>
+            Inventory <small>{items.length}</small>
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "shopping"} className={tab === "shopping" ? "pt-tab active" : "pt-tab"} onClick={() => setTab("shopping")}>
+            Shopping list {lowCount > 0 && <small>{lowCount} low</small>}
+          </button>
+        </div>
+
+        {tab === "shopping" && (
+          <ShoppingList inventory={items} miniatures={miniatures} onChangeInventory={setItems} />
+        )}
+
+        {tab === "inventory" && (<>
         <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center", flexWrap: "wrap" }}>
           <input ref={colorRef} placeholder="Color name (required)" className="pt-input" style={{ minWidth: 200 }} />
           <input ref={brandRef} placeholder="Brand (optional)" className="pt-input" style={{ minWidth: 160 }} />
@@ -127,7 +134,7 @@ export default function PaintInventory() {
         {items.length === 0 ? (
           <div className="pt-empty">
             <p className="pt-empty-title">No paints in inventory</p>
-            <p className="pt-empty-sub">Add paints here and they'll appear as suggestions in the Paint Tracker editor.</p>
+            <p className="pt-empty-sub">Add paints here and you can pick them in the Paint Tracker editor.</p>
           </div>
         ) : (
           <ul style={{ listStyle: "none", padding: 0 }}>
@@ -143,13 +150,60 @@ export default function PaintInventory() {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14 }}><strong>{it.color}</strong>{it.brand ? ` — ${it.brand}` : ""}</div>
                   {it.category && <div style={{ fontSize: 12, color: "#666" }}>{it.category}</div>}
+                  <UsedIn miniatures={usage.get(it.id) ?? []} onOpen={(id) => navigate(`/paint-tracker?mini=${encodeURIComponent(id)}`)} />
                 </div>
+                <button
+                  type="button"
+                  className={it.low ? "pt-io-btn pt-low-active" : "pt-io-btn"}
+                  aria-pressed={!!it.low}
+                  title="Running low: puts it on the shopping list"
+                  onClick={() => toggleLow(it.id)}
+                >
+                  {it.low ? "🛒 running low" : "🛒 low?"}
+                </button>
                 <button className="pt-remove-collection-btn" onClick={() => removeItem(it.id)}>×</button>
               </li>
             ))}
           </ul>
         )}
+        </>)}
       </div>
+    </div>
+  );
+}
+
+// Shows pinned miniatures by name; the rest are a count that can be expanded.
+function UsedIn({ miniatures, onOpen }: { miniatures: PaintUse[]; onOpen: (id: string) => void }) {
+  const [expanded, setExpanded] = useState(false);
+  if (miniatures.length === 0) return <div className="pt-used-in">Not used in any recipe yet</div>;
+
+  const pinned = miniatures.filter((m) => m.pinned);
+  const others = miniatures.length - pinned.length;
+  const shown = expanded ? [...pinned, ...miniatures.filter((m) => !m.pinned)] : pinned;
+
+  return (
+    <div className="pt-used-in">
+      Used in{" "}
+      {shown.map((m, i) => (
+        <span key={m.id}>
+          {i > 0 && ", "}
+          <button type="button" className="pt-used-in-link" onClick={() => onOpen(m.id)}>
+            {m.pinned && "★ "}{m.name}
+          </button>
+        </span>
+      ))}
+      {others > 0 && (
+        <>
+          {shown.length > 0 && " "}
+          <button type="button" className="pt-used-in-more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+            {expanded
+              ? "show less"
+              : pinned.length > 0
+                ? `+${others} more`
+                : `${others} miniature${others === 1 ? "" : "s"}`}
+          </button>
+        </>
+      )}
     </div>
   );
 }
