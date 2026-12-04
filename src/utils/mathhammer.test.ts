@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+    parseKeywords,
     DEFAULT_SITUATION,
     MathhammerInputError,
     calculate,
@@ -108,6 +109,21 @@ test("Anti-X lowers the critical wound roll only against matching targets", () =
     close(vsInfantry.profiles[0].expectedUnsaved, 4 * (1 / 6));
 });
 
+test("Blast X and Cleave X add X attacks per five target models (rule book examples)", () => {
+    // [BLAST 2], A3, into 12 models: 4 extra dice, 7 in total.
+    const blast2 = calculate([bolter(1, { attacks: "3", keywords: ["BLAST 2"] })], { ...marines, models: 12 }, DEFAULT_SITUATION);
+    close(blast2.profiles[0].expectedAttacks, 7);
+
+    // [CLEAVE 1], A3, into 16 models: 3 extra dice, 6 in total.
+    const cleave1 = calculate([bolter(1, { attacks: "3", keywords: ["CLEAVE 1"] })], { ...marines, models: 16 }, DEFAULT_SITUATION);
+    close(cleave1.profiles[0].expectedAttacks, 6);
+
+    // Fewer than five models: no bonus. A conditional Blast only counts when it applies.
+    close(calculate([bolter(1, { attacks: "3", keywords: ["BLAST 2"] })], marines, DEFAULT_SITUATION).profiles[0].expectedAttacks, 5);
+    close(calculate([bolter(1, { attacks: "3", keywords: ["BLAST 2"] })], { ...marines, models: 4 }, DEFAULT_SITUATION).profiles[0].expectedAttacks, 3);
+    assert.equal(parseKeywords(["CLEAVE 2: VEHICLE"], ["INFANTRY"]).cleave, 0);
+});
+
 test("Torrent always hits, Blast adds attacks, Rapid Fire and Melta need half range", () => {
     const torrent = calculate([bolter(1, { attacks: "3", skill: "N/A", keywords: ["TORRENT"] })], marines, DEFAULT_SITUATION);
     close(torrent.profiles[0].expectedHits, 3);
@@ -167,4 +183,14 @@ test("bad input gives a readable error", () => {
     assert.throws(() => calculate([bolter(1, { attacks: "lots" })], marines, DEFAULT_SITUATION), MathhammerInputError);
     assert.throws(() => calculate([bolter(1, { skill: "three" })], marines, DEFAULT_SITUATION), MathhammerInputError);
     assert.throws(() => calculate([bolter(1)], { ...marines, models: 0 }, DEFAULT_SITUATION), MathhammerInputError);
+});
+
+test("conditional keywords only apply against matching targets", () => {
+    const infantry = parseKeywords(["DEVASTATING WOUNDS: INFANTRY", "SUSTAINED HITS 1: non-MONSTER/VEHICLE"], ["INFANTRY"]);
+    assert.equal(infantry.devastatingWounds, true);
+    assert.deepEqual(infantry.sustainedHits, [0, 1]);
+
+    const vehicle = parseKeywords(["DEVASTATING WOUNDS: INFANTRY", "SUSTAINED HITS 1: non-MONSTER/VEHICLE"], ["VEHICLE"]);
+    assert.equal(vehicle.devastatingWounds, false);
+    assert.deepEqual(vehicle.sustainedHits, [1]);
 });

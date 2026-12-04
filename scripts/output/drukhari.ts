@@ -30,21 +30,35 @@ export const drukhariUnits: Unit[] = [
     name: "Hellions",
     faction: "drukhari",
     category: "mounted",
+    stats: { movement: '14"', toughness: "4", save: "4+", wounds: "2", leadership: "7+", objectiveControl: "1", invulnerableSave: "6+" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 90,
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 85, 10: 170 },
+    pointsByModelCount: { 5: 90, 10: 180 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 100, 10: 190 } },
     defaultWargear: [
       { id: "hellions-splinter-pods", name: "Splinter pods", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "TWIN-LINKED"] }] },
       { id: "hellions-hellglaive", name: "Hellglaive", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "2", keywords: ["LANCE", "SUSTAINED HITS 1"] }] },
     ],
     wargear: [
       { id: "hellions-phantasm-grenade-launcher", name: "Phantasm grenade launcher", image: "", sergeantOnly: true, note: "Phantasm Grenade Launcher: The bearer's unit has the SMOKE and GRENADES keywords." },
-      { id: "hellions-splinter-pistol", name: "Splinter pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] }] },
-      { id: "hellions-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+", "LANCE", "SUSTAINED HITS 1"] }] },
-      { id: "hellions-stunclaw", name: "Stunclaw", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "LANCE", "PRECISION"] }] },
+      { id: "hellions-splinter-pistol-and-power-weapon", name: "Splinter pistol & Power weapon", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Splinter pistol", range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] },
+        { profileName: "Power weapon", range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+", "LANCE", "SUSTAINED HITS 1"] },
+      ]},
+      { id: "hellions-splinter-pistol-and-stunclaw", name: "Splinter pistol & Stunclaw", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Splinter pistol", range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] },
+        { profileName: "Stunclaw", range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "LANCE", "PRECISION"] },
+      ]},
+      { id: "hellions-helliarch-extra-hellglaive", name: "Hellglaive (Helliarch, extra)", image: "", sergeantOnly: true, note: "If the Helliarch is equipped with 1 splinter pistol, it can be equipped with 1 hellglaive (that model's hellglaive cannot be replaced).", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "2", keywords: ["LANCE", "SUSTAINED HITS 1"] }] },
     ],
     wargearGroups: [
-      ["hellions-hellglaive", "hellions-splinter-pistol"],
-      ["hellions-power-weapon", "hellions-stunclaw"],
+      ["hellions-splinter-pistol-and-power-weapon", "hellions-splinter-pistol-and-stunclaw"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Helliarch: Grenade Launcher", ids: ["hellions-phantasm-grenade-launcher"] },
+      { label: "Helliarch: Replace hellglaive", ids: ["hellions-splinter-pistol-and-power-weapon", "hellions-splinter-pistol-and-stunclaw"] },
+      { label: "Helliarch: Keep a hellglaive (with splinter pistol)", ids: ["hellions-helliarch-extra-hellglaive"] },
     ],
     abilities: [
       {
@@ -53,7 +67,7 @@ export const drukhariUnits: Unit[] = [
       },
       {
         name: "Skyboard Evasion",
-        description: "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this unit, this unit can make a Normal move of up to D6\".",
+        description: "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6\".",
       },
     ],
     ledBy: [],
@@ -64,18 +78,21 @@ export const drukhariUnits: Unit[] = [
     name: "Reavers",
     faction: "drukhari",
     category: "mounted",
+    stats: { movement: '16"', toughness: "4", save: "4+", wounds: "2", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    points: 75,
     modelCountOptions: [3, 6],
-    pointsByModelCount: { 3: 70, 6: 140 },
+    pointsByModelCount: { 3: 75, 6: 150 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 85, 6: 160 } },
     defaultWargear: [
       { id: "reavers-splinter-pistol", name: "Splinter pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] }] },
       { id: "reavers-splinter-rifle", name: "Splinter rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT"] }] },
       { id: "reavers-bladevanes", name: "Bladevanes", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["LANCE"] }] },
     ],
     wargear: [
-      { id: "reavers-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
-      { id: "reavers-heat-lance", name: "Heat lance", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 3"] }] },
-      { id: "reavers-cluster-caltrops", name: "Cluster caltrops", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, note: "Cluster Caltrops: Each time you roll to inflict wounds using this unit's Eviscerating Fly-by ability, you can re-roll one D6 for each model in this unit equipped with cluster caltrops." },
-      { id: "reavers-grav-talon", name: "Grav-talon", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, note: "Grav-talon: The bearer's melee weapons have an Armour Penetration characteristic of -2 and the [LETHAL HITS] ability." },
+      { id: "reavers-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, maxCountReducedByWargear: ["reavers-heat-lance"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
+      { id: "reavers-heat-lance", name: "Heat lance", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, maxCountReducedByWargear: ["reavers-blaster"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 3"] }] },
+      { id: "reavers-cluster-caltrops", name: "Cluster caltrops", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, maxCountReducedByWargear: ["reavers-grav-talon"], note: "Cluster Caltrops: Each time you roll to inflict wounds using this unit's Eviscerating Fly-by ability, you can re-roll one D6 for each model in this unit equipped with cluster caltrops." },
+      { id: "reavers-grav-talon", name: "Grav-talon", image: "", countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, maxCountReducedByWargear: ["reavers-cluster-caltrops"], note: "Grav-talon: The bearer's melee weapons have an Armour Penetration characteristic of -2 and the [LETHAL HITS] ability." },
     ],
     abilities: [
       {
@@ -147,9 +164,10 @@ export const drukhariUnits: Unit[] = [
     name: "Kabalite Warriors",
     faction: "drukhari",
     category: "battleline",
-    points: 115,
+    stats: { movement: '7"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    points: 110,
     modelCountOptions: [10],
-    pointsByModelCount: { 10: 115 },
+    pointsByModelCount: { 10: 110 },
     defaultWargear: [
       { id: "kw-splinter-rifle", name: "Splinter rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT"] }] },
       { id: "kw-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
@@ -158,17 +176,22 @@ export const drukhariUnits: Unit[] = [
       { id: "kw-blast-pistol", name: "Blast pistol", image: "", sergeantOnly: true, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "D3", keywords: ["PISTOL"] }] },
       { id: "kw-splinter-pistol", name: "Splinter pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] }] },
       { id: "kw-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] }] },
-      { id: "kw-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 10: 10 }, profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
-      { id: "kw-dark-lance", name: "Dark lance", image: "", countable: true, maxCountByModelCount: { 10: 10 }, profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+2", keywords: ["HEAVY"] }] },
-      { id: "kw-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 10: 10 }, profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
-      { id: "kw-splinter-cannon", name: "Splinter cannon", image: "", countable: true, maxCountByModelCount: { 10: 10 }, profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "HEAVY", "SUSTAINED HITS 1"] }] },
-      { id: "kw-kabalite-icon", name: "Kabalite Icon", image: "", note: "Kabalite Icon: While the bearer's unit is not Battle-shocked, add 1 to the bearer's Objective Control characteristic." },
-      { id: "kw-phantasm-grenade-launcher", name: "Phantasm grenade launcher", image: "", note: "Phantasm Grenade Launcher: The bearer's unit has the SMOKE and GRENADES keywords." },
+      { id: "kw-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
+      { id: "kw-dark-lance", name: "Dark lance", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+2", keywords: ["HEAVY"] }] },
+      { id: "kw-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
+      { id: "kw-splinter-cannon", name: "Splinter cannon", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "HEAVY", "SUSTAINED HITS 1"] }] },
+      { id: "kw-kabalite-icon", name: "Kabalite Icon", image: "", sergeantOnly: true, note: "Kabalite Icon: While the bearer's unit is not Battle-shocked, add 1 to the bearer's Objective Control characteristic." },
+      { id: "kw-phantasm-grenade-launcher", name: "Phantasm grenade launcher", image: "", sergeantOnly: true, note: "Phantasm Grenade Launcher: The bearer's unit has the SMOKE and GRENADES keywords." },
     ],
     wargearGroups: [
       ["kw-splinter-rifle", "kw-blast-pistol", "kw-splinter-pistol"],
       ["kw-close-combat-weapon", "kw-power-weapon"],
       ["kw-kabalite-icon", "kw-phantasm-grenade-launcher"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Sybarite: Ranged", ids: ["kw-blast-pistol", "kw-splinter-pistol"] },
+      { label: "Sybarite: Melee", ids: ["kw-power-weapon"] },
+      { label: "Sybarite: Icon or Grenade Launcher", ids: ["kw-kabalite-icon", "kw-phantasm-grenade-launcher"] },
     ],
     abilities: [
       {
@@ -180,7 +203,7 @@ export const drukhariUnits: Unit[] = [
         description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase.",
       },
     ],
-    ledBy: ["archon"],
+    ledBy: ["archon", "lady-malys"],
   },
 
   {
@@ -188,8 +211,10 @@ export const drukhariUnits: Unit[] = [
     name: "Wracks",
     faction: "drukhari",
     category: "battleline",
+    stats: { movement: '7"', toughness: "4", save: "5+", wounds: "2", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    points: 55,
     modelCountOptions: [5, 8, 10],
-    pointsByModelCount: { 5: 60, 8: 100, 10: 120 },
+    pointsByModelCount: { 5: 55, 8: 90, 10: 110 },
     defaultWargear: [
       { id: "wrack-twin-torturer-s-tools", name: "Twin torturer's tools", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "TWIN-LINKED"] }] },
     ],
@@ -200,6 +225,9 @@ export const drukhariUnits: Unit[] = [
       { id: "wrack-stinger-pistol", name: "Stinger pistol", image: "", countable: true, maxCountByModelCount: { 5: 1, 8: 1, 10: 2 }, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 2+", "PISTOL"] }] },
       { id: "wrack-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] }] },
       { id: "wrack-torturer-s-tools", name: "Torturer's tools", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+"] }] },
+    ],
+    sergeantOptionGroups: [
+      { label: "Acothyst: Melee", ids: ["wrack-power-weapon"] },
     ],
     abilities: [
       {
@@ -219,6 +247,8 @@ export const drukhariUnits: Unit[] = [
     name: "Wyches",
     faction: "drukhari",
     category: "battleline",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+", invulnerableNote: "4+ against melee attacks" },
+    points: 90,
     modelCountOptions: [10],
     pointsByModelCount: { 10: 90 },
     defaultWargear: [
@@ -233,6 +263,10 @@ export const drukhariUnits: Unit[] = [
     wargearGroups: [
       ["wyches-splinter-pistol", "wyches-blast-pistol"],
       ["wyches-hekatarii-blade", "wyches-power-weapon"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Hekatrix: Ranged", ids: ["wyches-blast-pistol"] },
+      { label: "Hekatrix: Melee", ids: ["wyches-power-weapon"] },
     ],
     abilities: [
       {
@@ -294,30 +328,49 @@ export const drukhariUnits: Unit[] = [
 
   {
     id: "corsair-skyreaver-band",
-    name: "Corsair Skyreaver Band",
+    name: "Corsair Skyreavers",
     faction: "drukhari",
     category: "infantry",
-    points: 125,
+    stats: { movement: '12"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE", 'SCOUTS 7"'],
+    points: 75,
+    modelCountOptions: [5, 10],
+    pointsByModelCount: { 5: 75, 10: 140 },
     defaultWargear: [
-      { id: "brace-of-pistols", name: "Brace of pistols", image: "" },
-      { id: "corsair-firearm", name: "Corsair firearm", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "csr-shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL"] }] },
+      { id: "csr-corsair-blade", name: "Corsair blade", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-2", damage: "1" }] },
     ],
     wargear: [
-      { id: "aeldari-missile-launcher-starshot", name: "Aeldari missile launcher – starshot", image: "" },
-      { id: "aeldari-missile-launcher-sunburst", name: "Aeldari missile launcher – sunburst", image: "" },
-      { id: "blaster", name: "Blaster", image: "" },
-      { id: "dark-lance", name: "Dark lance", image: "" },
-      { id: "dissonance-pistol", name: "Dissonance pistol", image: "" },
-      { id: "flamer", name: "Flamer", image: "" },
-      { id: "fusion-gun", name: "Fusion gun", image: "" },
-      { id: "shardcarbine", name: "Shardcarbine", image: "" },
-      { id: "shuriken-cannon", name: "Shuriken cannon", image: "" },
-      { id: "shuriken-catapult", name: "Shuriken catapult", image: "" },
-      { id: "splinter-cannon", name: "Splinter cannon", image: "" },
-      { id: "shredder", name: "Shredder", image: "" },
-      { id: "spar-glaive", name: "Spar-glaive", image: "" },
-      { id: "void-sabre", name: "Void sabre", image: "" },
+      { id: "csr-blast-pistol", name: "Blast pistol", image: "", sergeantOnly: true, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "D3", keywords: ["ASSAULT", "PISTOL"] }] },
+      { id: "csr-neuro-disruptor", name: "Neuro disruptor", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "ASSAULT", "PISTOL"] }] },
+      { id: "csr-blaster", name: "Blaster & Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["csr-flamer", "csr-fusion-gun", "csr-shredder"], combinedMaxByModelCount: { 5: 2, 10: 4 }, profiles: [
+        { profileName: "Blaster", range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] },
+        { profileName: "Close combat weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "0", damage: "1" },
+      ]},
+      { id: "csr-flamer", name: "Flamer & Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["csr-blaster", "csr-fusion-gun", "csr-shredder"], combinedMaxByModelCount: { 5: 2, 10: 4 }, profiles: [
+        { profileName: "Flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["ASSAULT", "IGNORES COVER", "TORRENT"] },
+        { profileName: "Close combat weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "0", damage: "1" },
+      ]},
+      { id: "csr-fusion-gun", name: "Fusion gun & Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["csr-blaster", "csr-flamer", "csr-shredder"], combinedMaxByModelCount: { 5: 2, 10: 4 }, profiles: [
+        { profileName: "Fusion gun", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2"] },
+        { profileName: "Close combat weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "0", damage: "1" },
+      ]},
+      { id: "csr-shredder", name: "Shredder & Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["csr-blaster", "csr-flamer", "csr-fusion-gun"], combinedMaxByModelCount: { 5: 2, 10: 4 }, profiles: [
+        { profileName: "Shredder", range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] },
+        { profileName: "Close combat weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "0", damage: "1" },
+      ]},
+    ],
+    wargearGroups: [
+      ["csr-blast-pistol", "csr-neuro-disruptor"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Skyreaver Felarch: Replace shuriken pistol", ids: ["csr-blast-pistol", "csr-neuro-disruptor"] },
+    ],
+    abilities: [
+      {
+        name: "Raid and Run",
+        description: "At the end of the Fight phase, if this unit was eligible to fight this phase, and is not within Engagement Range of one or more enemy units, it can make a Normal move of up to D3+3\". Otherwise, if this unit was eligible to fight this phase, this unit can make a Fall Back move of up to D3+3\".",
+      },
     ],
     ledBy: [],
   },
@@ -327,8 +380,11 @@ export const drukhariUnits: Unit[] = [
     name: "Corsair Voidscarred",
     faction: "drukhari",
     category: "infantry",
-    modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 70, 10: 140 },
+    stats: { movement: '7"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ['SCOUTS 7"'],
+    points: 70,
+    modelCountOptions: [5, 6, 7, 8, 9, 10],
+    pointsByModelCount: { 5: 70, 6: 140, 7: 140, 8: 140, 9: 140, 10: 140 },
     defaultWargear: [
       { id: "cvs-shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL"] }] },
       { id: "cvs-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
@@ -338,17 +394,17 @@ export const drukhariUnits: Unit[] = [
       { id: "cvs-neuro-disruptor", name: "Neuro disruptor", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "ASSAULT", "PISTOL"] }] },
       { id: "cvs-shuriken-rifle-sgt", name: "Shuriken rifle", image: "", sergeantOnly: true, profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "RAPID FIRE 1"] }] },
       { id: "cvs-mistshield", name: "Mistshield", image: "", sergeantOnly: true, note: "Mistshield: The bearer has a 4+ invulnerable save." },
-      { id: "cvs-shuriken-rifle", name: "Shuriken rifle", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "RAPID FIRE 1"] }] },
-      { id: "cvs-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["cvs-shredder"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
-      { id: "cvs-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["cvs-blaster"], profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
-      { id: "cvs-shuriken-cannon", name: "Shuriken cannon", image: "", countable: true, maxCountByModelCount: { 5: 0, 10: 1 }, maxCountReducedByWargear: ["cvs-wraithcannon"], profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
-      { id: "cvs-wraithcannon", name: "Wraithcannon", image: "", countable: true, maxCountByModelCount: { 5: 0, 10: 1 }, maxCountReducedByWargear: ["cvs-shuriken-cannon"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6+1" }] },
-      { id: "cvs-long-rifle", name: "Long rifle", image: "", countable: true, maxCountByModelCount: { 5: 0, 10: 1 }, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
-      { id: "cvs-fusion-pistol", name: "Fusion pistol", image: "", countable: true, maxCountByModelCount: { 5: 0, 10: 1 }, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2", "PISTOL"] }] },
-      { id: "cvs-faolchu", name: "Faolchú", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 1 }, note: "Faolchú: Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability." },
-      { id: "cvs-shade-runner", name: "Shade Runner – Paired Hekatarii blades", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 1 }, profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "3", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
-      { id: "cvs-way-seeker", name: "► Way Seeker – Executioner / Witch staff", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 1 }, profiles: [{ profileName: "executioner", range: '18"', attacks: "3", skill: "3+", strength: "6", ap: "-2", damage: "D3", keywords: ["ANTI-INFANTRY 2+", "PSYCHIC"] }, { profileName: "witch staff", range: "Melee", attacks: "2", skill: "2+", strength: "3", ap: "0", damage: "D3", keywords: ["ANTI-INFANTRY 2+", "PSYCHIC"] }] },
-      { id: "cvs-soul-weaver", name: "Soul Weaver – Channeller Stones", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 1 }, note: "Channeller Stones: Once per turn, the first time a saving throw is failed for the bearer’s unit, change the Damage characteristic of that attack to 0." },
+      { id: "cvs-shuriken-rifle", name: "Shuriken rifle", image: "", countable: true, maxCountByModelCount: { 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9 }, profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "RAPID FIRE 1"] }] },
+      { id: "cvs-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 2 }, maxCountReducedByWargear: ["cvs-shredder"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
+      { id: "cvs-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 2 }, maxCountReducedByWargear: ["cvs-blaster"], profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
+      { id: "cvs-shuriken-cannon", name: "Shuriken cannon", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1 }, maxCountReducedByWargear: ["cvs-wraithcannon"], profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
+      { id: "cvs-wraithcannon", name: "Wraithcannon", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1 }, maxCountReducedByWargear: ["cvs-shuriken-cannon"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6+1" }] },
+      { id: "cvs-long-rifle", name: "Long rifle", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1 }, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
+      { id: "cvs-fusion-pistol", name: "Fusion pistol", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1 }, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2", "PISTOL"] }] },
+      { id: "cvs-faolchu", name: "Faolchú", image: "", countable: true, maxCountByModelCount: { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, note: "Faolchú: Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability." },
+      { id: "cvs-shade-runner", name: "Shade Runner – Paired Hekatarii blades", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "3", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
+      { id: "cvs-way-seeker", name: "► Way Seeker – Executioner / Witch staff", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, profiles: [{ profileName: "executioner", range: '18"', attacks: "3", skill: "3+", strength: "6", ap: "-2", damage: "D3", keywords: ["ANTI-INFANTRY 2+", "PSYCHIC"] }, { profileName: "witch staff", range: "Melee", attacks: "2", skill: "2+", strength: "3", ap: "0", damage: "D3", keywords: ["ANTI-INFANTRY 2+", "PSYCHIC"] }] },
+      { id: "cvs-soul-weaver", name: "Soul Weaver – Channeller Stones", image: "", countable: true, maxCountByModelCount: { 5: 0, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, note: "Channeller Stones: Once per turn, the first time a saving throw is failed for the bearer’s unit, change the Damage characteristic of that attack to 0." },
     ],
     wargearGroups: [
       ["cvs-neuro-disruptor", "cvs-shuriken-rifle-sgt"],
@@ -393,12 +449,14 @@ export const drukhariUnits: Unit[] = [
 
   {
     id: "hand-of-the-archon",
-    name: "Hand Of The Archon",
+    name: "Hand of the Archon",
     faction: "drukhari",
     category: "infantry",
-    points: 125,
+    stats: { movement: '7"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1", invulnerableSave: "6+" },
+    coreAbilities: ['SCOUTS 7"'],
+    points: 115,
     modelCountOptions: [10],
-    pointsByModelCount: { 10: 125 },
+    pointsByModelCount: { 10: 115 },
     defaultWargear: [
       { id: "hota-splinter-rifle", name: "Splinter rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT"] }] },
       { id: "hota-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
@@ -428,6 +486,11 @@ export const drukhariUnits: Unit[] = [
       ["hota-blaster", "hota-shredder"],
       ["hota-dark-lance", "hota-splinter-cannon"],
     ],
+    sergeantOptionGroups: [
+      { label: "Archsybarite: Ranged", ids: ["hota-blast-pistol", "hota-splinter-pistol-sgt"] },
+      { label: "Archsybarite: Melee", ids: ["hota-power-weapon"] },
+      { label: "Archsybarite: Icon or Grenade Launcher", ids: ["hota-kabalite-icon", "hota-phantasm-grenade-launcher"] },
+    ],
     abilities: [
       {
         name: "Assassins' Poisons (Pain)",
@@ -437,8 +500,12 @@ export const drukhariUnits: Unit[] = [
         name: "Archon's Will",
         description: "At the start of the first battle round, select one objective marker on the battlefield. Until the end of the battle, while this unit is within range of that objective marker, unless this unit is Battle-shocked, models in this unit have a 5+ invulnerable save and an Objective Control characteristic of 3.",
       },
+      {
+        name: "Archon's Retinue",
+        description: "If this unit has a Leader unit attached to it during the Declare Battle Formations step, that Leader unit gains the Scouts 7\" ability.",
+      },
     ],
-    ledBy: ["archon"],
+    ledBy: ["archon", "lady-malys"],
   },
 
   {
@@ -461,24 +528,26 @@ export const drukhariUnits: Unit[] = [
     name: "Incubi",
     faction: "drukhari",
     category: "infantry",
+    modelStats: [
+      { name: "Klaivex", stats: { movement: '7"', toughness: "3", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" } },
+      { name: "Incubi", stats: { movement: '7"', toughness: "3", save: "3+", wounds: "1", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" } },
+    ],
     points: 90,
     modelCountOptions: [5, 10],
     pointsByModelCount: { 5: 90, 10: 180 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 100, 10: 190 } },
     defaultWargear: [
       { id: "incubi-klaive", name: "Klaive", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "2" }] },
     ],
     wargear: [
-      { id: "incubi-demiklaives", name: "Demiklaives", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, profiles: [
+      { id: "incubi-demiklaives", name: "Demiklaives", image: "", sergeantOnly: true, profiles: [
         { profileName: "single blade", range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "2" },
-        { profileName: "dual blades", range: "Melee", attacks: "6", skill: "3+", strength: "4", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] },
+        { profileName: "dual blades", range: "Melee", attacks: "6", skill: "3+", strength: "4", ap: "-2", damage: "1" },
       ]},
+      { id: "incubi-shrine-token", name: "Incubi Shrine token", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, note: "Incubi Shrine Token: Once per battle for each Incubi Shrine token this unit has, you can change the result of one Hit roll or one Wound roll made for a Klaivex or Incubi model in this unit to an unmodified 6." },
     ],
-    notes: [
-      {
-        id: "incubi-shrine",
-        text: "Incubi Shrine",
-        checkbox: true,
-      },
+    sergeantOptionGroups: [
+      { label: "Klaivex: Melee", ids: ["incubi-demiklaives"] },
     ],
     abilities: [
       {
@@ -494,7 +563,7 @@ export const drukhariUnits: Unit[] = [
         description: "At the start of the Fight phase, each enemy unit within Engagement Range of one or more units with this ability must take a Battle-shock test. Each time a model in this unit makes a melee attack that targets a Battle-shocked unit, add 1 to the Hit roll.",
       },
     ],
-    ledBy: ["archon","drazhar"],
+    ledBy: ["archon", "drazhar", "lady-malys"],
   },
 
   {
@@ -502,9 +571,12 @@ export const drukhariUnits: Unit[] = [
     name: "Mandrakes",
     faction: "drukhari",
     category: "infantry",
-    points: 75,
+    stats: { movement: '8"', toughness: "3", save: "7+", wounds: "1", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE", "INFILTRATORS", "STEALTH"],
+    points: 80,
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 75, 10: 150 },
+    pointsByModelCount: { 5: 80, 10: 160 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 90, 10: 170 } },
     defaultWargear: [
       { id: "mandrakes-baleblast", name: "Baleblast", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["ASSAULT", "DEVASTATING WOUNDS", "IGNORES COVER"] }] },
       { id: "mandrakes-glimmersteel-blade", name: "Glimmersteel blade", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
@@ -525,29 +597,40 @@ export const drukhariUnits: Unit[] = [
 
   {
     id: "scourges",
-    name: "Scourges",
+    name: "Scourges with Heavy Weapons",
     faction: "drukhari",
     category: "infantry",
-    points: 130,
+    stats: { movement: '14"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 110,
     modelCountOptions: [5],
-    pointsByModelCount: { 5: 130 },
+    pointsByModelCount: { 5: 110 },
+    laterUnitsPoints: { fromUnit: 3, points: 120 },
     defaultWargear: [
+      { id: "scourge-splinter-cannon", name: "Splinter cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "HEAVY", "SUSTAINED HITS 1"] }] },
       { id: "scourge-shardcarbine", name: "Shardcarbine", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT"] }] },
       { id: "scourge-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "scourge-blast-pistol", name: "Blast pistol", image: "", sergeantOnly: true, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "D3", keywords: ["PISTOL"] }] },
-      { id: "scourge-splinter-pistol", name: "Splinter pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] }] },
-      { id: "scourge-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] }] },
-      { id: "scourge-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 5: 5 }, profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
-      { id: "scourge-dark-lance", name: "Dark lance", image: "", countable: true, maxCountByModelCount: { 5: 5 }, profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+2", keywords: ["HEAVY"] }] },
-      { id: "scourge-haywire-blaster", name: "Haywire blaster", image: "", countable: true, maxCountByModelCount: { 5: 5 }, profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "3", ap: "-1", damage: "3", keywords: ["ANTI-VEHICLE 4+", "DEVASTATING WOUNDS", "HEAVY"] }] },
-      { id: "scourge-heat-lance", name: "Heat lance", image: "", countable: true, maxCountByModelCount: { 5: 5 }, profiles: [{ range: '18"', attacks: "1", skill: "4+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "HEAVY", "MELTA 3"] }] },
-      { id: "scourge-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 5: 5 }, profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
-      { id: "scourge-splinter-cannon", name: "Splinter cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "HEAVY", "SUSTAINED HITS 1"] }] },
+      { id: "scourge-blast-pistol-and-power-weapon", name: "Blast pistol & Power weapon", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Blast pistol", range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "D3", keywords: ["PISTOL"] },
+        { profileName: "Power weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] },
+      ]},
+      { id: "scourge-splinter-pistol-and-power-weapon", name: "Splinter pistol & Power weapon", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Splinter pistol", range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] },
+        { profileName: "Power weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] },
+      ]},
+      { id: "scourge-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 5: 4 }, maxCountReducedByWargear: ["scourge-dark-lance", "scourge-haywire-blaster", "scourge-heat-lance", "scourge-shredder"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
+      { id: "scourge-dark-lance", name: "Dark lance", image: "", points: 5, countable: true, maxCountByModelCount: { 5: 4 }, maxCountReducedByWargear: ["scourge-blaster", "scourge-haywire-blaster", "scourge-heat-lance", "scourge-shredder"], profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+2", keywords: ["HEAVY"] }] },
+      { id: "scourge-haywire-blaster", name: "Haywire blaster", image: "", points: 5, countable: true, maxCountByModelCount: { 5: 4 }, maxCountReducedByWargear: ["scourge-blaster", "scourge-dark-lance", "scourge-heat-lance", "scourge-shredder"], profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "3", ap: "-1", damage: "3", keywords: ["ANTI-VEHICLE 4+", "DEVASTATING WOUNDS", "HEAVY"] }] },
+      { id: "scourge-heat-lance", name: "Heat lance", image: "", countable: true, maxCountByModelCount: { 5: 4 }, maxCountReducedByWargear: ["scourge-blaster", "scourge-dark-lance", "scourge-haywire-blaster", "scourge-shredder"], profiles: [{ range: '18"', attacks: "1", skill: "4+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "HEAVY", "MELTA 3"] }] },
+      { id: "scourge-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 5: 4 }, maxCountReducedByWargear: ["scourge-blaster", "scourge-dark-lance", "scourge-haywire-blaster", "scourge-heat-lance"], profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
     ],
     wargearGroups: [
-      ["scourge-blast-pistol", "scourge-splinter-pistol"],
+      ["scourge-blast-pistol-and-power-weapon", "scourge-splinter-pistol-and-power-weapon"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Solarite: Replace shardcarbine", ids: ["scourge-blast-pistol-and-power-weapon", "scourge-splinter-pistol-and-power-weapon"] },
     ],
     abilities: [
       {
@@ -563,22 +646,87 @@ export const drukhariUnits: Unit[] = [
   },
 
   {
+    id: "scourges-with-shardcarbines",
+    name: "Scourges with Shardcarbines",
+    faction: "drukhari",
+    category: "infantry",
+    stats: { movement: '14"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 75,
+    modelCountOptions: [5],
+    pointsByModelCount: { 5: 75 },
+    laterUnitsPoints: { fromUnit: 3, points: 85 },
+    defaultWargear: [
+      { id: "ssc-shardcarbine", name: "Shardcarbine", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT"] }] },
+      { id: "ssc-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      { id: "ssc-blast-pistol-and-power-weapon", name: "Blast pistol & Power weapon", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Blast pistol", range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "D3", keywords: ["PISTOL"] },
+        { profileName: "Power weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] },
+      ]},
+      { id: "ssc-splinter-pistol-and-power-weapon", name: "Splinter pistol & Power weapon", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Splinter pistol", range: '12"', attacks: "1", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "PISTOL"] },
+        { profileName: "Power weapon", range: "Melee", attacks: "3", skill: "3+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] },
+      ]},
+      { id: "ssc-blaster", name: "Blaster", image: "", countable: true, maxCountByModelCount: { 5: 1 }, maxCountReducedByWargear: ["ssc-shredder"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6+1", keywords: ["ASSAULT"] }] },
+      { id: "ssc-shredder", name: "Shredder", image: "", countable: true, maxCountByModelCount: { 5: 1 }, maxCountReducedByWargear: ["ssc-blaster"], profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "6", ap: "0", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },
+    ],
+    wargearGroups: [
+      ["ssc-blast-pistol-and-power-weapon", "ssc-splinter-pistol-and-power-weapon"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Solarite: Replace shardcarbine", ids: ["ssc-blast-pistol-and-power-weapon", "ssc-splinter-pistol-and-power-weapon"] },
+    ],
+    abilities: [
+      {
+        name: "Swooping Descent (Pain)",
+        description: "In your Movement phase, you can spend 1 Pain token to Empower this unit. While Empowered, each time a model in this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy units. When doing so, if this unit is set up within 8\" of one or more enemy units, until the end of the turn, it is not eligible to declare a charge.",
+      },
+      {
+        name: "Murderous Crossfire",
+        description: "After this unit has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly DRUKHARI unit makes a ranged attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. The same enemy unit can only be affected by this ability once per turn.",
+      },
+    ],
+    ledBy: [],
+  },
+
+  {
     id: "troupe",
     name: "Troupe",
     faction: "drukhari",
     category: "infantry",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "1", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
     points: 85,
+    modelCountOptions: [5, 6, 11, 12],
+    pointsByModelCount: { 5: 85, 6: 100, 11: 190, 12: 205 },
     defaultWargear: [
-      { id: "shuriken-pistol", name: "Shuriken pistol", image: "" },
-      { id: "harlequin-s-blade", name: "Harlequin's blade", image: "" },
+      { id: "troupe-shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL"] }] },
+      { id: "troupe-harlequins-blade", name: "Harlequin's blade", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
     ],
     wargear: [
-      { id: "fusion-pistol", name: "Fusion pistol", image: "" },
-      { id: "neuro-disruptor", name: "Neuro disruptor", image: "" },
-      { id: "harlequin-s-special-weapon", name: "Harlequin's special weapon", image: "" },
-      { id: "power-sword", name: "Power sword", image: "" },
+      { id: "troupe-harlequins-special-weapon", name: "Harlequin's special weapon", image: "", countable: true, maxCountByModelCount: { 5: 5, 6: 6, 11: 11, 12: 12 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "troupe-power-sword", name: "Power sword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "-2", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "troupe-neuro-disruptor", name: "Neuro disruptor", image: "", countable: true, maxCountByModelCount: { 5: 2, 6: 2, 11: 4, 12: 4 }, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "ASSAULT", "PISTOL"] }] },
+      { id: "troupe-fusion-pistol", name: "Fusion pistol", image: "", countable: true, maxCountByModelCount: { 5: 2, 6: 2, 11: 4, 12: 4 }, profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2", "PISTOL"] }] },
     ],
-    ledBy: [],
+    wargearGroups: [
+      ["troupe-harlequins-blade", "troupe-harlequins-special-weapon"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Lead Player: Replace Harlequin's blade", ids: ["troupe-power-sword"] },
+    ],
+    abilities: [
+      {
+        name: "Dance of Death",
+        description: "At the start of the Fight phase, select one of the following abilities for this unit to gain until the end of the phase:\n\nHero's Prowess: Each time a model in this unit makes an attack, re-roll a Hit roll of 1.\nVillain's Doom: Each time a model in this unit makes an attack, add 1 to the Wound roll.\nTrickster's Grace: Each time an attack targets this unit, subtract 1 from the Hit roll.",
+      },
+      {
+        name: "Flip Belt",
+        description: "Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move.",
+      },
+    ],
+    ledBy: ["shadowseer", "troupe-master"],
   },
 
   {
@@ -586,20 +734,18 @@ export const drukhariUnits: Unit[] = [
     name: "Ravager",
     faction: "drukhari",
     category: "vehicle",
+    stats: { movement: '14"', toughness: "9", save: "4+", wounds: "11", leadership: "7+", objectiveControl: "3", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE"],
     points: 110,
     modelCountOptions: [1],
     pointsByModelCount: { 1: 110 },
     defaultWargear: [
+      { id: "ravager-disintegrator-cannons", name: "3x Disintegrator cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-3", damage: "2" }] },
       { id: "ravager-bladevanes", name: "Bladevanes", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "-1", damage: "1" }] },
     ],
     wargear: [
-      { id: "ravager-dark-lance", name: "Dark lance", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+2" }] },
-      { id: "ravager-disintegrator-cannon", name: "Disintegrator cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-3", damage: "2" }] },
+      { id: "ravager-dark-lance", name: "Dark lance (replaces a disintegrator cannon)", image: "", points: 5, countable: true, maxCountByModelCount: { 1: 3 }, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+2" }] },
     ],
-    wargearGroups: [
-      ["ravager-dark-lance", "ravager-disintegrator-cannon"],
-    ],
-    defaultSelectedWargear: ["ravager-dark-lance"],
     abilities: [
       {
         name: "Agonising Suppression (Pain)",
@@ -637,7 +783,11 @@ export const drukhariUnits: Unit[] = [
     name: "Razorwing Jetfighter",
     faction: "drukhari",
     category: "vehicle",
+    stats: { movement: "-", toughness: "8", save: "4+", wounds: "10", leadership: "7+", objectiveControl: "-", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE D3", "STEALTH"],
     points: 170,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 170 },
     defaultWargear: [
       { id: "razorwing-missiles", name: "Razorwing missiles", image: "", profiles: [
         { profileName: "► Razorwing missiles – monoscythe missiles", range: '48"', attacks: "D6", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["BLAST"] },
@@ -647,14 +797,25 @@ export const drukhariUnits: Unit[] = [
       { id: "razorwing-bladed-wings", name: "Bladed wings", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "-1", damage: "1" }] },
     ],
     wargear: [
-      { id: "razorwing-dark-lance", name: "Dark Lance", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+2" }] },
-      { id: "razorwing-disintegrator-cannon", name: "Disintegrator cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-3", damage: "2" }] },
+      { id: "razorwing-dark-lance", name: "2x Dark lance", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+2" }] },
+      { id: "razorwing-disintegrator-cannon", name: "2x Disintegrator cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-3", damage: "2" }] },
       { id: "razorwing-twin-splinter-rifle", name: "Twin splinter rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "RAPID FIRE 2", "TWIN-LINKED"] }] },
       { id: "razorwing-splinter-cannon", name: "Splinter cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "SUSTAINED HITS 1"] }] },
     ],
     wargearGroups: [
       ["razorwing-dark-lance", "razorwing-disintegrator-cannon"],
       ["razorwing-twin-splinter-rifle", "razorwing-splinter-cannon"],
+    ],
+    defaultSelectedWargear: ["razorwing-dark-lance", "razorwing-twin-splinter-rifle"],
+    abilities: [
+      {
+        name: "Nowhere to Run (Pain)",
+        description: "In your Shooting phase, when you select this unit to shoot, you can spend 1 Pain token to Empower this unit. While Empowered, after this unit has shot, select one enemy unit (excluding MONSTERS and VEHICLES) hit by one or more of those attacks; until the start of your next turn, that enemy unit is pinned. While a unit is pinned, subtract 2 from that unit's Move characteristic and subtract 2 from Charge rolls made for that unit.",
+      },
+      {
+        name: "Ground Attack Craft",
+        description: "Each time a model in this unit makes a ranged attack that targets an enemy unit (excluding units that can FLY), add 1 to the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -680,17 +841,20 @@ export const drukhariUnits: Unit[] = [
     name: "Voidraven Bomber",
     faction: "drukhari",
     category: "vehicle",
+    stats: { movement: "-", toughness: "9", save: "4+", wounds: "12", leadership: "7+", objectiveControl: "-", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE D3", "STEALTH"],
+    points: 245,
     modelCountOptions: [1],
     pointsByModelCount: { 1: 245 },
     defaultWargear: [
       { id: "vb-bladed-wings", name: "Bladed wings", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "-1", damage: "1" }] },
     ],
     wargear: [
-      { id: "vb-void-lance", name: "Void lance", image: "", profiles: [{ range: '36"', attacks: "2", skill: "3+", strength: "14", ap: "-4", damage: "D6+2" }] },
-      { id: "vb-dark-scythe", name: "Dark scythe", image: "", profiles: [{ range: '24"', attacks: "6", skill: "3+", strength: "8", ap: "-4", damage: "2" }] },
+      { id: "vb-void-lance", name: "2x Void lance", image: "", profiles: [{ range: '36"', attacks: "2", skill: "3+", strength: "14", ap: "-4", damage: "D6+2" }] },
+      { id: "vb-dark-scythe", name: "2x Dark scythe", image: "", profiles: [{ range: '24"', attacks: "6", skill: "3+", strength: "8", ap: "-4", damage: "2" }] },
       { id: "vb-voidraven-missiles", name: "Voidraven missiles", image: "", profiles: [
         { profileName: "► Voidraven missiles – implosion missiles", range: '48"', attacks: "D3", skill: "3+", strength: "9", ap: "-2", damage: "3", keywords: ["BLAST"] },
-        { profileName: "► Voidraven missiles – shatterfield missiles", range: '48"', attacks: "D6", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "► Voidraven missiles – shatterfield missiles", range: '48"', attacks: "D6", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["BLAST"] },
       ]},
     ],
     wargearGroups: [
@@ -704,7 +868,7 @@ export const drukhariUnits: Unit[] = [
       },
       {
         name: "Void Mine",
-        description: "Once per battle, after this unit ends a Normal move, you can select one enemy model that it moved over during that move, then roll one D6 for each enemy unit within D6\" of that model: on a 4+, that enemy unit suffers D6 mortal wounds.",
+        description: "At the end of your opponent's Fight phase, select one visible enemy model (excluding Lone Operative units) within 24\" of this unit, and roll one D6 for each enemy unit within D6\" of that model: for each 4+, that unit suffers D6 mortal wounds.",
       },
       {
         name: "Damaged: 1-4 Wounds Remaining",
@@ -719,15 +883,31 @@ export const drukhariUnits: Unit[] = [
     name: "Voidweaver",
     faction: "drukhari",
     category: "vehicle",
-    points: 125,
+    stats: { movement: '14"', toughness: "6", save: "4+", wounds: "6", leadership: "6+", objectiveControl: "2", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE 1", "STEALTH"],
+    points: 115,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 115 },
     defaultWargear: [
-      { id: "shuriken-cannon", name: "Shuriken cannon", image: "" },
-      { id: "voidweaver-haywire-cannon", name: "Voidweaver haywire cannon", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "voidweaver-shuriken-cannon", name: "Shuriken cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
+      { id: "voidweaver-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "prismatic-cannon-dispersed-pulse", name: "Prismatic cannon – dispersed pulse", image: "" },
-      { id: "prismatic-cannon-focused-lances", name: "Prismatic cannon – focused lances", image: "" },
+      { id: "voidweaver-haywire-cannon", name: "Voidweaver haywire cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "3", keywords: ["ANTI-VEHICLE 4+", "DEVASTATING WOUNDS"] }] },
+      { id: "voidweaver-prismatic-cannon", name: "Prismatic cannon", image: "", profiles: [
+        { profileName: "► Prismatic cannon – dispersed pulse", range: '24"', attacks: "2D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
+        { profileName: "► Prismatic cannon – focused lances", range: '24"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "4" },
+      ]},
+    ],
+    wargearGroups: [
+      ["voidweaver-haywire-cannon", "voidweaver-prismatic-cannon"],
+    ],
+    defaultSelectedWargear: ["voidweaver-haywire-cannon"],
+    abilities: [
+      {
+        name: "Polychromatic Camouflage",
+        description: "This unit can only be selected as the target of a ranged attack if the attacking model is within 18\".",
+      },
     ],
     ledBy: [],
   },
@@ -737,14 +917,27 @@ export const drukhariUnits: Unit[] = [
     name: "Cronos",
     faction: "drukhari",
     category: "monster",
+    stats: { movement: '7"', toughness: "7", save: "3+", wounds: "7", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE 1", "FEEL NO PAIN 5+"],
+    points: 55,
     modelCountOptions: [1, 2],
-    pointsByModelCount: { 1: 55, 2: 110 },
+    pointsByModelCount: { 1: 55, 2: 100 },
     defaultWargear: [
       { id: "cronos-spirit-syphon", name: "Spirit syphon", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
       { id: "cronos-spirit-leech-tentacles", name: "Spirit-leech tentacles", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+"] }] },
     ],
     wargear: [
       { id: "cronos-spirit-vortex", name: "Spirit vortex", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST", "IGNORES COVER"] }] },
+    ],
+    abilities: [
+      {
+        name: "Pain Parasite (Pain)",
+        description: "In your Shooting phase or the Fight phase, when you select this unit to shoot or fight, you can spend 1 Pain token to Empower this unit. While Empowered, each time this unit shoots or fights, after it has resolved its attacks, if one or more enemy models were destroyed as a result of those attacks, one model in this unit regains up to 3 lost wounds (if all models in this unit have their starting number of wounds and this unit is below its Starting Strength, 1 model is returned to this unit with 3 wounds remaining).",
+      },
+      {
+        name: "Pain Engine (Aura)",
+        description: "Each time you spend 1 Pain token to Empower a friendly unit within 9\" of this unit, roll one D6, adding 1 to the result if one or more models in this unit are not equipped with a spirit vortex: on a 5+, you gain 1 Pain token.\n\nDesigner's Note: Pain tokens you spend for reasons other than Empowering a unit do not trigger this ability.",
+      },
     ],
     ledBy: [],
   },
@@ -754,27 +947,41 @@ export const drukhariUnits: Unit[] = [
     name: "Talos",
     faction: "drukhari",
     category: "monster",
+    stats: { movement: '7"', toughness: "7", save: "3+", wounds: "7", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE 1", "FEEL NO PAIN 5+"],
+    points: 70,
     modelCountOptions: [1, 2],
-    pointsByModelCount: { 1: 80, 2: 160 },
-    wargear: [
-      // Group 1 – ranged (pick 1 of 4)
+    pointsByModelCount: { 1: 70, 2: 140 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 80, 2: 150 } },
+    defaultWargear: [
       { id: "talos-twin-splinter-cannon", name: "Twin splinter cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "talos-stinger-pod", name: "Stinger pod", image: "", profiles: [{ range: '24"', attacks: "2D6", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
-      { id: "talos-twin-haywire-blaster", name: "Twin haywire blaster", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "3", ap: "-1", damage: "3", keywords: ["ANTI-VEHICLE 4+", "DEVASTATING WOUNDS", "TWIN-LINKED"] }] },
-      { id: "talos-twin-heat-lance", name: "Twin heat lance", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 3", "TWIN-LINKED"] }] },
-      // Group 2 – arm 1 (pick 1 of 3)
-      { id: "talos-macro-scalpel-1", name: "Macro-scalpel", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "-2", damage: "2" }] },
-      { id: "talos-ichor-injector", name: "Talos ichor injector", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "2+", strength: "8", ap: "-2", damage: "D6", keywords: ["EXTRA ATTACKS"] }] },
-      { id: "talos-twin-liquifier-gun", name: "Twin liquifier gun", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 3+", "TORRENT", "TWIN-LINKED"] }] },
-      // Group 3 – arm 2 (pick 1 of 3)
-      { id: "talos-macro-scalpel-2", name: "Macro-scalpel", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "-2", damage: "2" }] },
-      { id: "talos-chain-flails", name: "Chain-flails", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "6", ap: "-1", damage: "1" }] },
-      { id: "talos-gauntlet", name: "Talos gauntlet", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "4+", strength: "9", ap: "-2", damage: "3" }] },
+      { id: "talos-macro-scalpels", name: "2x Macro-scalpel", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "-2", damage: "2" }] },
     ],
-    wargearGroups: [
-      ["talos-twin-splinter-cannon", "talos-stinger-pod", "talos-twin-haywire-blaster", "talos-twin-heat-lance"],
-      ["talos-macro-scalpel-1", "talos-ichor-injector", "talos-twin-liquifier-gun"],
-      ["talos-macro-scalpel-2", "talos-chain-flails", "talos-gauntlet"],
+    wargear: [
+      // Replace twin splinter cannon (per model)
+      { id: "talos-stinger-pod", name: "Stinger pod", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-twin-haywire-blaster", "talos-twin-heat-lance"], profiles: [{ range: '24"', attacks: "2D6", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
+      { id: "talos-twin-haywire-blaster", name: "Twin haywire blaster", image: "", points: 5, countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-stinger-pod", "talos-twin-heat-lance"], profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "3", ap: "-1", damage: "3", keywords: ["ANTI-VEHICLE 4+", "DEVASTATING WOUNDS", "TWIN-LINKED"] }] },
+      { id: "talos-twin-heat-lance", name: "Twin heat lance", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-stinger-pod", "talos-twin-haywire-blaster"], profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "14", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 3", "TWIN-LINKED"] }] },
+      // Replace one macro-scalpel (per model)
+      { id: "talos-ichor-injector", name: "Talos ichor injector", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-twin-liquifier-gun"], profiles: [{ range: "Melee", attacks: "1", skill: "2+", strength: "8", ap: "-2", damage: "D6", keywords: ["EXTRA ATTACKS"] }] },
+      { id: "talos-twin-liquifier-gun", name: "Twin liquifier gun", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-ichor-injector"], profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 3+", "TORRENT", "TWIN-LINKED"] }] },
+      // Replace the other macro-scalpel (per model)
+      { id: "talos-chain-flails", name: "Chain-flails", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-gauntlet"], profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "6", ap: "-1", damage: "1" }] },
+      { id: "talos-gauntlet", name: "Talos gauntlet", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["talos-chain-flails"], profiles: [{ range: "Melee", attacks: "5", skill: "4+", strength: "9", ap: "-2", damage: "3" }] },
+    ],
+    abilities: [
+      {
+        name: "Mindless Killing Machines (Pain)",
+        description: "At the start of the Fight phase, you can spend 1 Pain token to Empower this unit. While Empowered, each time a model in this unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; that destroyed model can fight after the attacking unit has finished making its attacks, and it is then removed from play.",
+      },
+      {
+        name: "Devoted to Pain",
+        description: "If a model in this unit is equipped with 2 macro-scalpels, those weapons have the [TWIN-LINKED] ability.",
+      },
+      {
+        name: "Torture Device",
+        description: "Each time this unit destroys an enemy unit, you gain 1 additional Pain token.",
+      },
     ],
     ledBy: [],
   },
@@ -784,9 +991,12 @@ export const drukhariUnits: Unit[] = [
     name: "Raider",
     faction: "drukhari",
     category: "transport",
-    points: 85,
+    stats: { movement: '14"', toughness: "8", save: "4+", wounds: "10", leadership: "7+", objectiveControl: "2", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE", "FIRING DECK 11"],
+    points: 75,
     modelCountOptions: [1],
-    pointsByModelCount: { 1: 85 },
+    pointsByModelCount: { 1: 75 },
+    laterUnitsPoints: { fromUnit: 4, points: 85 },
     transportCapacity: 11,
     defaultWargear: [
       { id: "raider-bladevanes-and-chainsnares", name: "Bladevanes and chainsnares", image: "", profiles: [{ range: "Melee", attacks: "D3+3", skill: "4+", strength: "6", ap: "-1", damage: "1" }] },
@@ -806,7 +1016,7 @@ export const drukhariUnits: Unit[] = [
       },
       {
         name: "Vanguard of the Dark City",
-        description: "At the start of your Command phase, select one of the abilities in the Vanguard of the Dark City section for this model. Until the start of your next Command phase, this model has that ability.",
+        description: "At the start of your Command phase, select one of the abilities in the Vanguard of the Dark City section (Masters of the Shadowed Sky, Speed of the Kill, Visions of Butchery or Aethersails) for this model. Until the start of your next Command phase, this model has that ability.",
       },
       {
         name: "Masters of the Shadowed Sky",
@@ -833,12 +1043,28 @@ export const drukhariUnits: Unit[] = [
     name: "Starweaver",
     faction: "drukhari",
     category: "transport",
-    points: 80,
+    stats: { movement: '14"', toughness: "6", save: "4+", wounds: "6", leadership: "6+", objectiveControl: "2", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE 1", "FIRING DECK 6"],
+    points: 70,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 70 },
+    laterUnitsPoints: { fromUnit: 4, points: 80 },
+    transportCapacity: 6,
     defaultWargear: [
-      { id: "shuriken-cannon", name: "Shuriken cannon", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "starweaver-shuriken-cannon", name: "Shuriken cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
+      { id: "starweaver-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Rapid Embarkation",
+        description: "At the end of the Fight phase, if there are no models currently embarked within this TRANSPORT, you can select one friendly HARLEQUINS INFANTRY unit that has 6 or fewer models that is wholly within 6\" of this TRANSPORT. Unless that unit is within Engagement Range of one or more enemy units, it can embark within this TRANSPORT. That unit can embark within this TRANSPORT in a turn it disembarked from this TRANSPORT.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 6 HARLEQUINS INFANTRY models.",
+      },
+    ],
     ledBy: [],
   },
 
@@ -861,13 +1087,63 @@ export const drukhariUnits: Unit[] = [
     name: "Venom",
     faction: "drukhari",
     category: "transport",
-    points: 70,
+    stats: { movement: '14"', toughness: "6", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1", invulnerableSave: "6+" },
+    coreAbilities: ["DEADLY DEMISE 1", "DEEP STRIKE", "FIRING DECK 6", "STEALTH"],
+    points: 65,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 65 },
+    laterUnitsPoints: { fromUnit: 4, points: 75 },
+    transportCapacity: 6,
     defaultWargear: [
-      { id: "splinter-cannon", name: "Splinter cannon", image: "" },
-      { id: "twin-splinter-rifle", name: "Twin splinter rifle", image: "" },
-      { id: "bladevanes", name: "Bladevanes", image: "" },
+      { id: "venom-bladevanes", name: "Bladevanes", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "1" }] },
+    ],
+    wargear: [
+      { id: "venom-twin-splinter-rifle", name: "Twin splinter rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 3+", "ASSAULT", "RAPID FIRE 2", "TWIN-LINKED"] }] },
+      { id: "venom-splinter-cannon", name: "Splinter cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "3", ap: "-1", damage: "2", keywords: ["ANTI-INFANTRY 3+", "SUSTAINED HITS 1"] }] },
+    ],
+    wargearGroups: [
+      ["venom-twin-splinter-rifle", "venom-splinter-cannon"],
+    ],
+    defaultSelectedWargear: ["venom-twin-splinter-rifle"],
+    abilities: [
+      {
+        name: "Rapid Deployment (Pain)",
+        description: "In your Movement phase, when you select this model to Advance, you can spend 1 Pain token to Empower this model. While Empowered, units can disembark from this model after it has Advanced. Units that do so make a shock disembark move (Core Rules, 18.07) for that disembarkation.",
+      },
+      {
+        name: "Aerialists",
+        description: "At the end of the Fight phase, if there are no models currently embarked within this TRANSPORT, you can select one friendly DRUKHARI INFANTRY unit that has 6 or fewer models that is wholly within 6\" of this TRANSPORT (you cannot select a unit that can FLY). Unless that unit is within Engagement Range of one or more enemy units, it can embark within this TRANSPORT. That unit can embark within this TRANSPORT in a turn it disembarked from a TRANSPORT.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 6 DRUKHARI INFANTRY models (excluding JUMP PACK models). Before the battle, at the start of the Declare Battle Formations step, you can select one KABALITE WARRIORS, HAND OF THE ARCHON or WYCHES unit from your army that has not already been split. If you do, that unit is split into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units). One of these units must start the battle embarked within this model; the other can start the battle embarked within another TRANSPORT, or it can be deployed as a separate unit.",
+      },
+    ],
+    ledBy: [],
+  },
+
+  {
+    id: "starfangs",
+    name: "Starfangs",
+    faction: "drukhari",
+    category: "vehicle",
+    stats: { movement: '14"', toughness: "6", save: "3+", wounds: "6", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE 1", 'SCOUTS 7"'],
+    points: 70,
+    modelCountOptions: [1, 2],
+    pointsByModelCount: { 1: 70, 2: 140 },
+    defaultWargear: [
+      { id: "starfangs-disintegrator-cannon", name: "Disintegrator cannon", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-3", damage: "2", keywords: ["ASSAULT"] }] },
+      { id: "starfangs-grenade-launcher", name: "Starfang grenade launcher", image: "", profiles: [{ range: '36"', attacks: "D3", skill: "3+", strength: "6", ap: "-3", damage: "2", keywords: ["ASSAULT", "BLAST"] }] },
+      { id: "starfangs-wraithbone-hull", name: "Wraithbone hull", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Hallucinogen Grenades",
+        description: "At the start of your opponent's Shooting phase, this unit can use this ability. If it does, select one AELDARI INFANTRY unit from your army visible to and within 36\" of this unit: until the end of the phase, that unit has the Stealth ability.",
+      },
+    ],
     ledBy: [],
   },
 

@@ -10,6 +10,7 @@ import {
     type Target,
 } from "../../utils/mathhammer";
 import { decimal, percent } from "./format";
+import ArmyLoader from "./ArmyLoader";
 import KillChart from "./KillChart";
 import { DefenceEditor, SituationEditor, WeaponRowsEditor } from "./ProfileEditor";
 import { newRow, rowsToProfiles, type ProfileRow } from "./profileRows";
@@ -36,6 +37,8 @@ export default function Mathhammer() {
                 {/* ---------------- Attacker ---------------- */}
                 <section className="whk-panel">
                     <h2 className="whk-panel-title">Attacker</h2>
+
+                    <ArmyLoader onLoad={setRows} />
 
                     <WeaponRowsEditor rows={rows} onChange={setRows} />
 

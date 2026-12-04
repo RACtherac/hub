@@ -8,16 +8,17 @@ export const deathGuardUnits: Unit[] = [
     faction: "death-guard",
     category: "battleline",
     imageCredit: "Oscar // Alana",
-    points: 95,
+    points: 90,
     modelCountOptions: [5, 7, 10],
-    pointsByModelCount: { 5: 95, 7: 130, 10: 190 },
+    pointsByModelCount: { 5: 90, 7: 125, 10: 175 },
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "2" },
     defaultWargear: [
-      { id: "plague-boltgun", name: "Plague boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 1"] }] },
-      { id: "plague-knives", name: "Plague knives", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "plague-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "plague-knives", name: "Plague knives", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [
       // Champion ranged options (wargear groups)
-      { id: "champ-bolt-pistol", name: "Champion: Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
+      { id: "champ-bolt-pistol", name: "Champion: Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
       { id: "champ-plasma-gun", name: "Champion: Plasma gun", image: "", profiles: [
         { profileName: "standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
         { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
@@ -73,16 +74,16 @@ export const deathGuardUnits: Unit[] = [
       },
       {
         id: "bubotic-weapons-swap",
-        text: "Up to 2 Plague Marines can each have their plague knives replaced with bubotic weapons.",
-        textByModelCount: { 10: "Up to 4 Plague Marines can each have their plague knives replaced with bubotic weapons." },
+        text: "Up to 2 Plague Marines can each have their boltgun replaced with bubotic weapons.",
+        textByModelCount: { 10: "Up to 4 Plague Marines can each have their boltgun replaced with bubotic weapons." },
         checkbox: true,
         weaponId: "bubotic-weapons",
         maxCountByModelCount: { 5: 2, 7: 2, 10: 4 },
       },
       {
         id: "heavy-plague-weapon-swap",
-        text: "Up to 2 Plague Marines can each have their plague knives replaced with a heavy plague weapon.",
-        textByModelCount: { 10: "Up to 4 Plague Marines can each have their plague knives replaced with a heavy plague weapon." },
+        text: "Up to 2 Plague Marines can each have their boltgun replaced with a heavy plague weapon.",
+        textByModelCount: { 10: "Up to 4 Plague Marines can each have their boltgun replaced with a heavy plague weapon." },
         checkbox: true,
         weaponId: "heavy-plague-weapon",
         maxCountByModelCount: { 5: 2, 7: 2, 10: 4 },
@@ -108,15 +109,18 @@ export const deathGuardUnits: Unit[] = [
     name: "Blightlord Terminators",
     faction: "death-guard",
     category: "infantry",
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE"],
     points: 115,
     modelCountOptions: [3, 5, 10],
     pointsByModelCount: { 3: 115, 5: 185, 10: 370 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 145, 5: 215, 10: 400 } },
     defaultWargear: [
-      { id: "combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
       { id: "bubotic-blade", name: "Bubotic blade", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "2", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 3, 10: 6 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 3, 10: 6 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "flail-of-corruption", name: "Flail of corruption", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
       { id: "blight-launcher", name: "Blight launcher", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '24"', attacks: "D3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["BLAST", "LETHAL HITS"] }] },
       { id: "reaper-autocannon", name: "Reaper autocannon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '36"', attacks: "4", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "SUSTAINED HITS 1"] }] },
@@ -183,7 +187,30 @@ export const deathGuardUnits: Unit[] = [
         description: "If this unit has a Starting Strength of 5 or more, or if a CHARACTER is leading this unit, then each time a model in this unit makes a ranged attack that targets an Afflicted unit, improve the Strength and Armour Penetration characteristics of that attack by 1.",
       },
     ],
-    ledBy: ["death-guard-chaos-lord-in-terminator-armour","death-guard-sorcerer-in-terminator-armour","lord-of-contagion","lord-of-virulence","typhus"],
+    transportSlots: 2,
+    ledBy: ["lord-of-contagion","lord-of-virulence","typhus"],
+  },
+
+  {
+    id: "beasts-of-nurgle",
+    name: "Beasts of Nurgle",
+    faction: "death-guard",
+    category: "summoned",
+    stats: { movement: '6"', toughness: "9", save: "6+", wounds: "7", leadership: "7+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE 1", "DEEP STRIKE", 'SCOUTS 6"'],
+    modelCountOptions: [1, 2],
+    pointsByModelCount: { 1: 70, 2: 140 },
+    defaultWargear: [
+      { id: "dg-putrid-appendages", name: "Putrid appendages", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "6", ap: "-1", damage: "2", keywords: ["DEVASTATING WOUNDS"] }] },
+    ],
+    wargear: [],
+    abilities: [
+      {
+        name: "Grotesque Regeneration",
+        description: "At the end of each phase, if a Beasts of Nurgle model in this unit has lost any wounds but is not destroyed, that model regains all of its lost wounds.",
+      },
+    ],
+    ledBy: [],
   },
 
   {
@@ -191,6 +218,8 @@ export const deathGuardUnits: Unit[] = [
     name: "Death Guard Chaos Spawn",
     faction: "death-guard",
     category: "infantry",
+    stats: { movement: '8"', toughness: "7", save: "4+", wounds: "4", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["DEADLY DEMISE 1", "FEEL NO PAIN 5+", 'SCOUTS 6"'],
     modelCountOptions: [2],
     pointsByModelCount: { 2: 80 },
     defaultWargear: [
@@ -246,8 +275,11 @@ export const deathGuardUnits: Unit[] = [
     image3: "/Warhammerimages/Death guard/Deathshroud terminators-3.png",
     image6: "/Warhammerimages/Death guard/Deathshroud terminators-6.png",
     imageCredit: "Oscar Hugosson",
-    points: 160,
-    pointsByModelCount: { 3: 160, 6: 320 },
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 150,
+    pointsByModelCount: { 3: 150, 6: 305 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 160, 6: 315 } },
     modelCountOptions: [3, 6],
     abilities: [
       {
@@ -256,7 +288,7 @@ export const deathGuardUnits: Unit[] = [
       },
       {
         name: "Death Approaches",
-        description: "In your Movement phase, when this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all Afflicted enemy units, and more than 9\" horizontally away from all other enemy units.",
+        description: "In your Movement phase, each time this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all Afflicted enemy units, and more than 8\" horizontally away from all other enemy units.",
       },
     ],
     defaultWargear: [
@@ -270,7 +302,8 @@ export const deathGuardUnits: Unit[] = [
       { id: "plaguespurt-gauntlet-champion", name: "Plaguespurt gauntlet", image: "/Warhammerimages/Death guard/Plaugespwer gauntlet.png", note: "The Deathshroud Champion can be equipped with 1 additional plaguespurt gauntlet." },
       { id: "icon-of-despair", name: "Icon of despair", image: "/Warhammerimages/Death guard/Deathshroud terminators icon of despair.png", note: "Icon of Despair (Aura): While an enemy unit is within 6\" of the bearer, worsen the Leadership characteristic of models in that unit by 1." },
     ],
-    ledBy: ["death-guard-chaos-lord-in-terminator-armour","death-guard-sorcerer-in-terminator-armour","lord-of-contagion","lord-of-virulence","typhus"],
+    transportSlots: 2,
+    ledBy: ["lord-of-contagion","lord-of-virulence","typhus"],
   },
 
   {
@@ -320,6 +353,8 @@ export const deathGuardUnits: Unit[] = [
     name: "Poxwalkers",
     faction: "death-guard",
     category: "infantry",
+    stats: { movement: '5"', toughness: "4", save: "7+", wounds: "1", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "FEEL NO PAIN 5+"],
     points: 65,
     pointsByModelCount: { 10: 65, 20: 130 },
     modelCountOptions: [10, 20],
@@ -334,6 +369,49 @@ export const deathGuardUnits: Unit[] = [
     ],
     wargear: [],
     ledBy: ["malignant-plaguecaster", "noxious-blightbringer", "typhus"],
+  },
+
+
+  {
+    id: "dg-plague-drones",
+    name: "Plague Drones",
+    faction: "death-guard",
+    category: "summoned",
+    stats: { movement: '10"', toughness: "8", save: "6+", wounds: "5", leadership: "7+", objectiveControl: "2", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 110,
+    modelCountOptions: [3, 6],
+    pointsByModelCount: { 3: 110, 6: 220 },
+    defaultWargear: [
+      { id: "dg-pd-deaths-heads", name: "Death's heads", image: "", profiles: [{ range: '12"', attacks: "D3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "LETHAL HITS"] }] },
+      { id: "dg-pd-foul-mouthparts", name: "Foul mouthparts", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["EXTRA ATTACKS", "LETHAL HITS"] }] },
+      { id: "dg-pd-plaguesword", name: "Plaguesword", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+    ],
+    wargear: [
+      { id: "dg-pd-instrument-of-chaos", name: "Instrument of Chaos", image: "", note: "Add 1 to Charge rolls made for the bearer's unit." },
+      { id: "dg-pd-daemonic-icon", name: "Daemonic Icon", image: "", note: "Models in the bearer's unit have a Leadership characteristic of 6+." },
+    ],
+    notes: [
+      {
+        id: "dg-pd-instrument-note",
+        text: "1 Plague Drone that is not equipped with a daemonic icon can be equipped with 1 instrument of Chaos.",
+        checkbox: true,
+        weaponId: "dg-pd-instrument-of-chaos",
+      },
+      {
+        id: "dg-pd-icon-note",
+        text: "1 Plague Drone that is not equipped with an instrument of Chaos can be equipped with 1 daemonic icon.",
+        checkbox: true,
+        weaponId: "dg-pd-daemonic-icon",
+      },
+    ],
+    abilities: [
+      {
+        name: "Death's Heads",
+        description: "In your Shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks. Until the end of the turn, each time a friendly PLAGUE LEGIONS unit makes an attack that targets that unit, you can re-roll the Wound roll.",
+      },
+    ],
+    ledBy: [],
   },
 
   {
@@ -357,34 +435,14 @@ export const deathGuardUnits: Unit[] = [
   },
 
   {
-    id: "death-guard-defiler",
-    name: "Death Guard Defiler",
-    faction: "death-guard",
-    category: "vehicle",
-    points: 190,
-    defaultWargear: [
-      { id: "defiler-cannon", name: "Defiler cannon", image: "" },
-      { id: "reaper-autocannon", name: "Reaper autocannon", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "defiler-claws", name: "Defiler claws", image: "" },
-    ],
-    wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
-      { id: "havoc-launcher", name: "Havoc launcher", image: "" },
-      { id: "plague-combi-bolter", name: "Plague combi-bolter", image: "" },
-      { id: "twin-lascannon", name: "Twin lascannon", image: "" },
-      { id: "twin-plague-heavy-bolter", name: "Twin plague heavy bolter", image: "" },
-      { id: "defiler-scourge", name: "Defiler scourge", image: "" },
-    ],
-    ledBy: [],
-  },
-
-  {
     id: "dg-defiler",
     name: "Defiler",
     faction: "death-guard",
     category: "vehicle",
-    points: 250,
+    stats: { movement: '12"', toughness: "11", save: "3+", wounds: "18", leadership: "6+", objectiveControl: "5", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D6"],
+    points: 300,
+    laterUnitsPoints: { fromUnit: 2, points: 350 },
     defaultWargear: [
       { id: "dg-defiler-shearing-claws", name: "Shearing claws", image: "", profiles: [
         { profileName: "strike", range: "Melee", attacks: "5", skill: "3+", strength: "16", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] },
@@ -397,15 +455,15 @@ export const deathGuardUnits: Unit[] = [
       { id: "dg-defiler-excruciator", name: "Excruciator cannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
       { id: "dg-defiler-magma-cutters", name: "Magma cutters", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["LETHAL HITS", "MELTA 2"] }] },
       { id: "dg-defiler-baleflamer", name: "Heavy baleflamer", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "7", ap: "-2", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "dg-defiler-lascannon-a", name: "Hades lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
-      { id: "dg-defiler-reaper-a", name: "Heavy reaper autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
+      { id: "dg-defiler-lascannon-a", name: "Hades lascannon", image: "", points: 15, profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
+      { id: "dg-defiler-reaper-a", name: "Heavy reaper autocannon", image: "", points: 15, profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
       { id: "dg-defiler-electroscourge-a", name: "Electroscourge", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
       { id: "dg-defiler-missile-launcher", name: "Heavy missile launcher", image: "", profiles: [
         { profileName: "krak", range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D6+1", keywords: ["LETHAL HITS"] },
         { profileName: "frag", range: '48"', attacks: "2D6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST", "LETHAL HITS"] },
       ]},
-      { id: "dg-defiler-lascannon-b", name: "Hades lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
-      { id: "dg-defiler-reaper-b", name: "Heavy reaper autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
+      { id: "dg-defiler-lascannon-b", name: "Hades lascannon", image: "", points: 15, profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
+      { id: "dg-defiler-reaper-b", name: "Heavy reaper autocannon", image: "", points: 15, profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
       { id: "dg-defiler-electroscourge-b", name: "Electroscourge", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
     ],
     notes: [
@@ -441,10 +499,15 @@ export const deathGuardUnits: Unit[] = [
 
   {
     id: "death-guard-helbrute",
-    name: "Death Guard Helbrute",
+    name: "Helbrute",
     faction: "death-guard",
     category: "vehicle",
-    points: 115,
+    stats: { movement: '7"', toughness: "9", save: "2+", wounds: "8", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE 1"],
+    points: 105,
+    modelCountOptions: [1],
+    // Comes with a multi-melta and a Helbrute fist.
+    defaultSelectedWargear: ["dgh-multi-melta", "dgh-fist"],
     defaultWargear: [
       { id: "dgh-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "6", ap: "0", damage: "1" }] },
     ],
@@ -455,24 +518,23 @@ export const deathGuardUnits: Unit[] = [
       { id: "dgh-twin-autocannon", name: "Twin autocannon", image: "", wargearGroup: "dgh-ranged", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-1", damage: "3", keywords: ["LETHAL HITS", "TWIN-LINKED"] }] },
       { id: "dgh-twin-heavy-bolter", name: "Twin heavy bolter", image: "", wargearGroup: "dgh-ranged", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS", "SUSTAINED HITS 1", "TWIN-LINKED"] }] },
       { id: "dgh-twin-lascannon", name: "Twin lascannon", image: "", wargearGroup: "dgh-ranged", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] }] },
-      { id: "dgh-fist-arm", name: "Helbrute fist", image: "", wargearGroup: "dgh-ranged", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
+      { id: "dgh-fist-arm", name: "Additional Helbrute fist", image: "", wargearGroup: "dgh-ranged", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
       // Melee arm – pick one
       { id: "dgh-missile-launcher", name: "Missile launcher", image: "", wargearGroup: "dgh-melee", profiles: [{ profileName: "► Missile launcher – frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] }, { profileName: "► Missile launcher – krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6" }] },
       { id: "dgh-fist", name: "Helbrute fist", image: "", wargearGroup: "dgh-melee", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
       { id: "dgh-hammer", name: "Helbrute hammer", image: "", wargearGroup: "dgh-melee", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "14", ap: "-3", damage: "D6+1" }] },
       { id: "dgh-power-scourge", name: "Power scourge", image: "", wargearGroup: "dgh-melee", profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "7", ap: "-1", damage: "2" }] },
-      // Torso weapon (only if Helbrute fist taken for ranged arm) – pick one
-      { id: "dgh-combi-bolter", name: "Combi-bolter", image: "", wargearGroup: "dgh-torso", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
-      { id: "dgh-heavy-flamer", name: "Heavy flamer", image: "", wargearGroup: "dgh-torso", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // One combi-bolter or heavy flamer per Helbrute fist (up to 2 between them).
+      { id: "dgh-combi-bolter", name: "Combi-bolter", image: "", countable: true, maxCountByModelCount: { 1: 2 }, maxCountReducedByWargear: ["dgh-heavy-flamer"], combinedMaxByModelCount: { 1: 2 }, profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dgh-heavy-flamer", name: "Heavy flamer", image: "", countable: true, maxCountByModelCount: { 1: 2 }, maxCountReducedByWargear: ["dgh-combi-bolter"], combinedMaxByModelCount: { 1: 2 }, profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
     ],
     notes: [
       {
         id: "dgh-torso-note",
-        text: "If this model is equipped with a Helbrute fist in place of its ranged arm, it can be equipped with one of the following:",
+        text: "For each Helbrute fist this model is equipped with, it can be equipped with one of the following:",
         checkbox: true,
         image: "",
         triggersWargear: ["dgh-combi-bolter", "dgh-heavy-flamer"],
-        requiredWargear: ["dgh-fist-arm"],
       },
     ],
     abilities: [
@@ -490,38 +552,76 @@ export const deathGuardUnits: Unit[] = [
 
   {
     id: "death-guard-predator-annihilator",
-    name: "Death Guard Predator Annihilator",
+    name: "Chaos Predator Annihilator",
     faction: "death-guard",
     category: "vehicle",
-    points: 135,
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "11", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 130,
+    laterUnitsPoints: { fromUnit: 3, points: 140 },
     defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "predator-twin-lascannon", name: "Predator twin lascannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "dg-pa-predator-twin-lascannon", name: "Predator twin lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "14", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] }] },
+      { id: "dg-pa-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
-      { id: "plague-combi-bolter", name: "Plague combi-bolter", image: "" },
-      { id: "plague-heavy-bolter", name: "Plague heavy bolter", image: "" },
+      { id: "dg-pa-lascannons", name: "2 lascannons", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "dg-pa-heavy-bolters", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS", "SUSTAINED HITS 1"] }] },
+      { id: "dg-pa-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "dg-pa-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-pa-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    // Each "can be equipped with one of the following" is a pick-one group.
+    wargearGroups: [
+      ["dg-pa-lascannons", "dg-pa-heavy-bolters"],
+      ["dg-pa-combi-weapon", "dg-pa-combi-bolter"],
+    ],
+    abilities: [
+      {
+        name: "Metalophagic Infection",
+        description: "In your Shooting phase, after this model has shot, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Roll one D6, adding 1 to the result if that unit is Afflicted; on a 5+, that unit suffers D3 mortal wounds.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
 
   {
     id: "death-guard-predator-destructor",
-    name: "Death Guard Predator Destructor",
+    name: "Chaos Predator Destructor",
     faction: "death-guard",
     category: "vehicle",
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "11", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     points: 140,
+    laterUnitsPoints: { fromUnit: 3, points: 150 },
     defaultWargear: [
-      { id: "predator-autocannon", name: "Predator autocannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "dg-pd-predator-autocannon", name: "Predator autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-pd-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "plague-combi-bolter", name: "Plague combi-bolter", image: "" },
-      { id: "plague-heavy-bolter", name: "Plague heavy bolter", image: "" },
+      { id: "dg-pd-heavy-bolters", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS", "SUSTAINED HITS 1"] }] },
+      { id: "dg-pd-lascannons", name: "2 lascannons", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "dg-pd-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-pd-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "dg-pd-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    // Each "can be equipped with one of the following" is a pick-one group.
+    wargearGroups: [
+      ["dg-pd-heavy-bolters", "dg-pd-lascannons"],
+      ["dg-pd-combi-bolter", "dg-pd-combi-weapon"],
+    ],
+    abilities: [
+      {
+        name: "Hail of Corrosive Disease",
+        description: "In your Shooting phase, after this model has shot, select one enemy unit (excluding MONSTERS and VEHICLES) hit by one or more of those attacks. Until the end of the phase, each time a friendly DEATH GUARD unit makes a ranged attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. The same enemy unit can only be affected by this ability once per phase.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -613,16 +713,21 @@ export const deathGuardUnits: Unit[] = [
 
   {
     id: "foetid-bloat-drone",
-    name: "Foetid Bloat Drone",
+    name: "Foetid Bloat-drone",
     faction: "death-guard",
     category: "vehicle",
+    stats: { movement: '10"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     points: 100,
+    laterUnitsPoints: { fromUnit: 3, points: 110 },
+    // Comes with a fleshmower; it can be swapped for 2 plaguespitters.
+    defaultSelectedWargear: ["fbd-fleshmower"],
     defaultWargear: [
       { id: "fbd-plague-probe", name: "Plague probe", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [
       { id: "fbd-fleshmower", name: "Fleshmower", image: "", profiles: [{ range: "Melee", attacks: "10", skill: "3+", strength: "7", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
-      { id: "fbd-plaguespitter", name: "Plaguespitter", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT"] }] },
+      { id: "fbd-plaguespitter", name: "2 plaguespitters", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT"] }] },
     ],
     wargearGroups: [
       ["fbd-fleshmower", "fbd-plaguespitter"],
@@ -631,6 +736,29 @@ export const deathGuardUnits: Unit[] = [
       {
         name: "Hovering Death",
         description: "This model is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+      },
+    ],
+    ledBy: [],
+  },
+
+  {
+    id: "foetid-bloat-drone-with-heavy-blight-launcher",
+    name: "Foetid Bloat-drone with Heavy Blight Launcher",
+    faction: "death-guard",
+    category: "vehicle",
+    stats: { movement: '10"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 125,
+    laterUnitsPoints: { fromUnit: 3, points: 135 },
+    defaultWargear: [
+      { id: "fbdhbl-heavy-blight-launcher", name: "Heavy blight launcher", image: "", profiles: [{ range: '36"', attacks: "D6+2", skill: "3+", strength: "10", ap: "-2", damage: "3", keywords: ["BLAST", "LETHAL HITS"] }] },
+      { id: "fbdhbl-plague-probe", name: "Plague probe", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+    ],
+    wargear: [],
+    abilities: [
+      {
+        name: "Explosive Blight",
+        description: "In your Shooting phase, each time this model makes an attack that destroys an enemy unit, before removing the last model in that unit from play, roll a D6, adding 1 to the result if that unit is Afflicted: on a 5+, each enemy unit within 6\" of that model is Afflicted until the start of your next turn.",
       },
     ],
     ledBy: [],
@@ -735,11 +863,14 @@ export const deathGuardUnits: Unit[] = [
 
   {
     id: "myphitic-blight-haulers",
-    name: "Myphitic Blight Haulers",
+    name: "Myphitic Blight-hauler",
     faction: "death-guard",
     category: "vehicle",
+    stats: { movement: '10"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 95,
     modelCountOptions: [1, 2],
-    pointsByModelCount: { 1: 100, 2: 200 },
+    pointsByModelCount: { 1: 95, 2: 190 },
     defaultWargear: [
       { id: "mbh-bile-spurt", name: "Bile spurt", image: "", profiles: [{ range: '12"', attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["LETHAL HITS"] }] },
       { id: "mbh-missile-launcher", name: "Missile launcher", image: "", profiles: [{ profileName: "► Missile launcher – frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] }, { profileName: "► Missile launcher – krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6" }] },
@@ -761,14 +892,19 @@ export const deathGuardUnits: Unit[] = [
     name: "Plagueburst Crawler",
     faction: "death-guard",
     category: "vehicle",
-    points: 210,
+    stats: { movement: '10"', toughness: "10", save: "2+", wounds: "12", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 170,
+    laterUnitsPoints: { fromUnit: 3, points: 200 },
+    // Comes with 2 entropy cannons and a heavy slugger; both can be swapped.
+    defaultSelectedWargear: ["pbc-entropy-cannon", "pbc-heavy-slugger"],
     defaultWargear: [
       { id: "pbc-plagueburst-mortar", name: "Plagueburst mortar", image: "", profiles: [{ range: '48"', attacks: "D6+3", skill: "3+", strength: "8", ap: "-1", damage: "2", keywords: ["BLAST", "INDIRECT FIRE", "LETHAL HITS"] }] },
       { id: "pbc-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "pbc-entropy-cannon", name: "Entropy cannon", image: "", wargearGroup: "pbc-main", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "10", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
-      { id: "pbc-plaguespitter", name: "Plaguespitter", image: "", wargearGroup: "pbc-main", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT"] }] },
+      { id: "pbc-entropy-cannon", name: "2 entropy cannons", image: "", wargearGroup: "pbc-main", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "10", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
+      { id: "pbc-plaguespitter", name: "2 plaguespitters", image: "", wargearGroup: "pbc-main", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT"] }] },
       { id: "pbc-heavy-slugger", name: "Heavy slugger", image: "", wargearGroup: "pbc-secondary", profiles: [{ range: '36"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
       { id: "pbc-rothail-volley-gun", name: "Rothail volley gun", image: "", wargearGroup: "pbc-secondary", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 3"] }] },
     ],
@@ -961,18 +1097,39 @@ export const deathGuardUnits: Unit[] = [
 
   {
     id: "death-guard-land-raider",
-    name: "Death Guard Land Raider",
+    name: "Chaos Land Raider",
     faction: "death-guard",
     category: "transport",
-    points: 240,
+    stats: { movement: '10"', toughness: "12", save: "2+", wounds: "16", leadership: "6+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
+    points: 220,
+    laterUnitsPoints: { fromUnit: 3, points: 240 },
+    transportCapacity: 14,
     defaultWargear: [
-      { id: "soulshatter-lascannon", name: "Soulshatter lascannon", image: "" },
-      { id: "twin-plague-heavy-bolter", name: "Twin plague heavy bolter", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "dg-lr-soulshatter-lascannon", name: "Soulshatter lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "dg-lr-twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS", "SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      { id: "dg-lr-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
-      { id: "plague-combi-bolter", name: "Plague combi-bolter", image: "" },
+      { id: "dg-lr-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-lr-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "dg-lr-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    // "This model can be equipped with one of the following": combi-bolter or combi-weapon.
+    wargearGroups: [["dg-lr-combi-bolter", "dg-lr-combi-weapon"]],
+    abilities: [
+      {
+        name: "Assault Ramp",
+        description: "Each time a unit disembarks from this model after it has made a Normal move, that unit makes an assault disembark move (Core Rules, 18.06) for that disembarkation.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 14 DEATH GUARD INFANTRY models. Each TERMINATOR model takes up the space of 2 models.",
+      },
+      {
+        name: "Damaged: 1-5 Wounds Remaining",
+        description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -982,20 +1139,22 @@ export const deathGuardUnits: Unit[] = [
     name: "Death Guard Rhino",
     faction: "death-guard",
     category: "transport",
-    points: 85,
+    points: 75,
+    laterUnitsPoints: { fromUnit: 4, points: 85 },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 2"],
     transportCapacity: 12,
     defaultWargear: [
-      { id: "dg-rhino-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-rhino-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
       { id: "dg-rhino-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "dg-rhino-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
-      { id: "dg-rhino-extra-combi-bolter", name: "Combi-bolter (additional)", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
+      { id: "dg-rhino-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "dg-rhino-extra-combi-bolter", name: "Combi-bolter (additional)", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 2"] }] },
       { id: "dg-rhino-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
     ],
     wargearGroups: [
-      ["dg-rhino-combi-bolter", "dg-rhino-combi-weapon"],
-      ["dg-rhino-extra-combi-bolter", "dg-rhino-havoc-launcher"],
+      ["dg-rhino-extra-combi-bolter", "dg-rhino-combi-weapon"],
     ],
     abilities: [
       {
@@ -1140,4 +1299,66 @@ export const deathGuardUnits: Unit[] = [
     ledBy: [],
   },
 
+
+  {
+    id: "plaguebearers",
+    name: "Plaguebearers",
+    faction: "death-guard",
+    category: "summoned",
+    modelCountOptions: [10],
+    pointsByModelCount: { 10: 115 },
+    stats: { movement: '5"', toughness: "5", save: "7+", wounds: "2", leadership: "7+", objectiveControl: "2", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
+    defaultWargear: [
+      { id: "plaguesword", name: "Plaguesword", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+    ],
+    wargear: [
+      { id: "pb-daemonic-icon", name: "Daemonic Icon", image: "", note: "Models in the bearer's unit have a Leadership characteristic of 6+." },
+      { id: "pb-instrument-of-chaos", name: "Instrument of Chaos", image: "", note: "Add 1 to Charge rolls made for the bearer's unit." },
+    ],
+    notes: [
+      {
+        id: "plaguebearers-daemonic-icon",
+        text: "Daemonic Icon",
+        checkbox: true,
+        weaponId: "pb-daemonic-icon",
+      },
+      {
+        id: "plaguebearers-instrument-of-chaos",
+        text: "Instrument of Chaos",
+        checkbox: true,
+        weaponId: "pb-instrument-of-chaos",
+      },
+    ],
+    abilities: [
+      {
+        name: "Infected Outbreak",
+        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase.",
+      },
+    ],
+    ledBy: [],
+  },
+
+  {
+    id: "dg-nurglings",
+    name: "Nurglings",
+    faction: "death-guard",
+    category: "summoned",
+    stats: { movement: '5"', toughness: "3", save: "7+", wounds: "4", leadership: "8+", objectiveControl: "0", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE", "INFILTRATORS"],
+    points: 45,
+    modelCountOptions: [3, 6],
+    pointsByModelCount: { 3: 45, 6: 90 },
+    defaultWargear: [
+      { id: "dg-diseased-claws-and-teeth", name: "Diseased claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "5+", strength: "2", ap: "0", damage: "1", keywords: ["LETHAL HITS"] }] },
+    ],
+    wargear: [],
+    abilities: [
+      {
+        name: "Mischief Makers",
+        description: "Each time an enemy unit (excluding TITANIC units) within Engagement Range of one or more units with this ability is selected to fight, until the end of the phase, each time a model in that enemy unit makes a melee attack, subtract 1 from the Hit roll.",
+      },
+    ],
+    ledBy: [],
+  },
 ];

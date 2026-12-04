@@ -4,27 +4,29 @@ export const spaceMarinesUnits: Unit[] = [
 
   {
     id: "invader-atv",
-    name: "Invader ATV",
+    name: "Invader ATVs",
     faction: "space-marines",
     category: "mounted",
-    modelCountOptions: [1],
-    wargearGroups: [["onslaught-gatling-cannon", "multi-melta"]],
-    points: 60,
+    modelCountOptions: [1, 2],
+    points: 65,
+    pointsByModelCount: { 1: 65, 2: 130 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 75, 2: 140 } },
     imageCredit: "Oscar Hugosson",
+    stats: { movement: '10"', toughness: "6", save: "3+", wounds: "8", leadership: "6+", objectiveControl: "2" },
     abilities: [
       {
-        name: "Outrider Escort",
-        description: "Once per turn, in your opponent's Shooting phase, when another friendly ADEPTUS ASTARTES MOUNTED unit within 6\" of this model is selected as the target of an attack, one model from your army with this ability can use it. If it does, after that enemy unit has finished making its attacks, that model can shoot as if it were your Shooting phase, but when resolving those attacks it can only target that enemy unit (and only if it is an eligible target).",
+        name: "Aggressive Reconnaissance",
+        description: "In your Shooting phase, this unit's ranged attacks that target an enemy unit that is not within 6\" of any other enemy units have +1 to Wound rolls.",
       },
     ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "twin-bolt-rifle", name: "Twin bolt rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["TWIN-LINKED"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "twin-bolt-rifle", name: "Twin bolt rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["TWIN-LINKED", "ASSAULT", "RAPID FIRE 2"] }] },
+      { id: "armoured-impact", name: "Armoured impact", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "onslaught-gatling-cannon", name: "Onslaught gatling cannon", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "multi-melta", name: "Multi-melta", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "multi-melta", name: "► Multi-melta", image: "", points: 5, note: "Replaces that model's onslaught gatling cannon. 5 pts each.", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "10", ap: "-3", damage: "D3+2", keywords: ["MELTA 3"] }] },
+      { id: "onslaught-gatling-cannon", name: "► Onslaught gatling cannon", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, linkedCounterId: "multi-melta", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS: non-MONSTER/VEHICLE"] }] },
     ],
     ledBy: [],
   },
@@ -37,16 +39,17 @@ export const spaceMarinesUnits: Unit[] = [
     modelCountOptions: [3, 6],
     points: 80,
     pointsByModelCount: { 3: 80, 6: 160 },
+    stats: { movement: '12"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "2" },
     attachableUnits: ["invader-atv"],
     imageCredit: "Oscar Hugosson",
     abilities: [
       {
         name: "Full-throttle Assault",
-        description: "If this unit made a charge move this turn, this unit’s: Thunder Hammer weapons have +1 to hit rolls and [SUSTAINED HITS 1]. Other melee weapons have +1 D and [SUSTAINED HITS 1].",
+        description: "If this unit made a charge move this turn, this unit's:\n• Thunder hammer weapons have +1 to Hit rolls and [SUSTAINED HITS 1].\n• Other melee weapons have +1 D and [SUSTAINED HITS 1].",
       },
     ],
     defaultWargear: [
-      { id: "heavy-bolt-pistol", name: "Heavy Bolt Pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["CLOSE-QUARTERS"] }] },
+      { id: "heavy-bolt-pistol", name: "Heavy Bolt Pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "twin-bolt-rifle", name: "Twin Bolt Rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["TWIN-LINKED", "ASSAULT", "RAPID FIRE 2"] }] },
       { id: "astartes-chainsword", name: "Chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
     ],
@@ -54,7 +57,7 @@ export const spaceMarinesUnits: Unit[] = [
       ["power-weapon", "thunder-hammer"],
     ],
     wargear: [
-      { id: "plasma-pistol", name: "► Plasma Pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", replacesDefaultWargear: ["heavy-bolt-pistol"], countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["CLOSE-QUARTERS"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["CLOSE-QUARTERS", "HAZARDOUS"] }] },
+      { id: "plasma-pistol", name: "► Plasma Pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", replacesDefaultWargear: ["heavy-bolt-pistol"], countable: true, maxCountByModelCount: { 3: 1, 6: 2 }, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
       { id: "power-weapon", name: "Power Weapon", image: "/Warhammerimages/SpaceMarine/Power sword.png", sergeantOnly: true, replacesDefaultWargear: ["astartes-chainsword"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
       { id: "thunder-hammer", name: "Thunder Hammer", image: "", sergeantOnly: true, replacesDefaultWargear: ["astartes-chainsword"], profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
     ],
@@ -69,22 +72,23 @@ export const spaceMarinesUnits: Unit[] = [
     image5: "/Warhammerimages/SpaceMarine/Assault intersessor5.png",
     image10: "/Warhammerimages/SpaceMarine/Assault-intersessor10.png",
     imageCredit: "Oscar Hugosson",
-    points: 75,
-    pointsByModelCount: { 5: 75, 10: 150 },
+    points: 85,
+    pointsByModelCount: { 5: 85, 10: 170 },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "2" },
     abilities: [
       {
-        name: "Shock Assault",
-        description: "Each time a model in this unit targets an enemy unit with a melee attack, re-roll a Wound roll of 1. If that enemy unit is within range of an objective marker, you can re-roll the Wound roll instead.",
+        name: "Targeted Intercession",
+        description: "If this unit made a charge move this turn, this unit's melee attacks have +1 S and AP.",
       },
     ],
     defaultWargear: [
       {
         id: "heavy-bolt-pistol", name: "Heavy bolt pistol", image: "",
-        profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
+        profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
       },
       {
-        id: "astartes-chainsword", name: "Astartes chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png",
-        profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }],
+        id: "astartes-chainsword", name: "Chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png",
+        profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }],
       },
     ],
     wargearGroups: [
@@ -94,13 +98,13 @@ export const spaceMarinesUnits: Unit[] = [
     wargear: [
       {
         id: "hand-flamer", name: "Hand flamer", image: "", sergeantOnly: true,
-        profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "3", ap: "0", damage: "1", keywords: ["IGNORES COVER", "PISTOL", "TORRENT"] }],
+        profiles: [{ range: '9"', attacks: "3", skill: "-", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL", "TORRENT"] }],
       },
       {
         id: "plasma-pistol", name: "Plasma pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true,
         profiles: [
           { profileName: "Standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
-          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
         ],
       },
       {
@@ -113,7 +117,7 @@ export const spaceMarinesUnits: Unit[] = [
       },
       {
         id: "thunder-hammer", name: "Thunder hammer", image: "", sergeantOnly: true,
-        profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["DEVASTATING WOUNDS"] }],
+        profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "3", keywords: ["DEVASTATING WOUNDS"] }],
       },
     ],
     ledBy: ["ancient","apothecary","captain","chaplain","judiciar","korsarro-khan","librarian","lieutenant","techmarine","inquisitor","inquisitor-coteaz","inquisitor-draxus","inquisitor-greyfax"],
@@ -125,13 +129,14 @@ export const spaceMarinesUnits: Unit[] = [
     faction: "space-marines",
     category: "battleline",
     modelCountOptions: [5, 10],
-    points: 100,
-    pointsByModelCount: { 5: 100, 10: 200 },
+    points: 115,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "2" },
+    pointsByModelCount: { 5: 115, 10: 230 },
     notes: [
       {
         id: "heavy-bolter-swap",
         text: "For every 5 models in this unit, 1 Heavy Intercessor's heavy bolt rifle can be replaced with 1 heavy bolter.",
-        textByModelCount: { 10: "For every 10 models in this unit, 2 Heavy Intercessor's heavy bolt rifles can be replaced with 2 heavy bolters." },
+        textByModelCount: { 10: "For every 5 models in this unit, 1 Heavy Intercessor's heavy bolt rifle can be replaced with 1 heavy bolter (2 in a unit of 10)." },
         checkbox: true,
         triggersWargear: ["heavy-bolter-hi"],
       },
@@ -139,16 +144,16 @@ export const spaceMarinesUnits: Unit[] = [
     abilities: [
       {
         name: "Unyielding in the Face of the Foe",
-        description: "While this unit is within range of an objective marker you control, each time an attack with a Damage characteristic of 1 is allocated to a model in this unit, add 1 to any armour saving throw made against that attack.",
+        description: "While this unit is controlling an objective, this unit has +1 to save rolls.",
       },
     ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "heavy-bolt-rifle", name: "Heavy bolt rifle", image: "", profiles: [{ range: '30"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["ASSAULT", "HEAVY"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "heavy-bolt-rifle", name: "Heavy bolt rifle", image: "", profiles: [{ range: '30"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "RAPID FIRE 1"] }] },
+      { id: "close-combat-weapon", name: "Ceramite fists", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter-hi", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["ASSAULT", "HEAVY", "SUSTAINED HITS 1"] }] },
+      { id: "heavy-bolter-hi", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "SUSTAINED HITS 1", "RAPID FIRE 2"] }] },
     ],
     ledBy: ["apothecary-biologis","captain-in-gravis-armour","inquisitor","inquisitor-coteaz","inquisitor-draxus","inquisitor-greyfax"],
   },
@@ -162,10 +167,11 @@ export const spaceMarinesUnits: Unit[] = [
     image10: "/Warhammerimages/SpaceMarine/intercessor10.png",
     points: 85,
     pointsByModelCount: { 5: 85, 10: 170 },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "2" },
     notes: [
       {
         id: "grenade-launcher-swap",
-        text: "1 Intercessor model can be equipped with 1 Grenade Launcher",
+        text: "For every 5 models in this unit, 1 Intercessor model can be equipped with 1 Grenade Launcher",
         textByModelCount: { 10: "2 Intercessor models can be equipped with 1 Grenade Launcher each" },
         checkbox: true,
         image: "/Warhammerimages/SpaceMarine/Intercessor-granade.png",
@@ -175,17 +181,17 @@ export const spaceMarinesUnits: Unit[] = [
     abilities: [
       {
         name: "Bolter Discipline",
-        description: "In your Shooting phase, if any of the following apply, this unit’s ranged attacks have +1 to hit rolls: This unit is within range of an objective. The target of that attack is within range of an objective.",
+        description: "In your Shooting phase, if any of the following apply, this unit's ranged attacks have +1 to hit rolls:\n• This unit is within range of an objective.\n• The target of that attack is within range of an objective.",
       },
       {
         name: "Tactical Mainstay",
-        description: "Being engaged/battle-shocked does not prevent this unit from being eligible to start an action. When this unit starts an action, that action does not prevent this unit from being eligible to shoot.",
+        description: "• Being engaged/battle-shocked does not prevent this unit from being eligible to start an action.\n• When this unit starts an action, that action does not prevent this unit from being eligible to shoot.",
       },
     ],
     defaultWargear: [
       {
         id: "bolt-pistol", name: "Bolt Pistol", image: "",
-        profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["CLOSE-QUARTERS"] }],
+        profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
       },
       {
         id: "bolt-rifle", name: "► Bolt Rifle", image: "",
@@ -219,13 +225,13 @@ export const spaceMarinesUnits: Unit[] = [
       },
       {
         id: "hand-flamer", name: "Hand Flamer", image: "", sergeantOnly: true,
-        profiles: [{ range: '9"', attacks: "3", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["CLOSE-QUARTERS", "TORRENT"] }],
+        profiles: [{ range: '9"', attacks: "3", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL", "TORRENT"] }],
       },
       {
         id: "plasma-pistol", name: "► Plasma Pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true,
         profiles: [
-          { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["CLOSE-QUARTERS"] },
-          { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["CLOSE-QUARTERS", "HAZARDOUS"] },
+          { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+          { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
         ],
       },
       {
@@ -273,39 +279,43 @@ export const spaceMarinesUnits: Unit[] = [
     faction: "space-marines",
     modelCountOptions: [3, 6],
     category: "infantry",
-    points: 95,
-    pointsByModelCount: { 3: 95, 6: 190 },
+    points: 90,
+    pointsByModelCount: { 3: 90, 6: 180 },
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1" },
     abilities: [
       {
-        name: "Close-quarters Firepower",
-        description: "Each time a model in this unit makes a ranged attack that targets the closest eligible target, improve the Armour Penetration characteristic of that attack by 1.",
+        name: "Close-quarters Firestorm",
+        description: "This unit's attacks that target an enemy unit within 9\" of this unit have +1 S.",
       },
     ],
     defaultWargear: [
+      {
+        id: "flamestorm-gauntlets", name: "Flamestorm gauntlets", image: "",
+        profiles: [
+          { profileName: "close quarters", range: '12"', attacks: "3", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL", "TORRENT", "TWIN-LINKED"] },
+          { profileName: "ranged", range: '12"', attacks: "3", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["TWIN-LINKED", "TORRENT", "BLAST 2"] },
+        ],
+      },
       {
         id: "twin-power-fists", name: "Twin power fists", image: "",
         profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["TWIN-LINKED"] }],
       },
     ],
-    wargearGroups: [
-      ["flamestorm-gauntlets", "auto-boltstorm-gauntlets"],
-    ],
     wargear: [
       {
-        id: "flamestorm-gauntlets", name: "Flamestorm gauntlets", image: "",
-        profiles: [{ range: '12"', attacks: "D6+1", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }],
-      },
-      {
-        id: "auto-boltstorm-gauntlets", name: "Auto boltstorm gauntlets", image: "",
+        id: "auto-boltstorm-gauntlets", name: "Auto boltstorm gauntlets + fragstorm grenade launcher", image: "",
+        note: "All models swap their flamestorm gauntlets.",
+        replacesDefaultWargear: ["flamestorm-gauntlets"],
         linkedWargear: ["fragstorm-grenade-launcher"],
-        profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["TWIN-LINKED"] }],
+        profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL", "TWIN-LINKED"] }],
       },
       {
         id: "fragstorm-grenade-launcher", name: "Fragstorm grenade launcher", image: "/Warhammerimages/SpaceMarine/Intercessor-granade.png",
-        profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] }],
+        note: "Comes with the auto boltstorm gauntlets.",
+        profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 1"] }],
       },
     ],
-    ledBy: ["apothecary-biologis","captain-in-gravis-armour"],
+    ledBy: ["captain-in-gravis-armour", "apothecary-biologis"],
   },
 
   {
@@ -316,32 +326,26 @@ export const spaceMarinesUnits: Unit[] = [
     image5: "/Warhammerimages/SpaceMarine/assault-intercessor-with-jump-pack-squad-5.png",
     image10: "/Warhammerimages/SpaceMarine/assault-intercessor-with-jump-pack-squad-10.png.png",
     imageCredit: "Oscar",
-    points: 90,
+    points: 95,
     transportSlots: 2,
-    pointsByModelCount: { 5: 90, 10: 170 },
+    pointsByModelCount: { 5: 95, 10: 190 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 105, 10: 200 } },
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
         name: "Hammer of Wrath",
-        description: "Each time this unit ends a Charge move, select one enemy unit within Engagement Range of it, then roll one D6 for each model in this unit that is within Engagement Range of that enemy unit: for each 4+, that enemy unit suffers 1 mortal wound.",
-      },
-    ],
-    notes: [
-      {
-        id: "plasma-pistol-swap",
-        text: "One out of five models' heavy bolt pistol can be swapped for a plasma pistol",
-        textByModelCount: { 10: "2 out of 10 models' heavy bolt pistol can be swapped for a plasma pistol" },
-        checkbox: true,
-        image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png",
+        description: "When this unit ends a charge move, you can select one enemy unit engaged with this unit. For each model in this unit engaged with that enemy unit, roll one D6:\n• On a 4+, that enemy unit suffers 1 mortal wound.",
       },
     ],
     defaultWargear: [
       {
         id: "heavy-bolt-pistol", name: "Heavy bolt pistol", image: "",
-        profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
+        profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
       },
       {
         id: "astartes-chainsword", name: "Astartes chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png",
-        profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }],
+        profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }],
       },
     ],
     wargearGroups: [
@@ -351,13 +355,22 @@ export const spaceMarinesUnits: Unit[] = [
     wargear: [
       {
         id: "hand-flamer", name: "Hand flamer", image: "", sergeantOnly: true,
-        profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "3", ap: "0", damage: "1", keywords: ["IGNORES COVER", "PISTOL", "TORRENT"] }],
+        profiles: [{ range: '9"', attacks: "3", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL", "TORRENT"] }],
       },
       {
         id: "plasma-pistol", name: "Plasma pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true,
         profiles: [
           { profileName: "Standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
-          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
+        ],
+      },
+      {
+        id: "trooper-plasma-pistol", name: "► Plasma pistol (Assault Intercessor)", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png",
+        note: "1 per 5 models replaces their heavy bolt pistol.",
+        replacesDefaultWargear: ["heavy-bolt-pistol"], countable: true, maxCountByModelCount: { 5: 1, 10: 2 },
+        profiles: [
+          { profileName: "Standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
         ],
       },
       {
@@ -369,7 +382,7 @@ export const spaceMarinesUnits: Unit[] = [
         profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }],
       },
     ],
-    ledBy: ["captain-with-jump-pack","chaplain-with-jump-pack"],
+    ledBy: ["captain-with-jump-pack", "chaplain-with-jump-pack"],
   },
 
   {
@@ -380,28 +393,29 @@ export const spaceMarinesUnits: Unit[] = [
     image3: "/Warhammerimages/SpaceMarine/Bladeguard-3.png",
     imageCredit: "Oscar",
     category: "infantry",
-    points: 80,
-    pointsByModelCount: { 3: 80, 6: 170 },
+    points: 90,
+    pointsByModelCount: { 3: 90, 6: 180 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 110, 6: 200 } },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
     abilities: [
       {
-        name: "Bladeguard",
-        description: "At the start of the Fight phase, you can select one of the following abilities to apply to models in this unit until the end of the phase:\nSwords of the Chapter: Each time a model in this unit makes a melee attack, re-roll a Hit roll of 1.\nShields of the Chapter: Each time an invulnerable saving throw is made for a model in this unit, re-roll a saving throw of 1.",
+        name: "Bladeguard (Once per turn, per unit)",
+        description: "In the Fight phase, when this unit is selected to fight or when an enemy unit targets this unit, you can select one of the following:\n• This unit's melee attacks have +1 to Hit rolls.\n• Or: Attacks that target this unit have -1 to Hit rolls.",
       },
     ],
     defaultWargear: [
-      { id: "heavy-bolt-pistol", name: "Heavy bolt pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "master-crafted-power-weapon", name: "Master-crafted power weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "2" }] },
+      { id: "heavy-bolt-pistol", name: "Heavy bolt pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "master-crafted-power-weapon", name: "Master-crafted power sword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "2" }] },
     ],
     wargear: [
-      { id: "heavy-bolt-pistol", name: "Heavy bolt pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "neo-volkite-pistol", name: "Neo-volkite pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "0", damage: "2", keywords: ["DEVASTATING WOUNDS", "PISTOL"] }] },
-      { id: "plasma-pistol", name: "Plasma pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", profiles: [
+      { id: "neo-volkite-pistol", name: "Neo-volkite pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "0", damage: "2", keywords: ["PISTOL", "DEVASTATING WOUNDS"] }] },
+      { id: "plasma-pistol", name: "Plasma pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true, profiles: [
         { profileName: "Standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
-        { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+        { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
       ]},
     ],
-    wargearGroups: [["heavy-bolt-pistol", "neo-volkite-pistol", "plasma-pistol"]],
-    ledBy: ["bladeguard-ancient","captain","chaplain","judiciar","korsarro-khan","lieutenant"],
+    wargearGroups: [["neo-volkite-pistol", "plasma-pistol"]],
+    ledBy: ["apothecary","bladeguard-ancient","captain","chaplain","judiciar","korsarro-khan","lieutenant"],
   },
 
   {
@@ -445,29 +459,26 @@ export const spaceMarinesUnits: Unit[] = [
     faction: "space-marines",
     category: "infantry",
     image: "/Warhammerimages/SpaceMarine/Company Heros.png",
-    points: 105,
+    points: 125,
+    laterUnitsPoints: { fromUnit: 3, points: 145 },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "2" },
     modelCountOptions: [4],
     notes: [
       { id: "disclaimer", text: "⚠ You must attach one CAPTAIN or CHAPTER MASTER model to this unit. If this is not possible, this unit does not take part in the battle and counts as having been destroyed." },
-      { id: "ancient-loadout", text: "The Ancient is equipped with: bolt pistol; bolt rifle; close combat weapon." },
-      { id: "champion-loadout", text: "The Company Champion is equipped with: bolt pistol; master-crafted power weapon." },
-      { id: "veteran-1-loadout", text: "One Company Veteran is equipped with: bolt pistol; master-crafted heavy bolter; close combat weapon." },
-      { id: "veteran-2-loadout", text: "One Company Veteran is equipped with: bolt pistol; master-crafted bolt rifle; close combat weapon." },
     ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "bolt-rifle", name: "Bolt rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "master-crafted-bolt-rifle", name: "Master-crafted bolt rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "4", ap: "-1", damage: "2", keywords: ["DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
-      { id: "master-crafted-heavy-bolter", name: "Master-crafted heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "3", keywords: ["HEAVY", "SUSTAINED HITS 2"] }] },
-      { id: "master-crafted-power-weapon", name: "Master-crafted power weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "master-crafted-bolt-pistol", name: "Master-crafted bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["PISTOL"] }] },
+      { id: "master-crafted-bolt-rifle", name: "Master-crafted bolt rifle", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["ASSAULT", "RAPID FIRE 1"] }] },
+      { id: "master-crafted-heavy-bolter", name: "Master-crafted heavy bolter", image: "", profiles: [{ range: '36"', attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["ASSAULT", "RAPID FIRE 2", "HEAVY", "SUSTAINED HITS 1"] }] },
+      { id: "combat-knife", name: "Combat knife", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "master-crafted-power-weapon", name: "Master-crafted power weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "6", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
     ],
     abilities: [
-      { name: "Astartes Banner", description: "While this unit contains an Ancient, add 1 to the Objective Control characteristic of models in this unit." },
-      { name: "Command Squad", description: "While a CHARACTER model is leading this unit, each time an attack targets this unit, subtract 1 from the Wound roll." },
+      { name: "Raise the Banner", description: "At the end of your Movement phase, if this unit is controlling an objective, that objective is secured." },
+      { name: "Command Squad", description: "Attacks that target this unit have -1 to wound rolls." },
     ],
     wargear: [],
-    ledBy: ["captain","lieutenant"],
+    ledBy: ["apothecary","captain","lieutenant"],
   },
 
   {
@@ -486,7 +497,7 @@ export const spaceMarinesUnits: Unit[] = [
       { id: "superkrak-rocket-launcher", name: "Superkrak rocket launcher", image: "" },
       { id: "vengor-launcher", name: "Vengor launcher", image: "" },
     ],
-    ledBy: ["ancient","apothecary","korsarro-khan","librarian","techmarine"],
+    ledBy: ["ancient","apothecary","captain","korsarro-khan","librarian","lieutenant","techmarine"],
   },
 
   {
@@ -529,31 +540,32 @@ export const spaceMarinesUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [3],
     points: 85,
+    stats: { movement: '8"', toughness: "4", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "STEALTH"],
     abilities: [
       {
-        name: "Reposition Under Covering Fire",
-        description: "In your Shooting phase, after this unit has shot, if it contains an Eliminator Sergeant equipped with an instigator bolt carbine, this unit can make a Normal move. If it does so, until the end of the turn, this unit is not eligible to declare a charge.",
+        name: "Chameleoline Cloaks",
+        description: "This unit has -3\" detection range.",
       },
       {
-        name: "Mark the Target",
-        description: "Each time this unit Remains Stationary, until the start of your next Movement phase, ranged weapons equipped by models in this unit have the [DEVASTATING WOUNDS] ability.",
+        name: "Special-issue Optics and Ammunition",
+        description: "In your Shooting phase, when this unit is selected to shoot, you can select one of the following:\n• This unit's ranged attacks have [IGNORES COVER].\n• Or: Select one enemy unit within 24\" of this unit. That enemy unit has +6\" detection range until this unit has shot.",
       },
     ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "bolt-sniper-rifle", name: "Bolt sniper rifle", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "6", ap: "-2", damage: "3", keywords: ["HEAVY", "PRECISION"] }] },
+      { id: "ceramite-fists", name: "Ceramite fists", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "instigator-bolt-carbine", name: "Instigator bolt carbine", image: "", sergeantOnly: true, profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "4", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
-      { id: "las-fusil-sgt", name: "Las fusil", image: "", sergeantOnly: true, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "9", ap: "-3", damage: "D6", keywords: ["HEAVY"] }] },
-      { id: "bolt-sniper-rifle", name: "Bolt sniper rifle", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "5", ap: "-2", damage: "3", keywords: ["HEAVY", "PRECISION"] }] },
-      { id: "las-fusil", name: "Las fusil", image: "", profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "9", ap: "-3", damage: "D6", keywords: ["HEAVY"] }] },
+      { id: "instigator-bolt-carbine", name: "Instigator bolt carbine", image: "", sergeantOnly: true, profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "5", ap: "-2", damage: "2", keywords: ["LETHAL HITS: non-MONSTER/VEHICLE", "RAPID FIRE 2", "PRECISION"] }] },
+      { id: "las-fusil-sgt", name: "Las fusil", image: "", sergeantOnly: true, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "10", ap: "-3", damage: "D3+3", keywords: ["HEAVY"] }] },
+      { id: "las-fusil", name: "Las fusil (all Eliminators)", image: "", note: "Every Eliminator swaps their bolt sniper rifle.", replacesDefaultWargear: ["bolt-sniper-rifle"], profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "10", ap: "-3", damage: "D3+3", keywords: ["HEAVY"] }] },
     ],
     wargearGroups: [
       ["instigator-bolt-carbine", "las-fusil-sgt"],
-      ["bolt-sniper-rifle", "las-fusil"],
     ],
-    ledBy: ["captain-in-phobos-armour","librarian-in-phobos-armour"],
+    ledBy: ["captain-in-phobos-armour", "librarian-in-phobos-armour", "lieutenant-in-phobos-armour"],
   },
 
   {
@@ -588,7 +600,7 @@ export const spaceMarinesUnits: Unit[] = [
     modelCountOptions: [3, 6],
     pointsByModelCount: { 3: 100, 6: 215 },
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt Pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["CLOSE-QUARTERS"] }] },
+      { id: "bolt-pistol", name: "Bolt Pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "heavy-bolter", name: "Heavy Bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "RAPID FIRE 2", "HEAVY"] }] },
       { id: "ceramite-fists", name: "Ceramite Fists", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
@@ -633,33 +645,39 @@ export const spaceMarinesUnits: Unit[] = [
     faction: "space-marines",
     modelCountOptions: [3, 6],
     category: "infantry",
-    points: 120,
-    pointsByModelCount: { 3: 120, 6: 240 },
+    points: 130,
+    pointsByModelCount: { 3: 130, 6: 260 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 150, 6: 280 } },
+    stats: { movement: '10"', toughness: "6", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
         name: "Meteoric Descent",
-        description: "In your Movement phase, when this unit is set up on the battlefield using the Deep Strike ability, it can perform a meteoric descent. If it does, this unit can be set up anywhere on the battlefield that is more than 6\" horizontally away from all enemy units, but until the end of the turn, it is not eligible to declare a charge.",
+        description: "If this unit made an ingress move this turn, this unit's ranged attacks have +1 to Hit rolls.",
+      },
+      {
+        name: "Parabolic Jetleap",
+        description: "At the end of your opponent's Fight phase, if this unit is unengaged, you can place this unit in Strategic Reserves.",
       },
     ],
     defaultWargear: [
       {
-        id: "close-combat-weapon", name: "Close combat weapon", image: "",
-        profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }],
+        id: "assault-bolters", name: "Assault bolters", image: "",
+        profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["ASSAULT", "TWIN-LINKED", "SUSTAINED HITS 2", "PISTOL"] }],
       },
-    ],
-    wargearGroups: [
-      ["assault-bolters", "plasma-exterminators"],
+      {
+        id: "ceramite-fists", name: "Ceramite fists", image: "",
+        profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }],
+      },
     ],
     wargear: [
       {
-        id: "assault-bolters", name: "Assault bolters", image: "",
-        profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["ASSAULT", "PISTOL", "SUSTAINED HITS 2", "TWIN-LINKED"] }],
-      },
-      {
-        id: "plasma-exterminators", name: "Plasma exterminators", image: "",
+        id: "plasma-exterminators", name: "Plasma exterminators (all models)", image: "",
+        note: "Every model swaps their assault bolters.",
+        replacesDefaultWargear: ["assault-bolters"],
         profiles: [
           { profileName: "Standard", range: '18"', attacks: "2", skill: "3+", strength: "7", ap: "-2", damage: "2", keywords: ["ASSAULT", "PISTOL", "TWIN-LINKED"] },
-          { profileName: "Supercharge", range: '18"', attacks: "2", skill: "3+", strength: "8", ap: "-3", damage: "3", keywords: ["ASSAULT", "HAZARDOUS", "PISTOL", "TWIN-LINKED"] },
+          { profileName: "Supercharge", range: '18"', attacks: "2", skill: "3+", strength: "8", ap: "-3", damage: "3", keywords: ["PISTOL", "HAZARDOUS", "ASSAULT", "TWIN-LINKED"] },
         ],
       },
     ],
@@ -671,32 +689,37 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Incursor Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 80,
-    pointsByModelCount: { 5: 80, 10: 160 },
+    points: 90,
+    pointsByModelCount: { 5: 90, 10: 170 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 100, 10: 180 } },
     modelCountOptions: [5, 10],
+    stats: { movement: '8"', toughness: "4", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["SCOUTS 6\""],
     abilities: [
       {
-        name: "Multi-spectrum Array",
-        description: "In your Shooting phase, after this unit has shot, select one enemy unit that was hit by one or more attacks made by this unit this phase. Until the end of the phase, each time a friendly ADEPTUS ASTARTES unit makes an attack that targets that enemy unit, add 1 to the Hit roll.",
+        name: "Divinator-class Auspexes (Once per phase, per unit)",
+        description: "In your Shooting phase, when a friendly ADEPTUS ASTARTES unit is selected to shoot, you can use this ability. If you do, select one visible enemy unit within 18\" of this unit. That unit is scanned:\n• While a unit is scanned, ranged attacks that target that unit can re-roll Hit rolls of 1.",
+      },
+      {
+        name: "Haywire Mine (Once per battle, per unit)",
+        description: "In your Shooting phase, you can select one visible enemy unit within 6\" of this unit and roll one D6. On a 2+:\n• That enemy unit suffers D3 mortal wounds.\n• Or: If that enemy unit is a VEHICLE unit, that enemy unit suffers 2D3 mortal wounds.",
       },
     ],
     defaultWargear: [
       {
         id: "bolt-pistol", name: "Bolt pistol", image: "",
-        profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }],
+        profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }],
       },
       {
         id: "occulus-bolt-carbine", name: "Occulus bolt carbine", image: "",
-        profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["ASSAULT", "IGNORES COVER"] }],
+        profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "ASSAULT"] }],
       },
       {
         id: "paired-combat-blades", name: "Paired combat blades", image: "",
-        profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] }],
+        profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] }],
       },
     ],
-    wargear: [
-      { id: "haywire-mine", name: "Haywire mine", image: "", note: "Haywire Mine: Once per battle, at the start of any phase, you can select one enemy unit within 3\" of the bearer and roll one D6: on a 2+, that enemy unit suffers D3 mortal wounds, or 2D3 mortal wounds instead if it is a VEHICLE unit." },
-    ],
+    wargear: [],
     ledBy: ["captain-in-phobos-armour","librarian-in-phobos-armour","lieutenant-in-phobos-armour"],
   },
 
@@ -739,26 +762,24 @@ export const spaceMarinesUnits: Unit[] = [
     category: "infantry",
     image5: "/Warhammerimages/SpaceMarine/infiltrator-5.png",
     image10: "/Warhammerimages/SpaceMarine/infiltrator-10.png",
-    points: 100,
-    pointsByModelCount: { 5: 100, 10: 200 },
+    points: 85,
+    pointsByModelCount: { 5: 85, 10: 150 },
     modelCountOptions: [5, 10],
+    stats: { movement: '8"', toughness: "4", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS"],
     abilities: [
       {
         name: "Omni-scramblers",
-        description: "Enemy units that are set up on the battlefield from Reserves cannot be set up within 12\" of this unit.",
+        description: "In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. That unit is detected:\n• While a unit is detected, that unit has +3\" detection range.",
       },
     ],
-    notes: [
-      { id: "infiltrator-wargear-warning", text: "⚠ Helix gauntlet and Infiltrator comms array cannot be taken on the same model." },
-    ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "marksman-bolt-carbine", name: "Marksman bolt carbine", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["HEAVY"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "marksman-bolt-carbine", name: "Marksman bolt carbine", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 1", "PRECISION"] }] },
+      { id: "ceramite-fists", name: "Ceramite fists", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "helix-gauntlet", name: "Helix gauntlet", image: "/Warhammerimages/SpaceMarine/Helix gauntlet.png", note: "Helix Gauntlet: Models in the bearer's unit have the Feel No Pain 6+ ability." },
-      { id: "infiltrator-comms-array", name: "Infiltrator comms array", image: "", note: "Infiltrator Comms Array: Each time you target the bearer's unit with a Stratagem, roll one D6: on a 5+, you gain 1CP." },
+      { id: "helix-gauntlet", name: "Helix gauntlet", image: "/Warhammerimages/SpaceMarine/Helix gauntlet.png", note: "Helix Gauntlet (1 model): In your Command phase, this unit heals D3 wounds." },
     ],
     ledBy: ["captain-in-phobos-armour","librarian-in-phobos-armour","lieutenant-in-phobos-armour"],
   },
@@ -768,28 +789,29 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Reiver Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 80,
-    pointsByModelCount: { 5: 80, 10: 160 },
+    points: 85,
+    pointsByModelCount: { 5: 85, 10: 165 },
     modelCountOptions: [5, 10],
+    stats: { movement: '8"', toughness: "4", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["SCOUTS 6\""],
     abilities: [
       {
-        name: "Fearsome Assault",
-        description: "At the start of the Fight phase, each enemy unit within Engagement Range of one or more units with this ability must take a Battle-shock test, subtracting 1 from that test.",
+        name: "Terror Troops (Aura)",
+        description: "While an enemy model is within 3\" of this unit, that enemy model has -1 OC.",
       },
       {
-        name: "Terror Troops (Aura)",
-        description: "While an enemy unit (excluding MONSTERS and VEHICLES) is within 3\" of one or more units with this ability, subtract 1 from the Objective Control characteristic of models in that enemy unit.",
+        name: "Fearsome Assault",
+        description: "At the start of the Fight phase, each enemy unit engaged with a unit with this ability makes a battle-shock roll, with -1 to that battle-shock roll.",
       },
     ],
     defaultWargear: [
-      { id: "bolt-carbine", name: "Bolt carbine", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PRECISION"] }] },
-      { id: "special-issue-bolt-pistol", name: "Special issue bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL", "PRECISION"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "combat-knife", name: "Combat knife", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PRECISION"] }] },
+      { id: "bolt-carbine", name: "Bolt carbine", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PRECISION", "ASSAULT"] }] },
+      { id: "special-issue-bolt-pistol", name: "Special-issue bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["PISTOL", "PRECISION"] }] },
+      { id: "combat-knife", name: "Monomolecular combat knife", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PRECISION"] }] },
     ],
     wargear: [
-      { id: "reiver-grav-chute", name: "Reiver grav-chute", image: "", note: "Reiver Grav-chute: The bearer has the Deep Strike ability." },
-      { id: "grapnel-launcher", name: "Grapnel launcher", image: "", note: "Grapnel Launcher: Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move." },
+      { id: "reiver-grav-chute", name: "Grav-chutes", image: "", note: "Grav-chutes: This unit has Deep Strike." },
+      { id: "grapnel-launcher", name: "Grapnel launchers", image: "", note: "Grapnel Launchers: When this unit makes a move, this unit can:\n• Move through all types of model.\n• Ignore all vertical distance for the purposes of how far this unit has moved." },
     ],
     ledBy: ["captain-in-phobos-armour","librarian-in-phobos-armour","lieutenant-in-phobos-armour","lieutenant-in-reiver-armour"],
   },
@@ -799,50 +821,33 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Scout Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 70,
+    points: 65,
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 70, 10: 140 },
-    notes: [
-      {
-        id: "scout-heavy-note",
-        text: "1 in 5 models can have a heavy bolter or missile launcher:",
-        textByModelCount: { 5: "1 in 5 models can have a heavy bolter or missile launcher:", 10: "2 in 10 models — 1st model can have a heavy bolter or missile launcher:" },
-        checkbox: true,
-        weaponIds: ["scout-heavy-bolter", "scout-missile-launcher"],
-      },
-      {
-        id: "scout-heavy-note-2",
-        text: "2 in 10 models — 2nd model can have a heavy bolter or missile launcher:",
-        checkbox: true,
-        weaponIds: ["scout-heavy-bolter", "scout-missile-launcher"],
-        showForModelCounts: [10],
-      },
-    ],
+    pointsByModelCount: { 5: 65, 10: 120 },
+    stats: { movement: '6"', toughness: "4", save: "4+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "SCOUTS 6\""],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "combat-knife", name: "Combat knife", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
     ],
     wargear: [
-      { id: "boltgun", name: "Boltgun", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, maxCountReducedByWargear: ["astartes-shotgun", "combat-knife"], profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "astartes-shotgun", name: "Astartes shotgun", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, maxCountReducedByWargear: ["boltgun", "combat-knife"], profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["ASSAULT"] }] },
-      { id: "combat-knife", name: "Combat knife", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, maxCountReducedByWargear: ["boltgun", "astartes-shotgun"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "sgt-scout-boltgun", name: "Boltgun", image: "", sergeantOnly: true, profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "sgt-scout-chainsword", name: "Astartes chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "scout-sniper-rifle", name: "Scout sniper rifle", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "4", ap: "-2", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
-      { id: "scout-heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "SUSTAINED HITS 1"] }] },
-      { id: "scout-missile-launcher", name: "Missile launcher", image: "", profiles: [
-        { profileName: "Frag", range: '48"', attacks: "D6", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] },
-        { profileName: "Krak", range: '48"', attacks: "1", skill: "4+", strength: "9", ap: "-2", damage: "D6", keywords: ["HEAVY"] },
+      { id: "astartes-shotgun", name: "► Shotgun", image: "", note: "Any number of models (Sergeant included) can swap their boltgun.", replacesDefaultWargear: ["boltgun"], countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, maxCountReducedByWargear: ["scout-sniper-rifle", "scout-heavy-bolter", "scout-missile-launcher"], profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "BLAST 1"] }] },
+      { id: "scout-sniper-rifle", name: "► Sniper rifle", image: "", note: "1 per 5 models swaps their boltgun.", replacesDefaultWargear: ["boltgun"], countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "5", ap: "-2", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
+      { id: "scout-heavy-bolter", name: "► Heavy bolter", image: "", note: "1 per 5 models: heavy bolter or missile launcher.", replacesDefaultWargear: ["boltgun"], countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["scout-missile-launcher"], profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["RAPID FIRE 2", "SUSTAINED HITS 1", "HEAVY"] }] },
+      { id: "scout-missile-launcher", name: "► Missile launcher", image: "", note: "1 per 5 models: heavy bolter or missile launcher.", replacesDefaultWargear: ["boltgun"], countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["scout-heavy-bolter"], profiles: [
+        { profileName: "Frag", range: '48"', attacks: "4", skill: "4+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 1", "HEAVY"] },
+        { profileName: "Krak", range: '48"', attacks: "1", skill: "4+", strength: "10", ap: "-2", damage: "D3+3" },
       ]},
+      { id: "sgt-scout-chainsword", name: "Chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png", sergeantOnly: true, note: "Replaces the Sergeant's combat knife.", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
     ],
-    wargearGroups: [["sgt-scout-boltgun", "sgt-scout-chainsword"]],
     abilities: [
       {
-        name: "Guerrilla Tactics",
-        description: "At the end of your opponent's turn, if this unit is more than 6\" away from all enemy models, you can remove this unit from the battlefield and place it into Strategic Reserves.",
+        name: "Flexible Asset",
+        description: "When this unit is selected to make an Advance/Fall Back move, that Advance/Fall Back move does not prevent this unit from being eligible to start an action.",
       },
     ],
-    ledBy: ["captain-in-phobos-armour"],
+    ledBy: ["captain-in-phobos-armour","librarian-in-phobos-armour"],
   },
 
   {
@@ -850,44 +855,35 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Sternguard Veteran Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 100,
+    points: 105,
     modelCountOptions: [5, 10],
-    notes: [
+    pointsByModelCount: { 5: 105, 10: 210 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 120, 10: 225 } },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    abilities: [
       {
-        id: "heavy-weapon-swap",
-        text: "1 in 5 models can have their Sternguard bolt rifle replaced by:",
-        textByModelCount: { 5: "1 in 5 models can have their Sternguard bolt rifle replaced by:", 10: "2 in 10 models — 1st model can have their Sternguard bolt rifle replaced by:" },
-        checkbox: true,
-        weaponIds: ["pyrecannon", "sternguard-heavy-bolter"],
-      },
-      {
-        id: "heavy-weapon-swap-2",
-        text: "2 in 10 models — 2nd model can have their Sternguard bolt rifle replaced by:",
-        checkbox: true,
-        weaponIds: ["pyrecannon", "sternguard-heavy-bolter"],
-        showForModelCounts: [10],
+        name: "Veteran Marksmen",
+        description: "This unit's ranged attacks can re-roll Hit rolls of 1.",
       },
     ],
     defaultWargear: [
-      { id: "sternguard-bolt-pistol", name: "Sternguard bolt pistol", image: "" },
-      { id: "sternguard-bolt-rifle", name: "Sternguard bolt rifle", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "artificer-firearm", name: "Artificer firearm", image: "", profiles: [
+        { profileName: "Infernus", range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["ASSAULT", "RAPID FIRE 2"] },
+        { profileName: "Purgatus", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "2", keywords: ["ASSAULT", "RAPID FIRE 1"] },
+        { profileName: "Damnatus", range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-3", damage: "D3+2", keywords: ["ASSAULT", "MELTA 2"] },
+      ]},
+      { id: "sternguard-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "ceramite-fists", name: "Ceramite fists", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
+      { id: "sgt-chainsword", name: "Chainsword (Sergeant)", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
     ],
     wargear: [
-      { id: "pyrecannon", name: "Pyrecannon", image: "" },
-      { id: "sternguard-heavy-bolter", name: "Sternguard heavy bolter", image: "" },
-      { id: "combi-weapon-count", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, maxCountReducedByNotes: ["heavy-weapon-swap", "heavy-weapon-swap-2"] },
-      { id: "sternguard-bolt-rifle-count", name: "Sternguard bolt rifle", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, maxCountReducedByNotes: ["heavy-weapon-swap", "heavy-weapon-swap-2"], linkedCounterId: "combi-weapon-count" },
-      { id: "sgt-chainsword", name: "Astartes chainsword", image: "/Warhammerimages/SpaceMarine/Space marine chainsword.png", sergeantOnly: true },
-      { id: "sgt-combi-weapon", name: "Combi-weapon", image: "", sergeantOnly: true },
-      { id: "sgt-power-weapon", name: "Power weapon", image: "/Warhammerimages/SpaceMarine/Power sword.png", sergeantOnly: true },
-      { id: "sgt-power-fist", name: "Power fist", image: "", sergeantOnly: true },
-      { id: "sgt-chainsword-and-bolt-rifle", name: "Astartes chainsword + Sternguard bolt rifle", image: "", sergeantOnly: true },
-      { id: "sgt-power-weapon-and-bolt-rifle", name: "Power weapon + Sternguard bolt rifle", image: "", sergeantOnly: true },
-      { id: "sgt-power-fist-and-bolt-rifle", name: "Power fist + Sternguard bolt rifle", image: "", sergeantOnly: true },
+      { id: "sgt-power-fist", name: "Power fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["sgt-chainsword"], profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "sgt-power-weapon", name: "Power weapon", image: "/Warhammerimages/SpaceMarine/Power sword.png", sergeantOnly: true, replacesDefaultWargear: ["sgt-chainsword"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "sternguard-heavy-bolter", name: "► Heavy bolter", image: "", note: "1 per 5 models: heavy bolter or pyrecannon, replacing their artificer firearm.", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["pyrecannon"], profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "RAPID FIRE 2", "SUSTAINED HITS 1"] }] },
+      { id: "pyrecannon", name: "► Pyrecannon", image: "", note: "1 per 5 models: heavy bolter or pyrecannon, replacing their artificer firearm.", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["sternguard-heavy-bolter"], profiles: [{ range: '12"', attacks: "4", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["BLAST 2", "TORRENT"] }] },
     ],
-    wargearGroups: [["sgt-chainsword", "sgt-combi-weapon", "sgt-power-weapon", "sgt-power-fist", "sgt-chainsword-and-bolt-rifle", "sgt-power-weapon-and-bolt-rifle", "sgt-power-fist-and-bolt-rifle"]],
-    ledBy: ["ancient","apothecary","captain","chaplain","judiciar","korsarro-khan","librarian","lieutenant"],
+    wargearGroups: [["sgt-power-fist", "sgt-power-weapon"]],
+    ledBy: ["captain", "chaplain", "korsarro-khan", "librarian", "ancient", "apothecary", "judiciar", "lieutenant"],
   },
 
   {
@@ -926,15 +922,29 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Terminator Assault Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 180,
+    points: 170,
+    modelCountOptions: [5, 10],
+    pointsByModelCount: { 5: 170, 10: 340 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 210, 10: 380 } },
     transportSlots: 2,
-    defaultWargear: [
-      { id: "thunder-hammer", name: "Thunder hammer", image: "" },
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE"],
+    abilities: [
+      {
+        name: "Teleport Homer (Once per battle, per unit)",
+        description: "At the start of the battle, you can set up one Teleport Homer token for this unit on the battlefield. If you do:\n• When you target this unit with the Rapid Ingress Stratagem, you can use that Teleport Homer token. If you do, that use is -1 CP, but when resolving that Stratagem, this unit must be set up within 3\" of that Teleport Homer token and not within 8\" of an enemy unit. That Teleport Homer token is then removed from the battlefield.\n• If an enemy unit ends a move within 1\" of that Teleport Homer token, that Teleport Homer token is removed from the battlefield.",
+      },
+      {
+        name: "Terminatus Assault",
+        description: "If this unit made a charge move this turn, this unit's:\n• Lightning claws weapons have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\n• Thunder hammer weapons have [SUSTAINED HITS 1: MONSTER/VEHICLE].",
+      },
     ],
+    defaultWargear: [],
     wargear: [
-      { id: "twin-lightning-claws", name: "Twin lightning claws", image: "" },
+      { id: "thunder-hammer", name: "► Thunder hammer + storm shield", image: "", points: 5, note: "Storm Shield: This model has +1 W. 5 pts per model.", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "twin-lightning-claws", name: "► Twin lightning claws", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, linkedCounterId: "thunder-hammer", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
     ],
-    ledBy: ["ancient-in-terminator-armour","captain-in-terminator-armour","chaplain-in-terminator-armour","librarian-in-terminator-armour"],
+    ledBy: ["caanok-var", "captain-in-terminator-armour", "chaplain-in-terminator-armour", "librarian-in-terminator-armour", "ancient-in-terminator-armour"],
   },
 
   {
@@ -942,55 +952,48 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Terminator Squad",
     faction: "space-marines",
     category: "infantry",
-    points: 170,
+    points: 190,
     transportSlots: 2,
-    pointsByModelCount: { 5: 170, 10: 340 },
+    pointsByModelCount: { 5: 190, 10: 380 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 230, 10: 420 } },
     modelCountOptions: [5, 10],
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
-        name: "Teleport Homer",
-        description: "At the start of the battle, you can set up one Teleport Homer token for this unit anywhere on the battlefield that is not in your opponent's deployment zone. If you do, once per battle, you can target this unit with the Rapid Ingress Stratagem for 0CP, but when resolving that Stratagem, you must set this unit up within 3\" of that token and not within 9\" of any enemy models. That token is then removed.",
+        name: "Teleport Homer (Once per battle, per unit)",
+        description: "At the start of the battle, you can set up one Teleport Homer token for this unit on the battlefield. If you do:\n• When you target this unit with the Rapid Ingress Stratagem, you can use that Teleport Homer token. If you do, that use is -1 CP, but when resolving that Stratagem, this unit must be set up within 3\" of that Teleport Homer token and not within 8\" of an enemy unit. That Teleport Homer token is then removed from the battlefield.\n• If an enemy unit ends a move within 1\" of that Teleport Homer token, that Teleport Homer token is removed from the battlefield.",
       },
       {
         name: "Fury of the First",
-        description: "Each time a model in this unit makes an attack that targets your Oath of Moment target, add 1 to the Hit roll.",
+        description: "This unit's attacks that target a unit within 9\" of this unit have +1 AP.",
       },
     ],
-    notes: [
-      {
-        id: "heavy-weapon-replacement-1",
-        text: "1 in 5 models can have their storm bolter replaced by:",
-        textByModelCount: { 5: "1 in 5 models can have their storm bolter replaced by:", 10: "2 in 10 models — 1st model can have their storm bolter replaced by:" },
-        checkbox: true,
-        weaponIds: ["assault-cannon", "heavy-flamer", "cyclone-missile-launcher-and-storm-bolter"],
-      },
-      {
-        id: "heavy-weapon-replacement-2",
-        text: "2 in 10 models — 2nd model can have their storm bolter replaced by:",
-        checkbox: true,
-        weaponIds: ["assault-cannon", "heavy-flamer", "cyclone-missile-launcher-and-storm-bolter"],
-        showForModelCounts: [10],
-      },
-    ],
+    defaultSelectedWargear: ["sgt-power-fist"],
     defaultWargear: [
-      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
     ],
     wargear: [
-      { id: "assault-cannon", name: "Assault cannon", image: "", profiles: [{ range: '24"', attacks: "6", skill: "3+", strength: "6", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "cyclone-missile-launcher-and-storm-bolter", name: "Cyclone missile launcher", image: "", profiles: [
-        { profileName: "frag", range: '36"', attacks: "2D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
-        { profileName: "krak", range: '36"', attacks: "2", skill: "3+", strength: "9", ap: "-2", damage: "D6" },
+      { id: "assault-cannon", name: "► Assault cannon", image: "", note: "1 per 5 models: assault cannon, heavy flamer or cyclone missile launcher.", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["heavy-flamer", "cyclone-missile-launcher-and-storm-bolter"], profiles: [{ range: '24"', attacks: "6", skill: "3+", strength: "6", ap: "-2", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "► Heavy flamer", image: "", note: "1 per 5 models: assault cannon, heavy flamer or cyclone missile launcher.", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["assault-cannon", "cyclone-missile-launcher-and-storm-bolter"], profiles: [{ range: '12"', attacks: "3", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["TORRENT", "BLAST 2"] }] },
+      { id: "cyclone-missile-launcher-and-storm-bolter", name: "► Cyclone missile launcher", image: "", points: 10, note: "1 per 5 models; that model keeps its storm bolter. 10 pts each.", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, maxCountReducedByWargear: ["assault-cannon", "heavy-flamer"], profiles: [
+        { profileName: "Frag", range: '36"', attacks: "8", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 2"] },
+        { profileName: "Krak", range: '36"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D3+3" },
       ]},
-      { id: "chainfist", name: "Chainfist", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, note: "Any number of models can each have their power fist replaced with 1 chainfist.", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["ANTI-VEHICLE 3+"] }] },
-      { id: "power-fist-count", name: "Power fist", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, linkedCounterId: "chainfist" },
+      { id: "chainfist", name: "► Chainfist", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, note: "Any number of Terminators can swap their power fist for a chainfist.", profiles: [
+        { profileName: "Standard", range: "Melee", attacks: "2", skill: "4+", strength: "8", ap: "-2", damage: "2" },
+        { profileName: "Hunter (MONSTER/VEHICLE only)", range: "Melee", attacks: "3", skill: "3+", strength: "12", ap: "-2", damage: "3" },
+      ]},
+      { id: "power-fist-count", name: "► Power fist", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, linkedCounterId: "chainfist", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       { id: "sgt-power-fist", name: "Power fist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
-      { id: "sgt-chainfist", name: "Chainfist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["ANTI-VEHICLE 3+"] }] },
-      { id: "sgt-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "sgt-chainfist", name: "Chainfist", image: "", sergeantOnly: true, profiles: [
+        { profileName: "Standard", range: "Melee", attacks: "2", skill: "4+", strength: "8", ap: "-2", damage: "2" },
+        { profileName: "Hunter (MONSTER/VEHICLE only)", range: "Melee", attacks: "3", skill: "3+", strength: "12", ap: "-2", damage: "3" },
+      ]},
+      { id: "sgt-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
     ],
     wargearGroups: [["sgt-power-fist", "sgt-chainfist", "sgt-power-weapon"]],
-    ledBy: ["ancient-in-terminator-armour","captain-in-terminator-armour","chaplain-in-terminator-armour","librarian-in-terminator-armour"],
+    ledBy: ["ancient-in-terminator-armour","captain-in-terminator-armour","chaplain-in-terminator-armour","librarian-in-terminator-armour","caanok-var"],
   },
 
   {
@@ -1001,6 +1004,9 @@ export const spaceMarinesUnits: Unit[] = [
     modelCountOptions: [5, 10],
     points: 110,
     pointsByModelCount: { 5: 110, 10: 220 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 130, 10: 240 } },
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
         name: "Vanguard Assault",
@@ -1008,9 +1014,9 @@ export const spaceMarinesUnits: Unit[] = [
       },
     ],
     defaultWargear: [
-      { id: "heavy-bolt-pistol", name: "Heavy Bolt Pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["CLOSE-QUARTERS"] }] },
+      { id: "heavy-bolt-pistol", name: "Heavy Bolt Pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "master-crafted-power-weapon", name: "Master-crafted Power Weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "2" }] },
-      { id: "relic-blade", name: "Relic Blade (Sergeant)", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-2", damage: "2", keywords: ["CLEAVE 1", "LETHAL HITS: NON-MONSTER/VEHICLE"] }] },
+      { id: "relic-blade", name: "Relic Blade (Sergeant)", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-2", damage: "2", keywords: ["CLEAVE 1", "LETHAL HITS: non-MONSTER/VEHICLE"] }] },
     ],
     wargearGroups: [
       ["power-fist", "thunder-hammer"],
@@ -1018,8 +1024,8 @@ export const spaceMarinesUnits: Unit[] = [
     wargear: [
       { id: "power-fist", name: "Power Fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["relic-blade"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       { id: "thunder-hammer", name: "Thunder Hammer", image: "", sergeantOnly: true, replacesDefaultWargear: ["relic-blade"], profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "sergeant-plasma-pistol", name: "► Plasma Pistol (Sergeant)", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["CLOSE-QUARTERS"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["CLOSE-QUARTERS", "HAZARDOUS"] }] },
-      { id: "plasma-pistol", name: "► Plasma Pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["CLOSE-QUARTERS"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["CLOSE-QUARTERS", "HAZARDOUS"] }] },
+      { id: "sergeant-plasma-pistol", name: "► Plasma Pistol (Sergeant)", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", sergeantOnly: true, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
+      { id: "plasma-pistol", name: "► Plasma Pistol", image: "/Warhammerimages/SpaceMarine/Space marine plasma pistol.png", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
       { id: "combat-shield", name: "Combat Shield", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, maxCountReducedByWargear: ["plasma-pistol", "sergeant-plasma-pistol"], note: "Combat Shield: This model has 5+ InSv." },
     ],
     ledBy: ["captain-with-jump-pack","chaplain-with-jump-pack"],
@@ -1054,17 +1060,23 @@ export const spaceMarinesUnits: Unit[] = [
     category: "vehicle",
     image: "/Warhammerimages/SpaceMarine/Balistus dreadnought.png",
     points: 150,
+    laterUnitsPoints: { fromUnit: 3, points: 170 },
+    stats: { movement: '8"', toughness: "10", save: "2+", wounds: "12", leadership: "6+", objectiveControl: "4" },
+    coreAbilities: ["DAMAGED 4", "DEADLY DEMISE D3"],
     defaultWargear: [
-      { id: "ballistus-missile-launcher", name: "Ballistus missile launcher", image: "", profiles: [{ profileName: "frag", range: '48"', attacks: "2D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }, { profileName: "krak", range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D6" }] },
-      { id: "ballistus-lascannon", name: "Ballistus lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
-      { id: "twin-storm-bolter", name: "Twin storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2", "TWIN-LINKED"] }] },
+      { id: "ballistus-lascannon", name: "Ballistus lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D3+3" }] },
+      { id: "ballistus-missile-launcher", name: "Ballistus missile launcher", image: "", profiles: [
+        { profileName: "Frag", range: '48"', attacks: "D6+6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST 2"] },
+        { profileName: "Krak", range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D3+3" },
+      ] },
+      { id: "twin-storm-bolter", name: "Storm bolters", image: "", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 4"] }] },
       { id: "armoured-feet", name: "Armoured feet", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [],
     abilities: [
       {
         name: "Ballistus Strike",
-        description: "Each time this model makes a ranged attack that targets a unit that is not Below Half-strength, you can re-roll the Hit roll.",
+        description: "This unit's ranged attacks that target an enemy unit within 24\" of this unit have [SUSTAINED HITS 1].",
       },
     ],
     ledBy: [],
@@ -1072,41 +1084,45 @@ export const spaceMarinesUnits: Unit[] = [
 
   {
     id: "brutalis-dreadnought-ul",
-    name: "Brutalis Dreadnought UL",
+    name: "Brutalis Dreadnought",
     faction: "space-marines",
     category: "vehicle",
     points: 160,
+    laterUnitsPoints: { fromUnit: 3, points: 180 },
+    stats: { movement: '10"', toughness: "10", save: "2+", wounds: "12", leadership: "6+", objectiveControl: "4" },
+    coreAbilities: ["DAMAGED 4", "DEADLY DEMISE D3"],
     abilities: [
       {
-        name: "Brutalis Charge",
-        description: "Each time this model ends a Charge move, select one enemy unit within Engagement Range of it and roll one D6: on a 2-3, that enemy unit suffers D3 mortal wounds; on a 4-5, that enemy unit suffers 3 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds.",
+        name: "Brutalis Charge (Once per phase, per unit)",
+        description: "You can target this unit with the Crushing Impact Stratagem, regardless of any other uses of that Stratagem this phase. If you do:\n• That use is -1 CP.\n• That use does not prevent any uses of that Stratagem on other units this phase.",
       },
     ],
     defaultWargear: [
       { id: "twin-icarus-ironhail-heavy-stubber", name: "Twin Icarus ironhail heavy stubber", image: "", profiles: [
-        { range: '36"', attacks: "6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-FLY 2+", "HEAVY"] },
+        { range: '36"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ANTI-FLY 3+", "RAPID FIRE 3", "TWIN-LINKED"] },
       ]},
     ],
+    defaultSelectedWargear: ["brutalis-fists", "twin-heavy-bolter"],
     wargear: [
-      { id: "brutalis-bolt-rifles", name: "Brutalis bolt rifles", image: "", profiles: [
-        { range: '24"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["RAPID FIRE 2"] },
+      { id: "brutalis-fists", name: "Brutalis fists + bolt rifles", image: "", note: "Default. Comes with the bolt rifles.", linkedWargear: ["brutalis-bolt-rifles"], profiles: [
+        { range: "Melee", attacks: "6", skill: "3+", strength: "12", ap: "-3", damage: "D3+3", keywords: ["TWIN-LINKED"] },
       ]},
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [
-        { range: '36"', attacks: "6", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "SUSTAINED HITS 1"] },
+      { id: "brutalis-bolt-rifles", name: "Bolt rifles", image: "", note: "Comes with the Brutalis fists.", profiles: [
+        { range: '24"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["TWIN-LINKED"] },
       ]},
-      { id: "twin-multi-melta", name: "Twin multi-melta", image: "", profiles: [
-        { range: '18"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6+2", keywords: ["MELTA 2", "TWIN-LINKED"] },
+      { id: "brutalis-talons", name: "Brutalis talons", image: "", note: "Replaces the bolt rifles and Brutalis fists.", profiles: [
+        { range: "Melee", attacks: "8", skill: "3+", strength: "10", ap: "-2", damage: "2", keywords: ["SUSTAINED HITS 1: non-MONSTER/VEHICLE", "TWIN-LINKED", "CLEAVE 2"] },
       ]},
-      { id: "brutalis-fists", name: "Brutalis fists", image: "", linkedWargear: ["brutalis-bolt-rifles"], profiles: [
-        { range: "Melee", attacks: "4", skill: "3+", strength: "14", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] },
+      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "", note: "Default.", profiles: [
+        { range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["TWIN-LINKED", "SUSTAINED HITS 1", "RAPID FIRE 2"] },
       ]},
-      { id: "brutalis-talons", name: "Brutalis talons", image: "", profiles: [
-        { profileName: "strike", range: "Melee", attacks: "6", skill: "3+", strength: "8", ap: "-2", damage: "2" },
-        { profileName: "sweep", range: "Melee", attacks: "12", skill: "3+", strength: "6", ap: "-1", damage: "1" },
+      { id: "twin-multi-melta", name: "Twin multi-melta", image: "", note: "Replaces the twin heavy bolter.", profiles: [
+        { range: '18"', attacks: "2", skill: "3+", strength: "10", ap: "-3", damage: "D3+2", keywords: ["TWIN-LINKED", "MELTA 3"] },
       ]},
     ],
     wargearGroups: [
       ["brutalis-fists", "brutalis-talons"],
+      ["brutalis-bolt-rifles", "brutalis-talons"],
       ["twin-heavy-bolter", "twin-multi-melta"],
     ],
     ledBy: [],
@@ -1167,27 +1183,25 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Firestrike Servo Turrets",
     faction: "space-marines",
     category: "vehicle",
-    points: 75,
-    pointsByModelCount: { 1: 75, 2: 150 },
+    points: 80,
+    pointsByModelCount: { 1: 80, 2: 160 },
     modelCountOptions: [1, 2],
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "2" },
     abilities: [
       {
-        name: "Sentinel Protocols: ",
-        description: "Each time you select this unit for the Fire Overwatch Stratagem, hits are scored on unmodified Hit rolls of 4+ when resolving that Stratagem.",
+        name: "Sentinel Protocols (Once per phase, per unit)",
+        description: "You can target this unit with the Fire Overwatch Stratagem, regardless of any other uses of that Stratagem this phase. If you do:\n• This unit's snap shooting attacks hit on unmodified Hit rolls of 4+ until that Stratagem is resolved.\n• That use does not prevent any uses of that Stratagem on other units this phase.",
       },
     ],
     defaultWargear: [
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-    ],
-    wargearGroups: [
-      ["twin-firestrike-autocannon", "twin-firestrike-las-talon"],
+      { id: "twin-firestrike-las-talon", name: "Twin Firestrike las-talon", image: "", profiles: [
+        { range: '36"', attacks: "2", skill: "2+", strength: "10", ap: "-3", damage: "D3+3", keywords: ["TWIN-LINKED"] },
+      ]},
+      { id: "hovering-bulk", name: "Hovering bulk", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "twin-firestrike-autocannon", name: "Twin Firestrike autocannon", image: "", profiles: [
-        { range: '48"', attacks: "3", skill: "2+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED"] },
-      ]},
-      { id: "twin-firestrike-las-talon", name: "Twin Firestrike las-talon", image: "", profiles: [
-        { range: '36"', attacks: "2", skill: "2+", strength: "10", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] },
+      { id: "twin-firestrike-autocannon", name: "Twin Firestrike autocannon", image: "", replacesDefaultWargear: ["twin-firestrike-las-talon"], countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [
+        { range: '48"', attacks: "4", skill: "2+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED", "RAPID FIRE 2"] },
       ]},
     ],
     ledBy: [],
@@ -1336,19 +1350,25 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Redemptor Dreadnought",
     faction: "space-marines",
     category: "vehicle",
-    points: 205,
+    points: 170,
+    laterUnitsPoints: { fromUnit: 3, points: 190 },
+    stats: { movement: '8"', toughness: "10", save: "2+", wounds: "12", leadership: "6+", objectiveControl: "4" },
+    coreAbilities: ["DAMAGED 4", "DEADLY DEMISE D3"],
     defaultWargear: [
-      { id: "redemptor-fist", name: "Redemptor fist", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
+      { id: "redemptor-fist", name: "Redemptor fist", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-3", damage: "D3+3" }] },
     ],
     defaultSelectedWargear: ["heavy-onslaught-gatling-cannon", "heavy-flamer", "twin-fragstorm-grenade-launcher"],
     wargear: [
-      { id: "heavy-onslaught-gatling-cannon", name: "Heavy onslaught gatling cannon", image: "", profiles: [{ range: '24"', attacks: "12", skill: "3+", strength: "6", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "macro-plasma-incinerator", name: "Macro plasma incinerator", image: "", profiles: [{ profileName: "standard", range: '36"', attacks: "D6+1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST"] }, { profileName: "supercharge", range: '36"', attacks: "D6+1", skill: "3+", strength: "9", ap: "-4", damage: "3", keywords: ["BLAST", "HAZARDOUS"] }] },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "onslaught-gatling-cannon", name: "Onslaught gatling cannon", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "twin-fragstorm-grenade-launcher", name: "Twin fragstorm grenade launcher", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "TWIN-LINKED"] }] },
-      { id: "twin-storm-bolter", name: "Twin storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2", "TWIN-LINKED"] }] },
-      { id: "icarus-rocket-pod", name: "Icarus rocket pod", image: "", profiles: [{ range: '24"', attacks: "D3", skill: "3+", strength: "8", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+"] }] },
+      { id: "heavy-onslaught-gatling-cannon", name: "Heavy onslaught gatling cannon", image: "", note: "Default.", profiles: [{ range: '24"', attacks: "12", skill: "3+", strength: "6", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS: non-MONSTER/VEHICLE", "SUSTAINED HITS 2: non-MONSTER/VEHICLE"] }] },
+      { id: "macro-plasma-incinerator", name: "Macro plasma incinerator", image: "", points: 10, note: "Replaces the heavy onslaught gatling cannon. +10 pts.", profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3+3", skill: "3+", strength: "9", ap: "-3", damage: "2", keywords: ["BLAST 1"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3+3", skill: "3+", strength: "10", ap: "-4", damage: "3", keywords: ["BLAST 1", "HAZARDOUS"] },
+      ] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", note: "Default.", profiles: [{ range: '12"', attacks: "3", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST 2", "TORRENT"] }] },
+      { id: "onslaught-gatling-cannon", name: "Onslaught gatling cannon", image: "", note: "Replaces the heavy flamer.", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS: non-MONSTER/VEHICLE"] }] },
+      { id: "twin-fragstorm-grenade-launcher", name: "Fragstorm grenade launchers", image: "", note: "Default.", profiles: [{ range: '18"', attacks: "6", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 2"] }] },
+      { id: "twin-storm-bolter", name: "Storm bolters", image: "", note: "Replaces the fragstorm grenade launchers.", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 4"] }] },
+      { id: "icarus-rocket-pod", name: "Icarus rocket pod", image: "", profiles: [{ range: '24"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+"] }] },
     ],
     wargearGroups: [
       ["heavy-onslaught-gatling-cannon", "macro-plasma-incinerator"],
@@ -1358,7 +1378,7 @@ export const spaceMarinesUnits: Unit[] = [
     abilities: [
       {
         name: "Duty Eternal",
-        description: "Each time an attack is allocated to this model, subtract 1 from the Damage characteristic of that attack.",
+        description: "Attacks that target this unit with a S greater than this unit's T have -1 to Wound rolls.",
       },
     ],
     ledBy: [],
@@ -1558,30 +1578,25 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Drop Pod",
     faction: "space-marines",
     category: "transport",
-    points: 70,
+    points: 60,
+    laterUnitsPoints: { fromUnit: 4, points: 70 },
+    stats: { movement: "-", toughness: "7", save: "3+", wounds: "8", leadership: "6+", objectiveControl: "-" },
+    coreAbilities: ["DEADLY DEMISE 1", "DEEP STRIKE"],
     transportCapacity: 12,
-    defaultWargear: [
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
-    ],
-    wargear: [
-      { id: "deathwind-launcher", name: "Deathwind launcher", image: "" },
-    ],
+    defaultWargear: [],
+    wargear: [],
     abilities: [
       {
         name: "Drop Pod Assault",
-        description: "This model must start the battle in Reserves and can be set up in the Reinforcements step of your first, second or third Movement phase, regardless of any mission rules. Any units embarked within this model must immediately disembark after it has been set up on the battlefield, and they must be set up more than 9\" away from all enemy models.",
-      },
-      {
-        name: "Combat Disembarkation",
-        description: "Each time a unit disembarks from this model after it has been set up on the battlefield, that unit is still eligible to declare a charge this turn.",
+        description: "• This unit must start the battle in Strategic Reserves.\n• In your first Movement phase, this unit can make an ingress move.\n• When this unit is set up, all units embarked within this unit must make a disembark/assault disembark move, and those units must be set up more than 8\" away from all enemy units.",
       },
       {
         name: "Deployment Complete",
-        description: "Once this unit is set up on the battlefield and all units within it have disembarked, until the end of the battle, units cannot embark within this TRANSPORT model.",
+        description: "When this unit is set up and all units embarked within it have disembarked, units cannot embark within this unit.",
       },
       {
         name: "Transport",
-        description: "This model has a transport capacity of 12 ADEPTUS ASTARTES INFANTRY models. It cannot transport CENTURION, GRAVIS, JUMP PACK, WULFEN or TERMINATOR models.",
+        description: "This model has a transport capacity of 12 ADEPTUS ASTARTES INFANTRY models. It cannot transport GRAVIS/JUMP PACK/TERMINATOR models.",
       },
     ],
     ledBy: [],
@@ -1592,37 +1607,44 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Impulsor",
     faction: "space-marines",
     category: "transport",
-    points: 80,
+    points: 70,
+    laterUnitsPoints: { fromUnit: 4, points: 80 },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "11", leadership: "6+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 7"],
     transportCapacity: 7,
     defaultWargear: [
-      { id: "impulsor-ironhail-heavy-stubber", name: "Ironhail heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "impulsor-storm-bolters", name: "Storm bolters", image: "", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 4"] }] },
       { id: "impulsor-armoured-hull", name: "Armoured hull", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "impulsor-storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "fragstorm-grenade-launcher", name: "Fragstorm grenade launcher", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+      { id: "fragstorm-grenade-launcher", name: "Fragstorm grenade launchers", image: "", profiles: [{ range: '18"', attacks: "6", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 2"] }] },
+      { id: "impulsor-ironhail-heavy-stubber", name: "Ironhail heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["RAPID FIRE 3"] }] },
       { id: "bellicatus-missile-array", name: "Bellicatus missile array", image: "", profiles: [
-        { profileName: "Frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
-        { profileName: "Icarus", range: '48"', attacks: "D3", skill: "3+", strength: "8", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+"] },
-        { profileName: "Krak", range: '48"', attacks: "1", skill: "3+", strength: "8", ap: "-2", damage: "D6" },
+        { profileName: "Frag", range: '48"', attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["BLAST 1"] },
+        { profileName: "Icarus", range: '48"', attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+"] },
+        { profileName: "Krak", range: '48"', attacks: "1", skill: "3+", strength: "10", ap: "-2", damage: "D3+3" },
       ] },
-      { id: "ironhail-skytalon-array", name: "Ironhail skytalon array", image: "", profiles: [{ range: '36"', attacks: "8", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-FLY 4+", "SUSTAINED HITS 1"] }] },
-      { id: "orbital-comms-array", name: "Orbital comms array", image: "", note: "Orbital Comms Array (Aura): While a friendly ADEPTUS ASTARTES unit is within 6\" of the bearer, each time you target that unit with a Stratagem, roll one D6: on a 5+, you gain 1CP." },
-      { id: "shield-dome", name: "Shield dome", image: "", note: "Shield Dome: The bearer has a 5+ invulnerable save." },
+      { id: "ironhail-skytalon-array", name: "Ironhail skytalon array", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["RAPID FIRE 6"] }] },
+      { id: "orbital-comms-array", name: "Orbital comms array", image: "", points: 10, note: "Orbital Comms Array: this unit has Scouts 6\"." },
+      { id: "shield-dome", name: "Shield dome", image: "", note: "Shield Dome: this unit has a 5+ InSv." },
     ],
     notes: [
-      { id: "impulsor-storm-bolter-note", text: "Storm bolter", checkbox: true, weaponId: "impulsor-storm-bolter", exclusiveWith: "fragstorm-grenade-launcher-note" },
-      { id: "fragstorm-grenade-launcher-note", text: "Fragstorm grenade launcher", checkbox: true, weaponId: "fragstorm-grenade-launcher", exclusiveWith: "impulsor-storm-bolter-note" },
+      { id: "fragstorm-grenade-launcher-note", text: "Replace storm bolters with fragstorm grenade launchers", checkbox: true, weaponId: "fragstorm-grenade-launcher", replacesDefaultWargear: "impulsor-storm-bolters" },
+      { id: "ironhail-heavy-stubber-note", text: "Ironhail heavy stubber", checkbox: true, weaponId: "impulsor-ironhail-heavy-stubber" },
       { id: "bellicatus-missile-array-note", text: "Bellicatus missile array", checkbox: true, weaponId: "bellicatus-missile-array", noteGroup: "turret-option" },
       { id: "ironhail-skytalon-array-note", text: "Ironhail skytalon array", checkbox: true, weaponId: "ironhail-skytalon-array", noteGroup: "turret-option" },
-      { id: "orbital-comms-array-note", text: "Orbital comms array", checkbox: true, weaponId: "orbital-comms-array", noteGroup: "turret-option" },
+      { id: "orbital-comms-array-note", text: "Orbital comms array (+10 pts)", checkbox: true, weaponId: "orbital-comms-array", noteGroup: "turret-option" },
       { id: "shield-dome-note", text: "Shield dome", checkbox: true, weaponId: "shield-dome", noteGroup: "turret-option" },
     ],
     noteGroupLimits: { "turret-option": 1 },
     abilities: [
       {
-        name: "Assault Vehicle",
-        description: "Units can disembark from this TRANSPORT after it has Advanced. Units that do so count as having made a Normal move, and cannot declare a charge that turn.",
+        name: "Rapid Disembarkation",
+        description: "In your Movement phase, when this unit ends an advance move, units embarked within this unit can make a shock disembark move.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 7 ADEPTUS ASTARTES INFANTRY models. It cannot transport TERMINATOR/JUMP PACK models. Each GRAVIS model takes up the space of 2 models.",
       },
     ],
     ledBy: [],
@@ -1728,33 +1750,29 @@ export const spaceMarinesUnits: Unit[] = [
     name: "Repulsor Executioner",
     faction: "space-marines",
     category: "vehicle",
-    points: 230,
+    points: 260,
+    laterUnitsPoints: { fromUnit: 3, points: 280 },
+    stats: { movement: '10"', toughness: "12", save: "3+", wounds: "16", leadership: "6+", objectiveControl: "5" },
+    coreAbilities: ["DAMAGED 6", "DEADLY DEMISE D6"],
     transportCapacity: 7,
     defaultWargear: [
-      { id: "heavy-onslaught-gatling-cannon", name: "Heavy onslaught gatling cannon", image: "", profiles: [{ range: '24"', attacks: "12", skill: "3+", strength: "6", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "repulsor-executioner-defensive-array", name: "Repulsor Executioner defensive array", image: "", profiles: [{ range: '24"', attacks: "10", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "twin-icarus-ironhail-heavy-stubber", name: "Twin Icarus ironhail heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-FLY 4+", "RAPID FIRE 3", "TWIN-LINKED"] }] },
+      { id: "repulsor-executioner-defensive-array", name: "Defensive array", image: "", profiles: [{ range: '24"', attacks: "18", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "heavy-onslaught-gatling-cannon", name: "Heavy onslaught gatling cannon", image: "", profiles: [{ range: '24"', attacks: "12", skill: "3+", strength: "6", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 2: non-MONSTER/VEHICLE", "DEVASTATING WOUNDS: non-MONSTER/VEHICLE"] }] },
+      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "RAPID FIRE 2", "TWIN-LINKED"] }] },
       { id: "armoured-hull", name: "Armoured hull", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
     ],
+    defaultSelectedWargear: ["heavy-laser-destroyer"],
+    wargearGroups: [["heavy-laser-destroyer", "macro-plasma-incinerator"]],
     wargear: [
-      { id: "heavy-laser-destroyer", name: "Heavy laser destroyer", image: "", profiles: [{ range: '72"', attacks: "2", skill: "3+", strength: "16", ap: "-4", damage: "D6+4", keywords: ["HEAVY"] }] },
-      { id: "macro-plasma-incinerator", name: "Macro plasma incinerator", image: "", profiles: [
-        { profileName: "Standard", range: '36"', attacks: "D6+1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST"] },
-        { profileName: "Supercharge", range: '36"', attacks: "D6+1", skill: "3+", strength: "9", ap: "-4", damage: "3", keywords: ["BLAST", "HAZARDOUS"] },
+      { id: "heavy-laser-destroyer", name: "Heavy laser destroyer", image: "/Warhammerimages/SpaceMarine/heavy-laser-destroyer.png", points: 10, note: "Default weapon. +10 pts.", profiles: [{ range: '72"', attacks: "2", skill: "3+", strength: "16", ap: "-4", damage: "D6+4", keywords: ["DEVASTATING WOUNDS", "HEAVY"] }] },
+      { id: "macro-plasma-incinerator", name: "Macro plasma incinerator", image: "/Warhammerimages/SpaceMarine/macro-plasma-incinerator.png", note: "Replaces the heavy laser destroyer.", profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3+3", skill: "3+", strength: "9", ap: "-3", damage: "2", keywords: ["BLAST 1"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3+3", skill: "3+", strength: "10", ap: "-4", damage: "3", keywords: ["HAZARDOUS", "BLAST 1"] },
       ] },
-      { id: "ironhail-heavy-stubber", name: "Ironhail heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
-      { id: "icarus-rocket-pod", name: "Icarus rocket pod", image: "", profiles: [{ range: '24"', attacks: "D3", skill: "3+", strength: "8", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+"] }] },
-    ],
-    notes: [
-      { id: "heavy-laser-destroyer-note", text: "Heavy laser destroyer", checkbox: true, weaponId: "heavy-laser-destroyer", exclusiveWith: "macro-plasma-incinerator-note", image: "/Warhammerimages/SpaceMarine/heavy-laser-destroyer.png" },
-      { id: "macro-plasma-incinerator-note", text: "Macro plasma incinerator", checkbox: true, weaponId: "macro-plasma-incinerator", exclusiveWith: "heavy-laser-destroyer-note", image: "/Warhammerimages/SpaceMarine/macro-plasma-incinerator.png" },
-      { id: "ironhail-heavy-stubber-note", text: "Ironhail heavy stubber", checkbox: true, weaponId: "ironhail-heavy-stubber", image: "/Warhammerimages/SpaceMarine/ironhail-heavy-stubber.png" },
-      { id: "icarus-rocket-pod-note", text: "Icarus rocket pod", checkbox: true, weaponId: "icarus-rocket-pod", image: "/Warhammerimages/SpaceMarine/icarus-rocket-pod.png" },
     ],
     abilities: [
-      { name: "Executioner", description: "Each time this model makes an attack that targets a unit that is Below Half-strength, add 1 to the Hit roll." },
-      { name: "DAMAGED: 1-5 WOUNDS REMAINING", description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll." },
+      { name: "Executioner", description: "This unit's ranged attacks that target a unit not below half-strength have +1 to Hit rolls." },
+      { name: "Transport", description: "This model has a transport capacity of 7 ADEPTUS ASTARTES INFANTRY models. It cannot transport JUMP PACK models. Each GRAVIS or TERMINATOR model takes up the space of 2 models." },
     ],
     ledBy: [],
   },
@@ -1765,13 +1783,27 @@ export const spaceMarinesUnits: Unit[] = [
     faction: "space-marines",
     category: "transport",
     image: "/Warhammerimages/SpaceMarine/Rhino.png",
-    points: 75,
+    points: 70,
+    laterUnitsPoints: { fromUnit: 4, points: 80 },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 2"],
+    transportCapacity: 12,
     defaultWargear: [
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "hunter-killer-missile", name: "Hunter-killer missile", image: "" },
+      { id: "hunter-killer-missile", name: "Hunter-killer missile", image: "", profiles: [{ range: '48"', attacks: "1", skill: "2+", strength: "14", ap: "-3", damage: "D3+3", keywords: ["ONE SHOT"] }] },
+    ],
+    abilities: [
+      {
+        name: "Veiling Smoke (Once per phase, per unit)",
+        description: "You can target this unit with the Smokescreen stratagem, regardless of any other uses of that stratagem this phase. If you do:\n• That use is -1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 ADEPTUS ASTARTES INFANTRY models. It cannot transport GRAVIS/JUMP PACK/TERMINATOR models.",
+      },
     ],
     ledBy: [],
   },

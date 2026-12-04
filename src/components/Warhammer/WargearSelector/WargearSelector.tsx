@@ -160,7 +160,10 @@ export default function WargearSelector({ label = "Wargear", wargear, selected, 
               : 99;
             const noteReduction = (gear.maxCountReducedByNotes ?? []).filter(id => checkedNotes.includes(id)).length;
             const wargearReduction = (gear.maxCountReducedByWargear ?? []).reduce((sum, id) => sum + (counts[id] ?? 0), 0);
-            const max = Math.max(0, baseMax - noteReduction - wargearReduction);
+            const combinedMax = modelCount != null ? gear.combinedMaxByModelCount?.[modelCount] : undefined;
+            const max = combinedMax != null
+              ? Math.max(0, Math.min(baseMax - noteReduction, combinedMax - wargearReduction))
+              : Math.max(0, baseMax - noteReduction - wargearReduction);
 
             // Linked counter: this item's display count is derived from its linked partner
             const isLinked = !!gear.linkedCounterId;

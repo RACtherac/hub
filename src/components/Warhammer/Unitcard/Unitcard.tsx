@@ -3,8 +3,12 @@ import type { Unit, Character, UnitNote } from "../../../types/warhammer";
 import UnitImage from "../UnitImage/UnitImage";
 import WargearSelector from "../WargearSelector/WargearSelector";
 import CharacterAttachment from "../CharacterAttachment/CharacterAttachment";
+import { epicHeroKey } from "../../../data/warhammer/epicHeroes";
+import WeaponKeyword from "../WeaponKeyword/WeaponKeyword";
+import KeywordText from "../WeaponKeyword/KeywordText";
 import UnitAttachment from "../UnitAttachment/UnitAttachment";
 import StatsModal from "../StatsModal/StatsModal";
+import { useDisplaySettings } from "../builderSettings";
 
 const CATEGORY_COLORS: Record<string, string> = {
   battleline: "#4a9eff",
@@ -13,12 +17,17 @@ const CATEGORY_COLORS: Record<string, string> = {
   vehicle:    "#e87c4a",
   transport:  "#a47ce8",
   monster:    "#e84a4a",
+  summoned:   "#9bbf3a",
 };
 
 interface Props {
   unit: Unit;
   characters: Character[];
   allUnits: Unit[];
+  /** Epic Hero keys already used elsewhere in the army. */
+  takenEpicHeroes?: Set<string>;
+  /** Datasheet ids already at their Rule of Three limit elsewhere in the army. */
+  fullDatasheets?: Set<string>;
   modelCount: number;
   selectedWargear: string[];
   attachedCharacter?: string;
@@ -53,7 +62,7 @@ interface Props {
 }
 
 export default function UnitCard({
-  unit, characters, allUnits,
+  unit, characters, allUnits, takenEpicHeroes, fullDatasheets,
   modelCount, selectedWargear,
   attachedCharacter, characterWargear,
   attachedCharacter2, characterWargear2,
@@ -68,7 +77,8 @@ export default function UnitCard({
   onCheckedNotesChange, onNoteWeaponSelect, onNoteSlotSelectionsChange, onNoteCountsChange,
   onTransportChange, onRemove,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
+  const { compactCards, hideImages } = useDisplaySettings();
+  const [expanded, setExpanded] = useState(!compactCards);
   const [noteImagesOpen, setNoteImagesOpen] = useState<string[]>([]);
   const [statsOpen, setStatsOpen] = useState(false);
   const [charStatsOpen, setCharStatsOpen] = useState<"char1" | "char2" | null>(null);
@@ -159,10 +169,20 @@ export default function UnitCard({
   const isTransport = unit.category === "transport" || (!!unit.transportCapacity && (unit.category === "vehicle" || unit.category === "monster"));
 
   const modelCountOptions = unit.modelCountOptions ?? [5, 10];
+  // Hide Epic Heroes already used elsewhere in the army (keep the current pick visible).
+  const epicHeroFree = (id: string, current?: string) => {
+    const key = epicHeroKey(id);
+    if (id === current) return true;
+    if (fullDatasheets?.has(id)) return false; // Rule of Three
+    return !key || !takenEpicHeroes?.has(key);
+  };
   const allowedCharacters = characters
     .filter((c) => unit.ledBy?.includes(c.id))
-    .filter((c, i, arr) => arr.findIndex((x) => x.id === c.id) === i);
-  const attachableUnits = allUnits.filter((u) => unit.attachableUnits?.includes(u.id));
+    .filter((c, i, arr) => arr.findIndex((x) => x.id === c.id) === i)
+    .filter((c) => epicHeroFree(c.id, attachedCharacter) || c.id === attachedCharacter2);
+  const attachableUnits = allUnits
+    .filter((u) => unit.attachableUnits?.includes(u.id))
+    .filter((u) => epicHeroFree(u.id, attachedUnit));
   const categoryColor = CATEGORY_COLORS[unit.category] ?? "var(--accent)";
 
   return (
@@ -367,7 +387,7 @@ export default function UnitCard({
                               <td key={j} style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text)", padding: "6px 10px", textAlign: "center", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>{v}</td>
                             ))}
                             <td style={{ fontFamily: "var(--font-mono)", fontSize: "11px", padding: "6px 10px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                              {p.keywords?.map(k => <span key={k} style={{ display: "inline-block", fontSize: "9px", letterSpacing: "0.08em", color: "var(--accent)", border: "1px solid var(--accent)", padding: "1px 5px", marginRight: "4px", opacity: 0.75 }}>{k}</span>)}
+                              {p.keywords?.map(k => <WeaponKeyword key={k} keyword={k} />)}
                             </td>
                           </tr>
                         )))}
@@ -381,7 +401,7 @@ export default function UnitCard({
                     {char.abilities.map(a => (
                       <div key={a.name} style={{ background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-2)", padding: "10px 14px" }}>
                         <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", color: "var(--accent)", marginBottom: "4px" }}>{a.name}</div>
-                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-dim)", lineHeight: 1.6 }}>{a.description}</div>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-dim)", lineHeight: 1.6 }}><KeywordText text={a.description} /></div>
                       </div>
                     ))}
                   </div>
@@ -418,14 +438,16 @@ export default function UnitCard({
 
           {/* LEFT: image */}
           <div>
-            <UnitImage
-              unit={unit}
-              modelCount={modelCount}
-              characters={characters}
-              attachedCharacter={attachedCharacter}
-              attachedCharacter2={attachedCharacter2}
-              attachedUnit={selectedAttachedUnit}
-            />
+            {!hideImages && (
+              <UnitImage
+                unit={unit}
+                modelCount={modelCount}
+                characters={characters}
+                attachedCharacter={attachedCharacter}
+                attachedCharacter2={attachedCharacter2}
+                attachedUnit={selectedAttachedUnit}
+              />
+            )}
 
             {/* Model count toggle */}
             {(unit.modelCountOptions != null || (!isVehicle && !isTransport)) && modelCountOptions.length > 1 && (
@@ -478,7 +500,9 @@ export default function UnitCard({
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                   {dedupWargearNames((unit.defaultWargear ?? []).filter((w) => {
-                    const replaced = (unit.notes ?? []).some((n) => n.replacesDefaultWargear === w.id && checkedNotes.includes(n.id));
+                    const replaced =
+                      (unit.notes ?? []).some((n) => n.replacesDefaultWargear === w.id && checkedNotes.includes(n.id)) ||
+                      unit.wargear.some((x) => effectiveSelectedWargear.includes(x.id) && x.replacesDefaultWargear?.includes(w.id));
                     const hiddenByCount = w.showForModelCounts && !w.showForModelCounts.includes(modelCount);
                     return !replaced && !hiddenByCount;
                   })).map((w) => (

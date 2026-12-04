@@ -34,7 +34,8 @@ export type UnitCategory =
   | "vehicle"
   | "transport"
   | "monster"
-  | "mounted";
+  | "mounted"
+  | "summoned";
 
 export interface UnitNote {
   id: string;
@@ -64,6 +65,37 @@ export interface WeaponProfile {
   keywords?: string[];
 }
 
+/** A datasheet's characteristics, as printed: M 6", T 4, Sv 3+, W 4, Ld 6+, OC 1. */
+export interface UnitStats {
+  movement: string;
+  toughness: string;
+  save: string;
+  wounds: string;
+  leadership: string;
+  objectiveControl: string;
+  invulnerableSave?: string;
+  // When the invulnerable save only applies sometimes, e.g. "Melee attacks only". Shown with a *.
+  invulnerableNote?: string;
+}
+
+/**
+ * Datasheets that cost more the more copies you take, e.g. "your 1st to 2nd
+ * units cost 165, your 3rd+ unit costs 175" → { fromUnit: 3, points: 175 }.
+ * `pointsByModelCount` is for units whose price also depends on model count.
+ */
+export interface LaterUnitsPoints {
+  fromUnit: number;
+  points?: number;
+  pointsByModelCount?: Record<number, number>;
+  laterUnitsPoints?: LaterUnitsPoints;
+}
+
+/** One statline on a datasheet with several model types, e.g. "Ravener Prime" and "Raveners". */
+export interface ModelStats {
+  name: string;
+  stats: UnitStats;
+}
+
 export interface UnitAbility {
   name: string;
   description: string;
@@ -84,6 +116,9 @@ export interface WargearOption {
   maxCountByModelCount?: Record<number, number>;
   maxCountReducedByNotes?: string[];
   maxCountReducedByWargear?: string[];
+  // With maxCountReducedByWargear: this item and those items together can't exceed this,
+  // while maxCountByModelCount still caps this item on its own.
+  combinedMaxByModelCount?: Record<number, number>;
   linkedCounterId?: string;
   wargearGroup?: string;
   showForModelCounts?: number[];
@@ -97,6 +132,12 @@ export interface Unit {
   faction: Faction;
   category: UnitCategory;
 
+  stats?: UnitStats;
+  // Use instead of `stats` when the datasheet has one statline per model type.
+  modelStats?: ModelStats[];
+  // Core abilities from the datasheet, e.g. "DEEP STRIKE", "FEEL NO PAIN 5+".
+  coreAbilities?: string[];
+
   image1?: string;
   image2?: string;
   image3?: string;
@@ -106,9 +147,12 @@ export interface Unit {
   image20?: string;
   image?: string;
   imageCredit?: string;
+  // Set when the image is the player's own (Settings → Your images), so it is fitted into the frame.
+  customImage?: boolean;
 
   points?: number;
   pointsByModelCount?: Record<number, number>;
+  laterUnitsPoints?: LaterUnitsPoints;
 
   modelCountOptions?: number[];
   attachableUnits?: string[];
@@ -137,14 +181,25 @@ export interface Character {
 
   faction: Faction;
 
+  stats?: UnitStats;
+  // Use instead of `stats` when the datasheet has one statline per model type.
+  modelStats?: ModelStats[];
+  // Core abilities from the datasheet, e.g. "DEEP STRIKE", "FEEL NO PAIN 5+".
+  coreAbilities?: string[];
+
   image: string;
   imageCredit?: string;
 
   points: number;
   pointsByModelCount?: Record<number, number>;
+  laterUnitsPoints?: LaterUnitsPoints;
   modelCountOptions?: number[];
 
   canAttachTo: string[];
+  // Overrides the Rule of Three, e.g. 1 for Harlequin "Travelling Players".
+  maxPerArmy?: number;
+  // Listed in the Summoned tab instead of the Characters / Epic Heroes menus.
+  summoned?: boolean;
 
   allowsSecondCharacter?: boolean;
   secondCharacterOptions?: string[];

@@ -8,6 +8,8 @@ export const tyranidsCharacters: Character[] = [
     faction: "tyranids",
     image: "",
     points: 80,
+    stats: { movement: '8"', toughness: "5", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER", 'SCOUTS 8"'],
     canAttachTo: ["genestealers"],
     abilities: [
       {
@@ -32,6 +34,8 @@ export const tyranidsCharacters: Character[] = [
     image: "/Warhammerimages/Tyranids/Death leaper.png",
     imageCredit: "Painted by Alana K.A",
     points: 80,
+    stats: { movement: '8"', toughness: "6", save: "3+", wounds: "7", leadership: "7+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["FIGHTS FIRST", "INFILTRATORS", "LONE OPERATIVE", "STEALTH"],
     canAttachTo: [],
     defaultWargear: [
       { id: "lictor-claws-and-talons", name: "Lictor claws and talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "7", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
@@ -46,6 +50,10 @@ export const tyranidsCharacters: Character[] = [
         name: "Fear of the Unseen (Aura)",
         description: "While an enemy unit is within 6\" of this model, worsen the Leadership characteristic of models in that unit by 1. In addition, in the Battle-shock step of your opponent's Command phase, if such an enemy unit is below its Starting Strength, it must take a Battle-shock test.",
       },
+      {
+        name: "Hunter Organism",
+        description: "This model cannot be your WARLORD.",
+      },
     ],
   },
 
@@ -55,6 +63,8 @@ export const tyranidsCharacters: Character[] = [
     faction: "tyranids",
     image: "",
     points: 195,
+    stats: { movement: '8"', toughness: "10", save: "2+", wounds: "10", leadership: "7+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "LEADER"],
     canAttachTo: ["tyrant-guard"],
     abilities: [
       {
@@ -69,6 +79,8 @@ export const tyranidsCharacters: Character[] = [
     wargearGroups: [
       ["tyrant-bonesword-lashwhip", "tyrant-hvc-1", "tyrant-stranglethorn-1", "tyrant-mst-1"],
       ["tyrant-mst-2", "tyrant-hvc-2", "tyrant-stranglethorn-2"],
+      // At most one cannon in total: never two of the same, never one of each.
+      ["tyrant-hvc-1", "tyrant-stranglethorn-1", "tyrant-hvc-2", "tyrant-stranglethorn-2"],
     ],
     wargearSections: [
       { label: "Primary weapon (choose one)", ids: ["tyrant-bonesword-lashwhip", "tyrant-hvc-1", "tyrant-stranglethorn-1", "tyrant-mst-1"] },
@@ -103,7 +115,9 @@ export const tyranidsCharacters: Character[] = [
     name: "Neurotyrant",
     faction: "tyranids",
     image: "",
-    points: 105,
+    points: 120,
+    stats: { movement: '6"', toughness: "8", save: "4+", wounds: "9", leadership: "7+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["neurogaunts", "tyrant-guard", "zoanthropes"],
     abilities: [
       {
@@ -116,7 +130,7 @@ export const tyranidsCharacters: Character[] = [
       },
       {
         name: "Neuroloids",
-        description: "In your Command phase, you can select up to two friendly TYRANIDS units within 18\" of this model's unit. Until the start of your next Command phase, the selected units are always considered to be within Synapse Range of your army.",
+        description: "In your Command phase, you can select up to two friendly TYRANIDS units within 18\" of this model's unit. Until the start of your next Command phase, the selected units are always considered to be within Synapse Range of your army.\n\nDesigner's Note: Place a Neuroloid token next to each selected unit to remind you.",
       },
     ],
     defaultWargear: [
@@ -132,11 +146,13 @@ export const tyranidsCharacters: Character[] = [
     faction: "tyranids",
     image: "/Warhammerimages/Tyranids/Old one eye.png",
     imageCredit: "Alana K.A",
-    points: 150,
+    points: 130,
+    stats: { movement: '8"', toughness: "9", save: "2+", wounds: "9", leadership: "8+", objectiveControl: "3" },
+    coreAbilities: ["FEEL NO PAIN 5+", "LEADER"],
     canAttachTo: ["carnifexes"],
     defaultWargear: [
-      { id: "old-one-eye-s-claws-and-talons-strike", name: "Old One Eye's claws and talons – strike", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "10", ap: "-3", damage: "D6+1" }] },
-      { id: "old-one-eye-s-claws-and-talons-sweep", name: "Old One Eye's claws and talons – sweep", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "old-one-eye-s-claws-and-talons-strike", name: "Old One Eye's claws and talons – strike", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "14", ap: "-3", damage: "D6+1" }] },
+      { id: "old-one-eye-s-claws-and-talons-sweep", name: "Old One Eye's claws and talons – sweep", image: "", profiles: [{ range: "Melee", attacks: "12", skill: "3+", strength: "6", ap: "-1", damage: "1" }] },
     ],
     abilities: [
       {
@@ -156,7 +172,9 @@ export const tyranidsCharacters: Character[] = [
     name: "Parasite Of Mortrex",
     faction: "tyranids",
     image: "",
-    points: 80,
+    points: 65,
+    stats: { movement: '12"', toughness: "5", save: "4+", wounds: "5", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE", "LONE OPERATIVE", "STEALTH"],
     canAttachTo: [],
     abilities: [
       {
@@ -180,7 +198,9 @@ export const tyranidsCharacters: Character[] = [
     name: "Tervigon",
     faction: "tyranids",
     image: "",
-    points: 160,
+    points: 150,
+    stats: { movement: '8"', toughness: "11", save: "2+", wounds: "16", leadership: "7+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     canAttachTo: [],
     defaultWargear: [
       { id: "tervigon-stinger-salvoes", name: "Stinger salvoes", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
@@ -216,11 +236,13 @@ export const tyranidsCharacters: Character[] = [
     name: "The Swarmlord",
     faction: "tyranids",
     image: "",
-    points: 220,
+    points: 210,
+    stats: { movement: '8"', toughness: "10", save: "2+", wounds: "10", leadership: "7+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "LEADER"],
     canAttachTo: ["tyrant-guard"],
     defaultWargear: [
-      { id: "synaptic-pulse", name: "Synaptic pulse", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "bone-sabres", name: "Bone sabres", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "10", ap: "-3", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "synaptic-pulse", name: "Synaptic pulse", image: "", profiles: [{ range: '18"', attacks: "D6+3", skill: "N/A", strength: "5", ap: "-1", damage: "2", keywords: ["PSYCHIC", "TORRENT"] }] },
+      { id: "bone-sabres", name: "Bone sabres", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "9", ap: "-2", damage: "3", keywords: ["TWIN-LINKED"] }] },
     ],
     wargear: [],
     abilities: [
@@ -230,7 +252,7 @@ export const tyranidsCharacters: Character[] = [
       },
       {
         name: "Malign Presence (Aura)",
-        description: "If this model is your WARLORD, each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.",
+        description: "If this model is your WARLORD, each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.\n\nDesigner's Note: This ability takes precedence over the Lord of Deceit ability presented in the Balance Dataslate June 2024.",
       },
       {
         name: "Domination of the Hive Mind (Aura)",
@@ -244,7 +266,9 @@ export const tyranidsCharacters: Character[] = [
     name: "Winged Hive Tyrant",
     faction: "tyranids",
     image: "",
-    points: 170,
+    points: 185,
+    stats: { movement: '12"', toughness: "9", save: "2+", wounds: "10", leadership: "7+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE"],
     canAttachTo: [],
     defaultWargear: [
       { id: "wht-tyrant-talons", name: "Tyrant talons", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "7", ap: "-2", damage: "2" }] },
@@ -275,14 +299,26 @@ export const tyranidsCharacters: Character[] = [
     name: "Tyranid Prime with Lash Whip",
     faction: "tyranids",
     image: "",
-    points: 85,
-    canAttachTo: ["hormagaunts"],
+    points: 75,
+    stats: { movement: '10"', toughness: "5", save: "3+", wounds: "6", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
+    canAttachTo: ["hormagaunts", "termagants", "tyranid-warriors-with-melee-bio-weapons", "tyranid-warriors-with-ranged-bio-weapons"],
     defaultWargear: [
-      { id: "rending-claws", name: "Rending claws", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-2", damage: "2" }] },
-      { id: "lash-whip", name: "Lash whip", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "scything-talons", name: "Scything talons", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "rending-claws", name: "Rending claw", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "8", ap: "-2", damage: "3" }] },
+      { id: "lash-whip", name: "Lash whip", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "4", ap: "-2", damage: "1", keywords: ["EXTRA ATTACKS"] }] },
+      { id: "scything-talons", name: "Scything talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "6", ap: "-2", damage: "2" }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Alpha Warrior",
+        description: "Weapons equipped by models in this model's unit have the [SUSTAINED HITS 1] ability.",
+      },
+      {
+        name: "Aggressive Leader-beast",
+        description: "In your opponent's Shooting phase, when an enemy unit has shot, if a model in this unit was destroyed by those attacks, this unit can make a surge move of up to D6\".",
+      },
+    ],
   },
 
   {
@@ -290,7 +326,9 @@ export const tyranidsCharacters: Character[] = [
     name: "The Red Terror",
     faction: "tyranids",
     image: "",
-    points: 130,
+    points: 120,
+    stats: { movement: '10"', toughness: "8", save: "3+", wounds: "9", leadership: "8+", objectiveControl: "3" },
+    coreAbilities: ["DEEP STRIKE"],
     canAttachTo: [],
     abilities: [
       {
@@ -300,10 +338,6 @@ export const tyranidsCharacters: Character[] = [
       {
         name: "Subterranean Hunter",
         description: "At the end of the Fight phase, if this unit is not within Engagement Range of one or more enemy units, you can remove it from the battlefield and place it into Strategic Reserves.",
-      },
-      {
-        name: "Serpentine Fiend",
-        description: "This model can move through terrain features, but cannot end a move within a wall, a floor, etc. This model can be set up or end a move on any floor level of RUINS, but if that level is not the ground floor, it can only do so if its base does not overhang the floor at that level.",
       },
     ],
     defaultWargear: [
@@ -318,9 +352,11 @@ export const tyranidsCharacters: Character[] = [
     name: "Winged Tyranid Prime",
     faction: "tyranids",
     image: "/Warhammerimages/Tyranids/Winged Prime.png",
-    points: 85,
+    points: 65,
     imageCredit: "Painted by Alana K.A",
-    canAttachTo: [],
+    stats: { movement: '12"', toughness: "5", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["gargoyles", "tyranid-warriors-with-melee-bio-weapons", "tyranid-warriors-with-ranged-bio-weapons"],
     abilities: [
       {
         name: "Alpha Warrior",
@@ -332,7 +368,7 @@ export const tyranidsCharacters: Character[] = [
       },
     ],
     defaultWargear: [
-      { id: "prime-talons", name: "Prime talons", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-2", damage: "2" }] },
+      { id: "prime-talons", name: "Prime talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "6", ap: "-1", damage: "2" }] },
     ],
     wargear: [],
   },
@@ -344,6 +380,12 @@ export const tyranidsCharacters: Character[] = [
     faction: "tyranids",
     image: "",
     points: 165,
+    laterUnitsPoints: { fromUnit: 3, points: 175 },
+    modelStats: [
+      { name: "Ravener Prime", stats: { movement: '10"', toughness: "5", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1" } },
+      { name: "Raveners", stats: { movement: '10"', toughness: "5", save: "4+", wounds: "3", leadership: "8+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
     canAttachTo: ["raveners"],
     abilities: [
       {
@@ -352,7 +394,7 @@ export const tyranidsCharacters: Character[] = [
       },
       {
         name: "Hypersensory Array",
-        description: "Once per battle round, you can target this unit with the Rapid Ingress or Heroic Intervention Stratagem for 0CP, and can do so even if you have already targeted a different unit with that Stratagem this turn.",
+        description: "Once per battle round, you can target this unit with the Rapid Ingress/Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase.",
       },
     ],
     defaultWargear: [

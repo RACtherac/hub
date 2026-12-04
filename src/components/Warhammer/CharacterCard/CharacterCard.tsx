@@ -1,6 +1,12 @@
 import { useState } from "react";
 import type { Character } from "../../../types/warhammer";
 import WargearSelector from "../WargearSelector/WargearSelector";
+import WeaponKeyword from "../WeaponKeyword/WeaponKeyword";
+import KeywordText from "../WeaponKeyword/KeywordText";
+import StatLine from "../StatLine/StatLine";
+import StatBlock from "../StatLine/StatBlock";
+import { hasStatline } from "../StatLine/hasStatline";
+import { useDisplaySettings } from "../builderSettings";
 
 interface Props {
   character: Character;
@@ -13,7 +19,8 @@ interface Props {
 export default function CharacterCard({
   character, selectedWargear, points, onWargearChange, onRemove,
 }: Props) {
-  const [expanded, setExpanded] = useState(true);
+  const { compactCards, hideImages } = useDisplaySettings();
+  const [expanded, setExpanded] = useState(!compactCards);
   const [showWargear, setShowWargear] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
 
@@ -62,6 +69,9 @@ export default function CharacterCard({
         }}>
           {character.name}
         </span>
+
+        {/* Characteristics (M T Sv W Ld OC) */}
+        {(character.stats ?? character.modelStats?.[0]?.stats) && <StatLine stats={character.stats ?? character.modelStats?.[0]?.stats} compact />}
 
         {/* Character badge */}
         <span style={{
@@ -166,6 +176,7 @@ export default function CharacterCard({
                   onMouseEnter={e => (e.currentTarget.style.color = "#e84a4a")} onMouseLeave={e => (e.currentTarget.style.color = "var(--text-dim)")}>×</button>
               </div>
               <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "24px" }}>
+                {hasStatline(character) && <StatBlock item={character} />}
                 {allWeapons.length > 0 && (
                   <div style={{ overflowX: "auto" }}>
                     <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -187,7 +198,7 @@ export default function CharacterCard({
                               <td key={j} style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text)", padding: "6px 10px", textAlign: "center", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>{v}</td>
                             ))}
                             <td style={{ fontFamily: "var(--font-mono)", fontSize: "11px", padding: "6px 10px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-                              {p.keywords?.map(k => <span key={k} style={{ display: "inline-block", fontSize: "9px", letterSpacing: "0.08em", color: "var(--accent)", border: "1px solid var(--accent)", padding: "1px 5px", marginRight: "4px", opacity: 0.75 }}>{k}</span>)}
+                              {p.keywords?.map(k => <WeaponKeyword key={k} keyword={k} />)}
                             </td>
                           </tr>
                         )))}
@@ -200,7 +211,7 @@ export default function CharacterCard({
                     {character.abilities.map(a => (
                       <div key={a.name} style={{ background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-2)", padding: "10px 14px" }}>
                         <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", fontWeight: 700, letterSpacing: "0.06em", color: "var(--accent)", marginBottom: "4px" }}>{a.name}</div>
-                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-dim)", lineHeight: 1.6 }}>{a.description}</div>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-dim)", lineHeight: 1.6 }}><KeywordText text={a.description} /></div>
                       </div>
                     ))}
                   </div>
@@ -245,6 +256,7 @@ export default function CharacterCard({
           {/* LEFT: frame */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
 
+            {!hideImages && (<>
             {/* Main frame */}
             <div style={{
               position: "relative",
@@ -296,6 +308,7 @@ export default function CharacterCard({
                 {character.imageCredit}
               </div>
             )}
+            </>)}
 
           </div>
 

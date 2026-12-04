@@ -7,8 +7,11 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Attilan Rough Riders",
     faction: "astra-militarum",
     category: "mounted",
+    stats: { movement: '12"', toughness: "4", save: "4+", wounds: "2", leadership: "7+", objectiveControl: "1" },
+    points: 60,
     modelCountOptions: [5, 10],
     pointsByModelCount: { 5: 60, 10: 120 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 65, 10: 125 } },
     defaultWargear: [
       { id: "arr-lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
       { id: "arr-laspistol", name: "Laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
@@ -36,15 +39,16 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Death Riders",
     faction: "astra-militarum",
     category: "mounted",
+    stats: { movement: '10"', toughness: "4", save: "4+", wounds: "2", leadership: "7+", objectiveControl: "1" },
     points: 60,
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 60, 10: 120 },
+    pointsByModelCount: { 5: 60, 10: 110 },
     image5: "/Warhammerimages/Astra militarium/death riders5.png",
     image10: "/Warhammerimages/Astra militarium/Death riders10.png",
     abilities: [
       {
         name: "Screening Line",
-        description: "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this unit, if this unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\".",
+        description: "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to 6\".",
       },
     ],
     defaultWargear: [
@@ -121,13 +125,14 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Cadian Shock Troops",
     faction: "astra-militarum",
     category: "battleline",
-    points: 65,
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "2" },
+    points: 70,
     modelCountOptions: [10, 20],
-    pointsByModelCount: { 10: 65, 20: 120 },
+    pointsByModelCount: { 10: 70, 20: 145 },
     abilities: [
       {
         name: "Shock Troops",
-        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn.",
+        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase.",
       },
       {
         name: "Vox-caster",
@@ -187,7 +192,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "flamer",
         noteGroup: "cadian-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/flamer.png",
       },
       {
@@ -196,7 +201,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "grenade-launcher",
         noteGroup: "cadian-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/grenade-launcher.png",
       },
       {
@@ -205,7 +210,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "meltagun",
         noteGroup: "cadian-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/meltagun.png",
       },
       {
@@ -214,7 +219,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "plasma-gun",
         noteGroup: "cadian-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/plasma-gun.png",
       },
     ],
@@ -226,14 +231,45 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Catachan Jungle Fighters",
     faction: "astra-militarum",
     category: "battleline",
-    points: 65,
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ['SCOUTS 6"'],
+    points: 70,
+    modelCountOptions: [10, 20],
+    pointsByModelCount: { 10: 70, 20: 135 },
+    abilities: [
+      {
+        name: "Jungle Fighters",
+        description: "Each time a model in this unit makes a melee attack, if this unit made a Charge move or was charged this turn, add 1 to the Wound roll.",
+      },
+      {
+        name: "Vox-caster",
+        description: "Each time you target the bearer's unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly OFFICER models within 6\": on a 5+, you gain 1CP.",
+        requiresNote: "catachan-vox-caster-note",
+      },
+    ],
     defaultWargear: [
-      { id: "laspistol", name: "Laspistol", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "laspistol", name: "Laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "flamer", name: "Flamer", image: "" },
-      { id: "lasgun", name: "Lasgun", image: "" },
+      { id: "flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+    ],
+    notes: [
+      {
+        id: "catachan-vox-caster-note",
+        text: "Vox-caster",
+        checkbox: true,
+        maxCountByModelCount: { 10: 1, 20: 2 },
+      },
+      {
+        // 1 flamer per 5 models
+        id: "catachan-flamer-note",
+        text: "Flamer",
+        checkbox: true,
+        weaponId: "flamer",
+        maxCountByModelCount: { 10: 2, 20: 4 },
+      },
     ],
     ledBy: ["catachan-command-squad","commissar","commissar-graves-on-foot","commissar-yarrick","lord-solar-leontus","ministorum-priest","nork-deddog","ogryn-bodyguard","primaris-psyker","tech-priest-enginseer","inquisitor","inquisitor-coteaz","inquisitor-draxus","inquisitor-greyfax"],
   },
@@ -243,13 +279,15 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Death Korps Of Krieg",
     faction: "astra-militarum",
     category: "battleline",
-    points: 65,
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "2" },
+    points: 70,
     modelCountOptions: [10, 20],
-    pointsByModelCount: { 10: 65, 20: 145 },
+    pointsByModelCount: { 10: 70, 20: 135 },
     defaultWargear: [
       { id: "lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
       { id: "laspistol", name: "Laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "chainsword", name: "Chainsword", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargearLabel: "Kriegsmen Wargear",
     wargear: [
@@ -286,7 +324,7 @@ export const astraMilitarumUnits: Unit[] = [
         ],
       },
       { id: "wm-chainsword", name: "Chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
-      { id: "power-sword", name: "Power sword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "-2", damage: "1" }] },
+      { id: "power-sword", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "-2", damage: "1" }] },
       {
         id: "boltgun-and-ccw",
         name: "Boltgun & close combat weapon",
@@ -327,7 +365,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "flamer",
         noteGroup: "krieg-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/flamer.png",
       },
       {
@@ -336,7 +374,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "grenade-launcher",
         noteGroup: "krieg-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/grenade-launcher.png",
       },
       {
@@ -345,7 +383,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "long-las",
         noteGroup: "krieg-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/long-las.png",
       },
       {
@@ -354,7 +392,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "meltagun",
         noteGroup: "krieg-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/meltagun.png",
       },
       {
@@ -363,7 +401,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "plasma-gun",
         noteGroup: "krieg-special-weapons",
-        maxCountByModelCount: { 10: 2, 20: 4 },
+        maxCountByModelCount: { 10: 1, 20: 2 },
         image: "/Warhammerimages/AstraMilitarum/plasma-gun.png",
       },
     ],
@@ -402,8 +440,10 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Artillery Team",
     faction: "astra-militarum",
     category: "infantry",
+    stats: { movement: '3"', toughness: "7", save: "3+", wounds: "10", leadership: "7+", objectiveControl: "3" },
     points: 95,
     modelCountOptions: [1],
+    defaultSelectedWargear: ["heavy-mortar"],
     abilities: [
       {
         name: "Remorseless Barrage",
@@ -412,7 +452,7 @@ export const astraMilitarumUnits: Unit[] = [
     ],
     defaultWargear: [
       { id: "lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
-      { id: "crew-close-combat-weapons", name: "Crew close combat weapons", image: "" },
+      { id: "crew-close-combat-weapons", name: "Crew close combat weapons", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
       { id: "heavy-mortar", name: "Heavy mortar", image: "", profiles: [{ range: '48"', attacks: "D6+3", skill: "5+", strength: "8", ap: "-1", damage: "2", keywords: ["BLAST", "HEAVY", "INDIRECT FIRE"] }] },
@@ -429,9 +469,12 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Bullgryn Squad",
     faction: "astra-militarum",
     category: "infantry",
-    points: 100,
+    stats: { movement: '6"', toughness: "6", save: "3+", wounds: "3", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["FEEL NO PAIN 6+"],
+    points: 90,
     modelCountOptions: [3, 6],
-    pointsByModelCount: { 3: 100, 6: 200 },
+    pointsByModelCount: { 3: 90, 6: 200 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 120, 6: 230 } },
     abilities: [
       {
         name: "Wall of Muscle",
@@ -492,12 +535,17 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Cadian Heavy Weapons Squad",
     faction: "astra-militarum",
     category: "infantry",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "2", leadership: "7+", objectiveControl: "2" },
     points: 65,
     modelCountOptions: [3],
     abilities: [
       {
         name: "Covering Fire",
         description: "Each time you target this unit with the Fire Overwatch Stratagem, while resolving that Stratagem, hits are scored on unmodified Hit rolls of 5+, or on unmodified Hit rolls of 4+ instead if this unit is within 6\" of one or more friendly PLATOON units.",
+      },
+      {
+        name: "Embarking",
+        description: "While embarked within a TRANSPORT, each model takes up the space of 2 models, and each weapon equipped by these models is considered to be 2 models' weapons for the purposes of the Firing Deck ability.",
       },
     ],
     defaultWargear: [
@@ -569,23 +617,165 @@ export const astraMilitarumUnits: Unit[] = [
   },
 
   {
+    id: "cadian-recon-squad",
+    name: "Cadian Recon Squad",
+    faction: "astra-militarum",
+    category: "infantry",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "STEALTH"],
+    points: 80,
+    modelCountOptions: [10],
+    abilities: [
+      {
+        name: "Independent Operatives",
+        description: "Each time an Order is issued to this unit, that Order affects this unit until a new Order is issued to this unit, or until this unit becomes Battle-shocked, or until the battle ends (whichever happens first).",
+      },
+      {
+        name: "Vox-caster",
+        description: "Each time you target the bearer's unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly OFFICER models within 6\": on a 5+, you gain 1CP.",
+        requiresNote: "recon-vox-note",
+      },
+      {
+        name: "Vox-relay Beacon",
+        description: "At the start of the battle, you can set up one Vox-relay Beacon token for this unit anywhere on the battlefield that is not in your opponent's deployment zone. While a friendly ASTRA MILITARUM REGIMENT unit is within 6\" of that token, OFFICER units from your army can issue orders to that REGIMENT unit as if the OFFICER unit was within 6\" of it. At the end of every phase, if an enemy unit is within 1\" of a Vox-relay Beacon token you set up, that token is removed from the battlefield.",
+        requiresNote: "recon-vox-note",
+      },
+    ],
+    defaultWargear: [
+      { id: "recon-lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["ASSAULT", "RAPID FIRE 1"] }] },
+      { id: "recon-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      { id: "recon-autostubber", name: "Autostubber", image: "", profiles: [{ range: '24"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "recon-plasma-gun", name: "Plasma gun", image: "", profiles: [
+        { profileName: "Standard", range: '24"', attacks: "1", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
+        { profileName: "Supercharge", range: '24"', attacks: "1", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
+      ]},
+      { id: "recon-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "recon-long-las", name: "Long-las", image: "", profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "4", ap: "-2", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
+      { id: "recon-missile-launcher", name: "Missile launcher", image: "", profiles: [
+        { profileName: "Frag", range: '48"', attacks: "D6", skill: "5+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] },
+        { profileName: "Krak", range: '48"', attacks: "1", skill: "5+", strength: "9", ap: "-2", damage: "D6", keywords: ["HEAVY"] },
+      ]},
+      { id: "recon-laspistol", name: "Laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+    ],
+    notes: [
+      {
+        id: "recon-autostubber-note",
+        text: "One Recon Trooper can replace their lasgun with 1 autostubber.",
+        checkbox: true,
+        weaponId: "recon-autostubber",
+      },
+      {
+        id: "recon-special-weapon-note",
+        text: "One Recon Trooper can replace their lasgun with one of the following:",
+        checkbox: true,
+        weaponIds: ["recon-plasma-gun", "recon-meltagun"],
+      },
+      {
+        id: "recon-long-las-note",
+        text: "Up to one Recon Trooper can replace their lasgun with 1 long-las.",
+        checkbox: true,
+        weaponId: "recon-long-las",
+      },
+      {
+        id: "recon-vox-note",
+        text: "One Recon Trooper equipped with a lasgun can be equipped with 1 vox-caster and 1 vox-relay beacon.",
+        checkbox: true,
+      },
+      // "You can select one of the following options": a second long-las OR a weapons team
+      {
+        id: "recon-long-las-2-note",
+        text: "Option: up to one more Recon Trooper can replace their lasgun with 1 long-las.",
+        checkbox: true,
+        weaponId: "recon-long-las",
+        exclusiveWith: "recon-weapons-team-note",
+      },
+      {
+        id: "recon-weapons-team-note",
+        text: "Option: weapons team — one model takes 1 laspistol, another takes 1 missile launcher and 1 laspistol (both replace lasguns).",
+        checkbox: true,
+        triggersWargear: ["recon-missile-launcher", "recon-laspistol"],
+        exclusiveWith: "recon-long-las-2-note",
+      },
+    ],
+    ledBy: [],
+  },
+
+  {
     id: "catachan-heavy-weapons-squad",
     name: "Catachan Heavy Weapons Squad",
     faction: "astra-militarum",
     category: "infantry",
-    points: 65,
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "2", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ['SCOUTS 6"'],
+    points: 70,
+    modelCountOptions: [3],
+    abilities: [
+      {
+        name: "Bring it Down!",
+        description: "Each time a model in this unit makes a ranged attack that targets a MONSTER or VEHICLE unit, re-roll a Hit roll of 1 and re-roll a Wound roll of 1.",
+      },
+      {
+        name: "Embarking",
+        description: "While embarked within a TRANSPORT, each model takes up the space of 2 models, and each weapon equipped by these models is considered to be 2 models' weapons for the purposes of the Firing Deck ability.",
+      },
+    ],
     defaultWargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "lasgun", name: "Lasgun", image: "" },
-      { id: "weapons-team-close-combat-weapons", name: "Weapons team close combat weapons", image: "" },
+      { id: "lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "weapons-team-close-combat-weapons", name: "Weapons team close combat weapons", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "autocannon", name: "Autocannon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "missile-launcher-frag", name: "Missile launcher – frag", image: "" },
-      { id: "missile-launcher-krak", name: "Missile launcher – krak", image: "" },
-      { id: "mortar", name: "Mortar", image: "" },
+      {
+        id: "heavy-bolter",
+        name: "Heavy bolter",
+        image: "",
+        countable: true,
+        maxCountByModelCount: { 3: 3 },
+        maxCountReducedByWargear: ["autocannon", "lascannon", "missile-launcher", "mortar"],
+        profiles: [{ range: '36"', attacks: "3", skill: "5+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "SUSTAINED HITS 1"] }],
+      },
+      {
+        id: "autocannon",
+        name: "Autocannon",
+        image: "",
+        countable: true,
+        maxCountByModelCount: { 3: 3 },
+        maxCountReducedByWargear: ["heavy-bolter", "lascannon", "missile-launcher", "mortar"],
+        profiles: [{ range: '48"', attacks: "2", skill: "5+", strength: "9", ap: "-1", damage: "3", keywords: ["HEAVY"] }],
+      },
+      {
+        id: "lascannon",
+        name: "Lascannon",
+        image: "",
+        countable: true,
+        maxCountByModelCount: { 3: 3 },
+        maxCountReducedByWargear: ["heavy-bolter", "autocannon", "missile-launcher", "mortar"],
+        profiles: [{ range: '48"', attacks: "1", skill: "5+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["HEAVY"] }],
+      },
+      {
+        id: "missile-launcher",
+        name: "Missile launcher",
+        image: "",
+        countable: true,
+        maxCountByModelCount: { 3: 3 },
+        maxCountReducedByWargear: ["heavy-bolter", "autocannon", "lascannon", "mortar"],
+        profiles: [
+          { profileName: "Frag", range: '48"', attacks: "D6", skill: "5+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] },
+          { profileName: "Krak", range: '48"', attacks: "1", skill: "5+", strength: "9", ap: "-2", damage: "D6", keywords: ["HEAVY"] },
+        ],
+      },
+      {
+        id: "mortar",
+        name: "Mortar",
+        image: "",
+        countable: true,
+        maxCountByModelCount: { 3: 3 },
+        maxCountReducedByWargear: ["heavy-bolter", "autocannon", "lascannon", "missile-launcher"],
+        profiles: [{ range: '48"', attacks: "D6", skill: "5+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY", "INDIRECT FIRE"] }],
+      },
     ],
+    transportSlots: 2,
     ledBy: [],
   },
 
@@ -648,7 +838,8 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Field Ordnance Battery",
     faction: "astra-militarum",
     category: "infantry",
-    points: 110,
+    stats: { movement: '3"', toughness: "5", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "2" },
+    points: 90,
     modelCountOptions: [2],
     abilities: [
       {
@@ -690,6 +881,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "fob-bombast-field-gun",
         name: "Bombast field gun",
         image: "",
+        points: 10,
         countable: true,
         maxCountByModelCount: { 2: 2, 5: 2 },
         maxCountReducedByWargear: ["fob-malleus-rocket-launcher", "fob-heavy-lascannon"],
@@ -755,7 +947,10 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Kasrkin",
     faction: "astra-militarum",
     category: "infantry",
-    points: 110,
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ['SCOUTS 6"'],
+    points: 105,
+    laterUnitsPoints: { fromUnit: 3, points: 120 },
     modelCountOptions: [10],
     defaultWargear: [
       {
@@ -768,7 +963,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "close-combat-weapon",
         name: "Close combat weapon",
         image: "",
-        profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: [] }],
+        profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: [] }],
       },
     ],
     wargear: [
@@ -884,7 +1079,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "flamer",
         noteGroup: "special-weapons",
-        maxCountByModelCount: { 10: 4 },
+        maxCountByModelCount: { 10: 2 },
         image: "/Warhammerimages/AstraMilitarum/flamer.png",
       },
       {
@@ -893,7 +1088,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "grenade-launcher",
         noteGroup: "special-weapons",
-        maxCountByModelCount: { 10: 4 },
+        maxCountByModelCount: { 10: 2 },
         image: "/Warhammerimages/AstraMilitarum/grenade-launcher.png",
       },
       {
@@ -902,7 +1097,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "hot-shot-volley-gun",
         noteGroup: "special-weapons",
-        maxCountByModelCount: { 10: 4 },
+        maxCountByModelCount: { 10: 2 },
         image: "/Warhammerimages/AstraMilitarum/hot-shot-volley-gun.png",
       },
       {
@@ -911,7 +1106,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "meltagun",
         noteGroup: "special-weapons",
-        maxCountByModelCount: { 10: 4 },
+        maxCountByModelCount: { 10: 2 },
         image: "/Warhammerimages/AstraMilitarum/meltagun.png",
       },
       {
@@ -920,7 +1115,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "plasma-gun",
         noteGroup: "special-weapons",
-        maxCountByModelCount: { 10: 4 },
+        maxCountByModelCount: { 10: 2 },
         image: "/Warhammerimages/AstraMilitarum/plasma-gun.png",
       },
     ],
@@ -951,8 +1146,11 @@ export const astraMilitarumUnits: Unit[] = [
     modelCountOptions: [5, 10],
     image5: "/Warhammerimages/Astra militarium/combat enginer-5.png",
     image10: "/Warhammerimages/Astra militarium/combat enginer-10.png",
-    points: 60,
-    pointsByModelCount: { 5: 60, 10: 90 },
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ['SCOUTS 6"'],
+    points: 65,
+    pointsByModelCount: { 5: 65, 10: 95 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 75, 10: 105 } },
     defaultWargear: [],
     wargear: [
       {
@@ -984,15 +1182,23 @@ export const astraMilitarumUnits: Unit[] = [
         name: "Flamer",
         image: "/Warhammerimages/Astra militarium/Kreig combat flamer.png",
         countable: true,
-        maxCountByModelCount: { 5: 1, 10: 2 },
-        profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }],
+        maxCountByModelCount: { 5: 1, 10: 1 },
+        profiles: [
+          { range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] },
+          { profileName: "Close combat weapon", range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" },
+        ],
       },
       {
+        // Bearer keeps its autopistol and swaps the trench club for a close combat weapon
         id: "eng-remote-mine",
         name: "Remote Mine",
         image: "/Warhammerimages/Astra militarium/combat enginer mine.png",
         countable: true,
-        maxCountByModelCount: { 5: 1, 10: 2 },
+        maxCountByModelCount: { 5: 1, 10: 1 },
+        profiles: [
+          { profileName: "Autopistol", range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] },
+          { profileName: "Close combat weapon", range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" },
+        ],
         note: "Once per battle, at the start of your Shooting phase, you can select one enemy unit within 9\" of and visible to the bearer and roll one D6: on a 3+, that enemy unit suffers D3 mortal wounds, or 2D3 mortal wounds instead if it is a VEHICLE or FORTIFICATIONS unit. Designer's Note: Place a Remote Mine token next to the unit, removing it once this ability has been used.",
       },
       {
@@ -1027,6 +1233,13 @@ export const astraMilitarumUnits: Unit[] = [
         ],
       },
       {
+        id: "eng-sgt-trench-club",
+        name: "Trench club",
+        image: "",
+        sergeantOnly: true,
+        profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1" }],
+      },
+      {
         id: "eng-sgt-chainsword",
         name: "Chainsword",
         image: "/Warhammerimages/Astra militarium/Kreig chainsword.png",
@@ -1043,16 +1256,17 @@ export const astraMilitarumUnits: Unit[] = [
     ],
     wargearGroups: [
       ["eng-sgt-autopistol", "eng-sgt-bolt-pistol", "eng-sgt-hand-flamer", "eng-sgt-plasma-pistol"],
-      ["eng-sgt-chainsword", "eng-sgt-power-weapon"],
+      ["eng-sgt-trench-club", "eng-sgt-chainsword", "eng-sgt-power-weapon"],
     ],
     sergeantOptionGroups: [
       { label: "Watchmaster Ranged", ids: ["eng-sgt-autopistol", "eng-sgt-bolt-pistol", "eng-sgt-hand-flamer", "eng-sgt-plasma-pistol"] },
-      { label: "Watchmaster Melee", ids: ["eng-sgt-chainsword", "eng-sgt-power-weapon"] },
+      { label: "Watchmaster Melee", ids: ["eng-sgt-trench-club", "eng-sgt-chainsword", "eng-sgt-power-weapon"] },
     ],
+    defaultSelectedWargear: ["eng-sgt-autopistol", "eng-sgt-trench-club"],
     abilities: [
       {
         name: "Grenadiers",
-        description: "Once per turn, you can target this unit with the Grenade Stratagem for 0CP.",
+        description: "Once per turn, you can target this unit with the Explosives Stratagem for 0CP.",
       },
     ],
     ledBy: ["commissar","commissar-graves-on-foot","commissar-yarrick","krieg-command-squad","lord-solar-leontus","ministorum-priest","nork-deddog","ogryn-bodyguard","primaris-psyker","tech-priest-enginseer"],
@@ -1063,13 +1277,21 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Krieg Heavy Weapons Squad",
     faction: "astra-militarum",
     category: "infantry",
-    points: 75,
+    modelStats: [
+      { name: "Heavy Weapons Gunner", stats: { movement: '4"', toughness: "3", save: "4+", wounds: "2", leadership: "7+", objectiveControl: "1" } },
+      { name: "Fire Coordinator", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    points: 70,
     modelCountOptions: [4],
     image: "",
     abilities: [
       {
         name: "Final Duty",
         description: "While the Fire Coordinator model is on the battlefield, each time a Heavy Weapons Gunner model is destroyed, roll one D6: on a 3+, do not remove it from play. The destroyed model can shoot after the attacking model's unit has finished making its attacks, and is then removed from play.",
+      },
+      {
+        name: "Embarking",
+        description: "While embarked within a TRANSPORT, each Heavy Weapons Gunner model takes up the space of 2 models, and each weapon equipped by these models is considered to be 2 models' weapons for the purposes of the Firing Deck ability.",
       },
     ],
     defaultWargear: [
@@ -1100,6 +1322,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "khws-krieg-heavy-flamer",
         name: "Krieg heavy flamer",
         image: "",
+        points: 5,
         countable: true,
         maxCountByModelCount: { 4: 3, 5: 3 },
         maxCountReducedByWargear: ["khws-lascannon", "khws-twin-krieg-heavy-stubber"],
@@ -1156,9 +1379,27 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Ogryn Squad",
     faction: "astra-militarum",
     category: "infantry",
+    stats: { movement: '6"', toughness: "6", save: "5+", wounds: "3", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["FEEL NO PAIN 6+"],
     points: 60,
+    modelCountOptions: [3, 6],
+    pointsByModelCount: { 3: 60, 6: 120 },
+    abilities: [
+      {
+        name: "Point-blank Barrage",
+        description: "Each time a model in this unit makes a ranged attack that targets the closest eligible target, improve the Armour Penetration characteristic of that attack by 1.",
+      },
+    ],
     defaultWargear: [
-      { id: "ripper-gun", name: "Ripper gun", image: "" },
+      {
+        id: "ripper-gun",
+        name: "Ripper gun",
+        image: "",
+        profiles: [
+          { profileName: "Ranged", range: '18"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["RAPID FIRE 3"] },
+          { profileName: "Melee", range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "1" },
+        ],
+      },
     ],
     wargear: [],
     ledBy: [],
@@ -1199,6 +1440,9 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Ratlings",
     faction: "astra-militarum",
     category: "infantry",
+    stats: { movement: '6"', toughness: "2", save: "6+", wounds: "1", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "STEALTH"],
+    points: 60,
     modelCountOptions: [5, 10],
     pointsByModelCount: { 5: 60, 10: 100 },
     defaultWargear: [
@@ -1208,7 +1452,7 @@ export const astraMilitarumUnits: Unit[] = [
     wargear: [
       { id: "ratlings-tankstopper-rifle", name: "Tankstopper rifle", image: "", showForModelCounts: [10], profiles: [{ range: '36"', attacks: "1", skill: "3+", strength: "9", ap: "-3", damage: "D6", keywords: ["HEAVY"] }] },
       { id: "ratlings-demolition-gear", name: "Demolition gear", image: "", showForModelCounts: [10], note: "Demolition Gear: The bearer's unit has the GRENADES keyword." },
-      { id: "ratlings-battlemutt", name: "Ratling Battlemutt", image: "", showForModelCounts: [10], note: "Ratling Battlemutt: Once per battle, when this unit is selected to shoot, it can use this ability. If it does, until the end of the phase, ranged weapons equipped by models in this unit have the [LETHAL HITS] ability." },
+      { id: "ratlings-battlemutt", name: "Ratling Battlemutt", image: "", showForModelCounts: [10], note: "Ratling Battlemutt: Once per battle, when this unit is selected to shoot, it can use this ability. If it does, until the end of the phase, ranged weapons equipped by models in this unit have the [LETHAL HITS] ability. Designer's Note: Place a Ratling Battlemutt token next to the unit, removing it once this ability has been used." },
     ],
     abilities: [
       {
@@ -1258,8 +1502,11 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Tempestus Aquilons",
     faction: "astra-militarum",
     category: "infantry",
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 95,
     modelCountOptions: [10],
-    pointsByModelCount: { 10: 100 },
+    pointsByModelCount: { 10: 95 },
     defaultWargear: [
       { id: "ta-hot-shot-lascarbine", name: "Hot-shot lascarbine", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["ASSAULT"] }] },
       { id: "ta-sentry-flamer", name: "Sentry flamer", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
@@ -1276,8 +1523,8 @@ export const astraMilitarumUnits: Unit[] = [
       { id: "ta-sgt-hot-shot-laspistol-melee", name: "Hot-shot laspistol", image: "", sergeantOnly: true, wargearGroup: "ta-sgt-lascarbine", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "ta-bolt-pistol", name: "Bolt pistol", image: "", sergeantOnly: true, wargearGroup: "ta-sgt-pistol", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "ta-sgt-hot-shot-laspistol-pistol", name: "Hot-shot laspistol", image: "", sergeantOnly: true, wargearGroup: "ta-sgt-pistol", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "ta-melta-carbine", name: "Melta carbine", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [{ range: '10"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2"] }] },
-      { id: "ta-plasma-carbine", name: "Plasma carbine", image: "", countable: true, maxCountByModelCount: { 10: 1 }, profiles: [
+      { id: "ta-melta-carbine", name: "Melta carbine", image: "", countable: true, maxCountByModelCount: { 10: 1 }, maxCountReducedByWargear: ["ta-plasma-carbine"], profiles: [{ range: '10"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2"] }] },
+      { id: "ta-plasma-carbine", name: "Plasma carbine", image: "", countable: true, maxCountByModelCount: { 10: 1 }, maxCountReducedByWargear: ["ta-melta-carbine"], profiles: [
         { profileName: "Standard", range: '18"', attacks: "2", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["ASSAULT"] },
         { profileName: "Supercharge", range: '18"', attacks: "2", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["ASSAULT", "HAZARDOUS"] },
       ] },
@@ -1308,26 +1555,128 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Tempestus Scions",
     faction: "astra-militarum",
     category: "infantry",
-    points: 70,
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
+    points: 75,
+    modelCountOptions: [5, 10],
+    pointsByModelCount: { 5: 75, 10: 150 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 85, 10: 160 } },
+    abilities: [
+      {
+        name: "Storm Troopers",
+        description: "Each time a model in this unit makes an attack, re-roll a Wound roll of 1. If the target of that attack is an enemy unit within range of an objective marker, you can re-roll the Wound roll instead.",
+      },
+      {
+        name: "Vox-caster",
+        description: "Each time you target the bearer's unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly OFFICER models within 6\": on a 5+, you gain 1CP.",
+        requiresNote: "scions-vox-caster-note",
+      },
+    ],
     defaultWargear: [
-      { id: "hot-shot-laspistol", name: "Hot-shot laspistol", image: "" },
-      { id: "chainsword", name: "Chainsword", image: "" },
+      { id: "hot-shot-lasgun", name: "Hot-shot lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "hot-shot-laspistol", name: "Hot-shot laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "chainsword", name: "Chainsword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "" },
-      { id: "flamer", name: "Flamer", image: "" },
-      { id: "grenade-launcher-frag", name: "Grenade launcher – frag", image: "" },
-      { id: "grenade-launcher-krak", name: "Grenade launcher – krak", image: "" },
-      { id: "hot-shot-lasgun", name: "Hot-shot lasgun", image: "" },
-      { id: "hot-shot-volley-gun", name: "Hot-shot volley gun", image: "" },
-      { id: "meltagun", name: "Meltagun", image: "" },
-      { id: "plasma-gun-standard", name: "Plasma gun – standard", image: "" },
-      { id: "plasma-gun-supercharge", name: "Plasma gun – supercharge", image: "" },
-      { id: "plasma-pistol", name: "Plasma pistol", image: "", profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
-      { id: "power-fist", name: "Power fist", image: "" },
-      { id: "power-weapon", name: "Power weapon", image: "" },
+      { id: "flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      {
+        id: "grenade-launcher",
+        name: "Grenade launcher",
+        image: "",
+        profiles: [
+          { profileName: "Frag", range: '24"', attacks: "D3", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
+          { profileName: "Krak", range: '24"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D3" },
+        ],
+      },
+      { id: "hot-shot-volley-gun", name: "Hot-shot volley gun", image: "", profiles: [{ range: '30"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      {
+        id: "plasma-gun",
+        name: "Plasma gun",
+        image: "",
+        profiles: [
+          { profileName: "Standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
+          { profileName: "Supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
+        ],
+      },
+      { id: "power-fist", name: "Power fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["chainsword"], profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "power-weapon", name: "Power weapon", image: "", sergeantOnly: true, replacesDefaultWargear: ["chainsword"], profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "4", ap: "-2", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      {
+        id: "plasma-pistol",
+        name: "Plasma pistol",
+        image: "",
+        sergeantOnly: true,
+        profiles: [
+          { profileName: "Standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+          { profileName: "Supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+        ],
+      },
     ],
-    ledBy: ["commissar","commissar-graves-on-foot","commissar-yarrick","militarum-tempestus-command-squad","ministorum-priest","nork-deddog","ogryn-bodyguard","primaris-psyker"],
+    wargearGroups: [
+      ["power-fist", "power-weapon"],
+      ["bolt-pistol", "plasma-pistol"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Tempestor Wargear", ids: ["power-fist", "power-weapon", "bolt-pistol", "plasma-pistol"] },
+    ],
+    noteGroupLimitsByModelCount: { "scions-special-weapons": { 5: 2, 10: 4 } },
+    notes: [
+      {
+        id: "scions-vox-caster-note",
+        text: "1 hot-shot laspistol & 1 vox-caster",
+        checkbox: true,
+        weaponId: "hot-shot-laspistol",
+        image: "/Warhammerimages/AstraMilitarum/vox-caster.png",
+      },
+      {
+        id: "scions-flamer-note",
+        text: "Flamer",
+        checkbox: true,
+        weaponId: "flamer",
+        noteGroup: "scions-special-weapons",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+        image: "/Warhammerimages/AstraMilitarum/flamer.png",
+      },
+      {
+        id: "scions-grenade-launcher-note",
+        text: "Grenade launcher",
+        checkbox: true,
+        weaponId: "grenade-launcher",
+        noteGroup: "scions-special-weapons",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+        image: "/Warhammerimages/AstraMilitarum/grenade-launcher.png",
+      },
+      {
+        id: "scions-hot-shot-volley-gun-note",
+        text: "Hot-shot volley gun",
+        checkbox: true,
+        weaponId: "hot-shot-volley-gun",
+        noteGroup: "scions-special-weapons",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+        image: "/Warhammerimages/AstraMilitarum/hot-shot-volley-gun.png",
+      },
+      {
+        id: "scions-meltagun-note",
+        text: "Meltagun",
+        checkbox: true,
+        weaponId: "meltagun",
+        noteGroup: "scions-special-weapons",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+        image: "/Warhammerimages/AstraMilitarum/meltagun.png",
+      },
+      {
+        id: "scions-plasma-gun-note",
+        text: "Plasma gun",
+        checkbox: true,
+        weaponId: "plasma-gun",
+        noteGroup: "scions-special-weapons",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+        image: "/Warhammerimages/AstraMilitarum/plasma-gun.png",
+      },
+    ],
+    ledBy: ["commissar","commissar-graves-on-foot","commissar-yarrick","militarum-tempestus-command-squad","ministorum-priest","primaris-psyker"],
   },
 
   {
@@ -1375,9 +1724,11 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Armoured Sentinels",
     faction: "astra-militarum",
     category: "vehicle",
+    stats: { movement: '8"', toughness: "8", save: "2+", wounds: "7", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     points: 65,
     modelCountOptions: [1, 2],
-    pointsByModelCount: { 1: 65, 2: 130 },
+    pointsByModelCount: { 1: 65, 2: 120 },
     abilities: [
       {
         name: "Mobile Hunter-killers",
@@ -1385,7 +1736,7 @@ export const astraMilitarumUnits: Unit[] = [
       },
     ],
     defaultWargear: [
-      { id: "multi-laser", name: "Multi-laser", image: "" },
+      { id: "multi-laser", name: "Multi-laser", image: "", profiles: [{ range: '36"', attacks: "4", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
       {
         id: "close-combat-weapon",
         name: "Close combat weapon",
@@ -1440,6 +1791,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "hunter-killer-missile",
         name: "Hunter-killer missile",
         image: "",
+        note: "One Shot: The bearer can only shoot with this weapon once per battle.",
         profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }],
       },
     ],
@@ -1450,6 +1802,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "autocannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/autocannon.png",
       },
       {
@@ -1458,6 +1811,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "heavy-flamer",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/heavy-flamer.png",
       },
       {
@@ -1466,6 +1820,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "lascannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/lascannon.png",
       },
       {
@@ -1474,6 +1829,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "missile-launcher",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/missile-launcher.png",
       },
       {
@@ -1482,6 +1838,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "plasma-cannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/plasma-cannon.png",
       },
       {
@@ -1489,6 +1846,7 @@ export const astraMilitarumUnits: Unit[] = [
         text: "Sentinel chainsaw",
         checkbox: true,
         weaponId: "sentinel-chainsaw",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/sentinel-chainsaw.png",
       },
       {
@@ -1496,10 +1854,11 @@ export const astraMilitarumUnits: Unit[] = [
         text: "Hunter-killer missile",
         checkbox: true,
         weaponId: "hunter-killer-missile",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/AstraMilitarum/hunter-killer-missile.png",
       },
     ],
-    noteGroupLimits: { "main-weapon": 1 },
+    noteGroupLimitsByModelCount: { "main-weapon": { 1: 1, 2: 2 } },
     ledBy: [],
   },
 
@@ -1541,26 +1900,36 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Baneblade",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 450,
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2"],
+    points: 415,
+    laterUnitsPoints: { fromUnit: 2, points: 450 },
     defaultWargear: [
       { id: "bb-baneblade-cannon", name: "Baneblade cannon", image: "", profiles: [{ range: '72"', attacks: "3D6", skill: "4+", strength: "12", ap: "-2", damage: "3", keywords: ["BLAST"] }] },
       { id: "bb-coaxial-autocannon", name: "Coaxial autocannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "4+", strength: "9", ap: "-1", damage: "3" }] },
       { id: "bb-demolisher-cannon", name: "Demolisher cannon", image: "", profiles: [{ range: '24"', attacks: "D6+3", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
       { id: "bb-heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
-      { id: "bb-lascannon", name: "Lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
       { id: "bb-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "bb-hull-heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "bb-hull-twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "bb-sponson-twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "bb-sponson-twin-heavy-flamer", name: "Twin heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      // Hull weapons (pick 1)
+      { id: "bb-hull-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "bb-hull-twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "bb-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "bb-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
     ],
     wargearGroups: [
       ["bb-hull-heavy-flamer", "bb-hull-twin-heavy-bolter"],
       ["bb-sponson-twin-heavy-bolter", "bb-sponson-twin-heavy-flamer"],
     ],
-    defaultSelectedWargear: ["bb-hull-twin-heavy-bolter", "bb-sponson-twin-heavy-bolter"],
+    defaultSelectedWargear: ["bb-hull-heavy-flamer"],
     ledBy: [],
     abilities: [
       {
@@ -1579,15 +1948,43 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Banesword",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 480,
-    defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "quake-cannon", name: "Quake cannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2"],
+    points: 415,
+    laterUnitsPoints: { fromUnit: 2, points: 450 },
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Armour Obliteration",
+        description: "Each time an attack made with this model's quake cannon destroys an enemy model that has the Deadly Demise ability, that model's Deadly Demise ability inflicts mortal wounds on a D6 roll of 3+ instead of on a 6.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "quake-cannon", name: "Quake cannon", image: "", profiles: [{ range: '72"', attacks: "D6+6", skill: "4+", strength: "16", ap: "-4", damage: "4", keywords: ["BLAST", "IGNORES COVER"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "bs-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "bs-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["bs-sponson-twin-heavy-bolter", "bs-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -1791,18 +2188,46 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Hellhammer",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 450,
-    defaultWargear: [
-      { id: "coaxial-autocannon", name: "Coaxial autocannon", image: "" },
-      { id: "demolisher-cannon", name: "Demolisher cannon", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "hellhammer-cannon", name: "Hellhammer cannon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2"],
+    points: 385,
+    laterUnitsPoints: { fromUnit: 2, points: 415 },
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Close-quarters Warfare",
+        description: "This model does not suffer the penalty to its Hit rolls for making ranged attacks while enemy units are within Engagement Range of it.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "hellhammer-cannon", name: "Hellhammer cannon", image: "", profiles: [{ range: '30"', attacks: "4D6", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST", "IGNORES COVER"] }] },
+      { id: "coaxial-autocannon", name: "Coaxial autocannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "4+", strength: "9", ap: "-1", damage: "3" }] },
+      { id: "demolisher-cannon", name: "Demolisher cannon", image: "", profiles: [{ range: '24"', attacks: "D6+3", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "hh-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "hh-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["hh-sponson-twin-heavy-bolter", "hh-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -1811,17 +2236,39 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Hellhound",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 125,
+    stats: { movement: '10"', toughness: "10", save: "2+", wounds: "11", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D6"],
+    points: 115,
+    laterUnitsPoints: { fromUnit: 3, points: 125 },
+    defaultSelectedWargear: ["inferno-cannon", "heavy-flamer"],
+    abilities: [
+      {
+        name: "Flush Them Out",
+        description: "In your Shooting phase, after this model has shot, select one enemy unit that was hit by one or more of those attacks. Until the start of your next Shooting phase, that unit is scattered. While a unit is scattered, it cannot have the Benefit of Cover.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "inferno-cannon", name: "Inferno cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "chem-cannon", name: "Chem cannon", image: "" },
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "melta-cannon", name: "Melta cannon", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
+      // Turret weapon (pick 1)
+      { id: "inferno-cannon", name: "Inferno cannon", image: "", profiles: [{ range: '18"', attacks: "2D6", skill: "N/A", strength: "6", ap: "-2", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "chem-cannon", name: "Chem cannon", image: "", profiles: [{ range: '12"', attacks: "D6+1", skill: "N/A", strength: "2", ap: "-2", damage: "2", keywords: ["ANTI-INFANTRY 2+", "TORRENT"] }] },
+      { id: "melta-cannon", name: "Melta cannon", image: "", profiles: [{ range: '18"', attacks: "D3", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["BLAST", "MELTA 4"] }] },
+      // Hull weapon (pick 1)
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "multi-melta", name: "Multi-melta", image: "", profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      // Optional
+      { id: "hellhound-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["inferno-cannon", "chem-cannon", "melta-cannon"],
+      ["heavy-flamer", "heavy-bolter", "multi-melta"],
     ],
     ledBy: [],
   },
@@ -1831,9 +2278,12 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Hippogriff AFV",
     faction: "astra-militarum",
     category: "vehicle",
+    stats: { movement: '12"', toughness: "8", save: "3+", wounds: "7", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     points: 70,
     modelCountOptions: [1, 2],
     pointsByModelCount: { 1: 70, 2: 140 },
+    defaultSelectedWargear: ["hippogriff-heavy-stubber", "hippogriff-vigilator-cannon"],
     abilities: [
       {
         name: "Convoy Escort Vehicle",
@@ -1898,7 +2348,10 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Hydra",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 95,
+    stats: { movement: '10"', toughness: "9", save: "3+", wounds: "11", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 90,
+    defaultSelectedWargear: ["hydra-heavy-bolter"],
     abilities: [
       {
         name: "Flak Battery",
@@ -1940,6 +2393,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "hydra-hunter-killer-missile",
         name: "Hunter-killer missile",
         image: "",
+        note: "One Shot: The bearer can only shoot with this weapon once per battle.",
         profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }],
       },
     ],
@@ -1954,18 +2408,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Battle Tank",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 175,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 160,
+    laterUnitsPoints: { fromUnit: 3, points: 175 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Armoured Spearhead",
+        description: "Each time this model makes an attack that targets an enemy unit, re-roll a Hit roll of 1 and, if that unit is within range of an objective marker you do not control, you can re-roll the Hit roll instead.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "leman-russ-battle-cannon", name: "Leman Russ battle cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "leman-russ-battle-cannon", name: "Leman Russ battle cannon", image: "", profiles: [{ range: '48"', attacks: "D6+3", skill: "4+", strength: "10", ap: "-1", damage: "3", keywords: ["BLAST"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrbt-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrbt-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrbt-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrbt-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrbt-heavy-bolter-sponson", "lrbt-heavy-flamer-sponson", "multi-melta", "lrbt-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -1975,18 +2459,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Demolisher",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 190,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 160,
+    laterUnitsPoints: { fromUnit: 3, points: 175 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Line-breaker",
+        description: "When making ranged attacks with its demolisher battle cannon, this model can target enemy units within Engagement Range of it (provided no other friendly units are also within Engagement Range of that enemy unit). In addition, when making ranged attacks, this model does not suffer the penalty to its Hit rolls for being within Engagement Range of one or more enemy units.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "demolisher-battle-cannon", name: "Demolisher battle cannon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "demolisher-battle-cannon", name: "Demolisher battle cannon", image: "", profiles: [{ range: '24"', attacks: "D6+1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrd-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrd-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrd-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrd-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrd-heavy-bolter-sponson", "lrd-heavy-flamer-sponson", "multi-melta", "lrd-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -1996,18 +2510,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Eradicator",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 170,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 145,
+    laterUnitsPoints: { fromUnit: 3, points: 160 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Urban Warfare",
+        description: "Each time a ranged attack targets this model, if this model has the Benefit of Cover against that attack, subtract 1 from the Damage characteristic of that attack.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "eradicator-nova-cannon", name: "Eradicator nova cannon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "eradicator-nova-cannon", name: "Eradicator nova cannon", image: "", profiles: [{ range: '36"', attacks: "D3+6", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST", "IGNORES COVER"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lre-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lre-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lre-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lre-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lre-heavy-bolter-sponson", "lre-heavy-flamer-sponson", "multi-melta", "lre-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -2017,19 +2561,51 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Executioner",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 170,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 145,
+    laterUnitsPoints: { fromUnit: 3, points: 160 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Gung-ho Executioners",
+        description: "Each time this model makes an attack with its executioner plasma cannon that targets a unit that is Below Half-strength, add 1 to the Hit roll.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "executioner-plasma-cannon-standard", name: "Executioner plasma cannon – standard", image: "" },
-      { id: "executioner-plasma-cannon-supercharge", name: "Executioner plasma cannon – supercharge", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "executioner-plasma-cannon", name: "Executioner plasma cannon", image: "", profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D6+3", skill: "4+", strength: "7", ap: "-2", damage: "2", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D6+3", skill: "4+", strength: "8", ap: "-3", damage: "3", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrex-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrex-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrex-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrex-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrex-heavy-bolter-sponson", "lrex-heavy-flamer-sponson", "multi-melta", "lrex-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -2039,18 +2615,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Exterminator",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 180,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 160,
+    laterUnitsPoints: { fromUnit: 3, points: 175 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Withering Hail",
+        description: "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks made with its exterminator autocannon. Until the end of the phase, each time a friendly ASTRA MILITARUM unit makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1. The same enemy unit can only be affected by this ability once per phase.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "exterminator-autocannon", name: "Exterminator autocannon", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "exterminator-autocannon", name: "Exterminator autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "4+", strength: "9", ap: "-1", damage: "3", keywords: ["RAPID FIRE 4", "TWIN-LINKED"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrx-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrx-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrx-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrx-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrx-heavy-bolter-sponson", "lrx-heavy-flamer-sponson", "multi-melta", "lrx-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -2060,18 +2666,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Punisher",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 150,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 130,
+    laterUnitsPoints: { fromUnit: 3, points: 145 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Mow Down the Enemy",
+        description: "Each time this model makes an attack with its punisher gatling cannon that targets an enemy unit (excluding MONSTERS and VEHICLES), that attack has the [DEVASTATING WOUNDS] ability.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "punisher-gatling-cannon", name: "Punisher gatling cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "punisher-gatling-cannon", name: "Punisher gatling cannon", image: "", profiles: [{ range: '24"', attacks: "20", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrp-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrp-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrp-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrp-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrp-heavy-bolter-sponson", "lrp-heavy-flamer-sponson", "multi-melta", "lrp-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -2081,18 +2717,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Leman Russ Vanquisher",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 145,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 130,
+    laterUnitsPoints: { fromUnit: 3, points: 145 },
+    defaultSelectedWargear: ["lascannon"],
+    abilities: [
+      {
+        name: "Tank-killer",
+        description: "Each time this model makes a ranged attack with its vanquisher battle cannon that targets a MONSTER or VEHICLE unit, you can re-roll the Wound roll.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
     defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "vanquisher-battle-cannon", name: "Vanquisher battle cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "vanquisher-battle-cannon", name: "Vanquisher battle cannon", image: "", profiles: [{ range: '72"', attacks: "1", skill: "4+", strength: "18", ap: "-4", damage: "D6+6", keywords: ["HEAVY"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "multi-melta", name: "Multi-melta", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Sponson weapons (pick 1 pair); multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrv-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrv-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "multi-melta", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrv-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
+        { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
+        { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
+      ]},
+      // Pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      // Optional
+      { id: "lrv-hunter-killer-missile", name: "Hunter-killer missile", image: "", note: "One Shot: The bearer can only shoot with this weapon once per battle.", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["lascannon", "heavy-bolter", "heavy-flamer"],
+      ["lrv-heavy-bolter-sponson", "lrv-heavy-flamer-sponson", "multi-melta", "lrv-plasma-cannon-sponson"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -2346,8 +3012,12 @@ export const astraMilitarumUnits: Unit[] = [
     faction: "astra-militarum",
     category: "vehicle",
     image: "/Warhammerimages/Astra militarium/Rogal dorn battle tank.png",
+    stats: { movement: '10"', toughness: "12", save: "2+", wounds: "18", leadership: "7+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     points: 260,
+    laterUnitsPoints: { fromUnit: 2, points: 275 },
     defaultWargear: [
+      { id: "rdbt-heavy-stubber-default", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
       {
         id: "armoured-tracks",
         name: "Armoured tracks",
@@ -2526,33 +3196,37 @@ export const astraMilitarumUnits: Unit[] = [
       },
       {
         id: "meltagun-note",
-        text: "Meltaguns",
+        text: "2 meltaguns",
         checkbox: true,
         weaponId: "meltagun",
+        exclusiveWith: "heavy-stubbers-note",
         noteGroup: "sponson-weapons",
         image: "/Warhammerimages/AstraMilitarum/meltagun.png",
       },
       {
         id: "heavy-bolter-note",
-        text: "Heavy bolters",
+        text: "2 heavy bolters",
         checkbox: true,
         weaponId: "heavy-bolter",
+        exclusiveWith: "multi-meltas-note",
         noteGroup: "sponson-weapons",
         image: "/Warhammerimages/AstraMilitarum/heavy-bolter.png",
       },
       {
         id: "heavy-stubbers-note",
-        text: "Heavy stubbers",
+        text: "2 additional heavy stubbers",
         checkbox: true,
         weaponId: "heavy-stubber",
+        exclusiveWith: "meltagun-note",
         noteGroup: "sponson-weapons",
         image: "/Warhammerimages/AstraMilitarum/heavy-stubber.png",
       },
       {
         id: "multi-meltas-note",
-        text: "Multi-meltas",
+        text: "2 multi-meltas",
         checkbox: true,
         weaponId: "multi-melta",
+        exclusiveWith: "heavy-bolter-note",
         noteGroup: "sponson-weapons",
         image: "/Warhammerimages/AstraMilitarum/multi-melta.png",
       },
@@ -2577,7 +3251,11 @@ export const astraMilitarumUnits: Unit[] = [
     abilities: [
       {
         name: "Ablative Plating",
-        description: "Once per battle, when an attack is allocated to this model, you can change the Damage characteristic of that attack to 0.",
+        description: "Once per battle, when an attack is allocated to this model, you change the Damage characteristic of that attack to 0.",
+      },
+      {
+        name: "Damaged: 1-6 Wounds Remaining",
+        description: "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       },
     ],
     ledBy: [],
@@ -2624,9 +3302,11 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Scout Sentinels",
     faction: "astra-militarum",
     category: "vehicle",
+    stats: { movement: '10"', toughness: "7", save: "3+", wounds: "7", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE 1", 'SCOUTS 9"'],
     points: 55,
     modelCountOptions: [1, 2],
-    pointsByModelCount: { 1: 55, 2: 110 },
+    pointsByModelCount: { 1: 55, 2: 100 },
     image1: "/Warhammerimages/Astra militarium/Scout Sentinal-1.png",
     image2: "/Warhammerimages/Astra militarium/Scout Sentinal-2.png",
     defaultWargear: [
@@ -2786,6 +3466,7 @@ export const astraMilitarumUnits: Unit[] = [
         id: "hunter-killer-missile",
         name: "Hunter-killer missile",
         image: "/Warhammerimages/Astra militarium/Scout Sentinal HKM.png",
+        note: "One Shot: The bearer can only shoot with this weapon once per battle.",
         profiles: [
           {
             range: '48"',
@@ -2806,6 +3487,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "autocannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSAC.png",
       },
       {
@@ -2814,6 +3496,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "heavy-flamer",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSHF.png",
       },
       {
@@ -2822,6 +3505,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "lascannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSL.png",
       },
       {
@@ -2830,6 +3514,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "missile-launcher",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSML.png",
       },
       {
@@ -2838,6 +3523,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "multi-laser",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSMLA.png",
       },
       {
@@ -2846,6 +3532,7 @@ export const astraMilitarumUnits: Unit[] = [
         checkbox: true,
         weaponId: "plasma-cannon",
         noteGroup: "main-weapon",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSHP.png",
       },
       {
@@ -2853,6 +3540,7 @@ export const astraMilitarumUnits: Unit[] = [
         text: "Sentinel chainsaw",
         checkbox: true,
         weaponId: "sentinel-chainsaw",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/SSC.png",
       },
       {
@@ -2860,10 +3548,11 @@ export const astraMilitarumUnits: Unit[] = [
         text: "Hunter-killer missile",
         checkbox: true,
         weaponId: "hunter-killer-missile",
+        maxCountByModelCount: { 1: 1, 2: 2 },
         image: "/Warhammerimages/Astra militarium/Scout Sentinal HKM.png",
       },
     ],
-    noteGroupLimits: { "main-weapon": 1 },
+    noteGroupLimitsByModelCount: { "main-weapon": { 1: 1, 2: 2 } },
     abilities: [
       {
         name: "Daring Recon",
@@ -2891,15 +3580,43 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Shadowsword",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 440,
-    defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "volcano-cannon", name: "Volcano cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2"],
+    points: 375,
+    laterUnitsPoints: { fromUnit: 2, points: 405 },
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Titan-killer",
+        description: "Each time this model makes a ranged attack with its volcano cannon that targets a MONSTER or VEHICLE unit, that attack has the [DEVASTATING WOUNDS] ability.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "volcano-cannon", name: "Volcano cannon", image: "", profiles: [{ range: '96"', attacks: "D3+1", skill: "4+", strength: "24", ap: "-5", damage: "12", keywords: ["BLAST", "HEAVY"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "ss-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "ss-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["ss-sponson-twin-heavy-bolter", "ss-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -2927,15 +3644,43 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Stormsword",
     faction: "astra-militarum",
     category: "vehicle",
-    points: 495,
-    defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "stormsword-siege-cannon", name: "Stormsword siege cannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2"],
+    points: 430,
+    laterUnitsPoints: { fromUnit: 2, points: 465 },
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Concussive Wave",
+        description: "In your Shooting phase, just after selecting a target for this model's Stormsword siege cannon, roll one D6 for the target unit and every other unit within 3\" of that unit: on a 5+, the unit being rolled for is struck by a concussive wave. After this model has finished making its attacks against that target unit this phase, each unit struck by a concussive wave suffers D3 mortal wounds.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "stormsword-siege-cannon", name: "Stormsword siege cannon", image: "", profiles: [{ range: '48"', attacks: "D6+6", skill: "4+", strength: "16", ap: "-4", damage: "D6+2", keywords: ["BLAST", "IGNORES COVER"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "ssw-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "ssw-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["ssw-sponson-twin-heavy-bolter", "ssw-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -3097,15 +3842,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Banehammer",
     faction: "astra-militarum",
     category: "transport",
-    points: 450,
-    defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "tremor-cannon", name: "Tremor cannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2", "FIRING DECK 6"],
+    points: 385,
+    laterUnitsPoints: { fromUnit: 2, points: 420 },
+    transportCapacity: 26,
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Tremor Quake",
+        description: "In your Shooting phase, just after selecting a target for this model's tremor cannon, the target unit and every other enemy INFANTRY unit within 3\" of that unit must take a Battle-shock test.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 26 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "tremor-cannon", name: "Tremor cannon", image: "", profiles: [{ range: '36"', attacks: "2D6+3", skill: "4+", strength: "12", ap: "-2", damage: "3", keywords: ["BLAST"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "bh-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "bh-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["bh-sponson-twin-heavy-bolter", "bh-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -3130,11 +3908,19 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Centaur RSV",
     faction: "astra-militarum",
     category: "transport",
-    points: 85,
+    points: 65,
+    laterUnitsPoints: { fromUnit: 4, points: 75 },
+    stats: { movement: '12"', toughness: "7", save: "3+", wounds: "10", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 12"],
+    transportCapacity: 12,
     abilities: [
       {
         name: "Rapid Strike Vehicle",
         description: "While one or more units are embarked within this model, unless this model is Battle-shocked, add 1 to this model's Objective Control characteristic for every 3 models (rounding down) embarked within it.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
       },
     ],
     defaultWargear: [
@@ -3153,7 +3939,6 @@ export const astraMilitarumUnits: Unit[] = [
     ],
     wargear: [],
     ledBy: [],
-    transportCapacity: 12,
   },
 
   {
@@ -3161,17 +3946,43 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Chimera",
     faction: "astra-militarum",
     category: "transport",
-    points: 85,
+    points: 75,
+    laterUnitsPoints: { fromUnit: 4, points: 85 },
+    stats: { movement: '10"', toughness: "9", save: "3+", wounds: "11", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 2"],
+    transportCapacity: 12,
+    defaultSelectedWargear: ["heavy-bolter", "multi-laser"],
+    abilities: [
+      {
+        name: "Mobile Command Vehicle",
+        description: "In your Command phase, one OFFICER model embarked within this TRANSPORT can issue Orders even though it is not on the battlefield. When doing so, measure distances to and from this TRANSPORT.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+    ],
     defaultWargear: [
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "lasgun-array", name: "Lasgun array", image: "" },
-      { id: "multi-laser", name: "Multi-laser", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "lasgun-array", name: "Lasgun array", image: "", profiles: [{ range: '24"', attacks: "6", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 6"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "heavy-flamer", name: "Heavy flamer", image: "" },
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      // Hull weapon (pick 1)
+      { id: "heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Turret weapon (pick 1)
+      { id: "multi-laser", name: "Multi-laser", image: "", profiles: [{ range: '36"', attacks: "4", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
+      { id: "chimera-turret-heavy-bolter", name: "Heavy bolter (replaces multi-laser)", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "chimera-turret-heavy-flamer", name: "Heavy flamer (replaces multi-laser)", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Optional pintle weapon (pick 1)
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "chimera-hunter-killer-missile", name: "Hunter-killer missile", image: "", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["ONE SHOT"] }] },
+    ],
+    wargearGroups: [
+      ["heavy-bolter", "heavy-flamer"],
+      ["multi-laser", "chimera-turret-heavy-bolter", "chimera-turret-heavy-flamer"],
+      ["heavy-stubber", "storm-bolter"],
     ],
     ledBy: [],
   },
@@ -3198,15 +4009,48 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Doomhammer",
     faction: "astra-militarum",
     category: "transport",
-    points: 445,
-    defaultWargear: [
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "magma-cannon", name: "Magma cannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2", "FIRING DECK 12"],
+    points: 380,
+    laterUnitsPoints: { fromUnit: 2, points: 410 },
+    transportCapacity: 26,
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Close-range Titan Killer",
+        description: "Each time this model's magma cannon targets a MONSTER or VEHICLE unit, that target is always considered to be within half range of that weapon.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 26 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "magma-cannon", name: "Magma cannon", image: "", profiles: [{ range: '24"', attacks: "D6+3", skill: "4+", strength: "12", ap: "-4", damage: "D6", keywords: ["BLAST", "MELTA 6"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "dh-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "dh-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["dh-sponson-twin-heavy-bolter", "dh-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -3266,16 +4110,49 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Stormlord",
     faction: "astra-militarum",
     category: "transport",
-    points: 460,
-    defaultWargear: [
-      { id: "heavy-stubber", name: "Heavy stubber", image: "" },
-      { id: "lascannon", name: "Lascannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "twin-heavy-flamer", name: "Twin heavy flamer", image: "" },
-      { id: "vulcan-mega-bolter", name: "Vulcan mega-bolter", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+    stats: { movement: '12"', toughness: "13", save: "2+", wounds: "24", leadership: "7+", objectiveControl: "8" },
+    coreAbilities: ["DEADLY DEMISE D6+2", "FIRING DECK 12"],
+    points: 395,
+    laterUnitsPoints: { fromUnit: 2, points: 430 },
+    transportCapacity: 40,
+    defaultSelectedWargear: ["twin-heavy-flamer"],
+    abilities: [
+      {
+        name: "Mount Up!",
+        description: "At the end of your opponent's Movement phase, if there are no models currently embarked within this TRANSPORT, you can select one friendly ASTRA MILITARUM INFANTRY unit (excluding ARTILLERY units) that is wholly within 6\" of this TRANSPORT. Unless that unit is within Engagement Range of one or more enemy units, it can embark within this TRANSPORT.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 40 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+      {
+        name: "Damaged: 1-8 Wounds Remaining",
+        description: "While this model has 1-8 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
-    wargear: [],
+    defaultWargear: [
+      { id: "vulcan-mega-bolter", name: "Vulcan mega-bolter", image: "", profiles: [{ range: '48"', attacks: "20", skill: "4+", strength: "6", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
+    ],
+    wargear: [
+      // Hull weapons (pick 1)
+      { id: "twin-heavy-flamer", name: "2 twin heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "2 twin heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      // Optional sponsons (pick 1)
+      { id: "sl-sponson-twin-heavy-bolter", name: "2 lascannons & 2 twin heavy bolters", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy bolter", range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] },
+      ]},
+      { id: "sl-sponson-twin-heavy-flamer", name: "2 lascannons & 2 twin heavy flamers", image: "", profiles: [
+        { profileName: "Lascannon", range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" },
+        { profileName: "Twin heavy flamer", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT", "TWIN-LINKED"] },
+      ]},
+    ],
+    wargearGroups: [
+      ["twin-heavy-flamer", "twin-heavy-bolter"],
+      ["sl-sponson-twin-heavy-bolter", "sl-sponson-twin-heavy-flamer"],
+    ],
     ledBy: [],
   },
 
@@ -3285,12 +4162,26 @@ export const astraMilitarumUnits: Unit[] = [
     faction: "astra-militarum",
     category: "transport",
     points: 65,
+    laterUnitsPoints: { fromUnit: 4, points: 75 },
+    stats: { movement: '12"', toughness: "8", save: "3+", wounds: "10", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    transportCapacity: 12,
+    abilities: [
+      {
+        name: "Rapid Deployment",
+        description: "Units can disembark from this TRANSPORT after it has Advanced. Units that do so make a shock disembark move (Core Rules, 18.07) for that disembarkation.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+    ],
     defaultWargear: [
-      { id: "twin-autocannon", name: "Twin autocannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "twin-autocannon", name: "Twin autocannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "4+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED"] }] },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "storm-bolter", name: "Storm bolter", image: "" },
+      { id: "storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
     ],
     ledBy: [],
   },
@@ -3300,16 +4191,42 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Taurox Prime",
     faction: "astra-militarum",
     category: "transport",
-    points: 90,
+    points: 75,
+    laterUnitsPoints: { fromUnit: 4, points: 85 },
+    stats: { movement: '12"', toughness: "8", save: "3+", wounds: "10", leadership: "7+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    transportCapacity: 12,
+    defaultSelectedWargear: ["taurox-battle-cannon", "twin-taurox-hot-shot-volley-gun"],
+    abilities: [
+      {
+        name: "Transport Support",
+        description: "In your Shooting phase, after this model has shot, select one enemy unit that was hit by one or more of those attacks. Until the end of the phase, each time a model that disembarked from this TRANSPORT this turn makes an attack that targets that enemy unit, you can re-roll the Hit roll.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 MILITARUM TEMPESTUS INFANTRY or ASTRA MILITARUM INFANTRY CHARACTER models.",
+      },
+    ],
     defaultWargear: [
-      { id: "taurox-battle-cannon", name: "Taurox battle cannon", image: "" },
-      { id: "twin-taurox-hot-shot-volley-gun", name: "Twin Taurox hot-shot volley gun", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "taurox-gatling-cannon", name: "Taurox gatling cannon", image: "" },
-      { id: "taurox-missile-launcher-frag", name: "Taurox missile launcher – frag", image: "" },
-      { id: "taurox-missile-launcher-krak", name: "Taurox missile launcher – krak", image: "" },
+      // Main gun (pick 1)
+      { id: "taurox-battle-cannon", name: "Taurox battle cannon", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "8", ap: "-1", damage: "2", keywords: ["BLAST"] }] },
+      { id: "taurox-gatling-cannon", name: "Taurox gatling cannon", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["DEVASTATING WOUNDS", "TWIN-LINKED"] }] },
+      { id: "taurox-missile-launcher", name: "Taurox missile launcher", image: "", profiles: [
+        { profileName: "Frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "TWIN-LINKED"] },
+        { profileName: "Krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6", keywords: ["TWIN-LINKED"] },
+      ]},
+      // Secondary gun (pick 1)
+      { id: "twin-taurox-hot-shot-volley-gun", name: "Twin Taurox hot-shot volley gun", image: "", profiles: [{ range: '30"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["RAPID FIRE 3", "TWIN-LINKED"] }] },
+      { id: "taurox-prime-twin-autocannon", name: "Twin autocannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED"] }] },
+      // Optional
+      { id: "taurox-prime-storm-bolter", name: "Storm bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+    ],
+    wargearGroups: [
+      ["taurox-battle-cannon", "taurox-gatling-cannon", "taurox-missile-launcher"],
+      ["twin-taurox-hot-shot-volley-gun", "taurox-prime-twin-autocannon"],
     ],
     ledBy: [],
   },
@@ -3319,11 +4236,23 @@ export const astraMilitarumUnits: Unit[] = [
     name: "Valkyrie",
     faction: "astra-militarum",
     category: "transport",
-    points: 190,
+    points: 170,
+    laterUnitsPoints: { fromUnit: 3, points: 180 },
+    stats: { movement: '14"', toughness: "10", save: "2+", wounds: "14", leadership: "7+", objectiveControl: "-" },
+    coreAbilities: ["DEADLY DEMISE D6", "HOVER"],
+    defaultSelectedWargear: ["valkyrie-multi-laser", "valkyrie-hellstrike-missiles"],
     abilities: [
       {
         name: "Airborne Insertion",
         description: "At the end of your opponent's Movement phase, one or more units embarked within this TRANSPORT can disembark from it.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 ASTRA MILITARUM INFANTRY models. Each OGRYN model takes up the space of 3 models. It cannot transport ARTILLERY models.",
+      },
+      {
+        name: "Damaged: 1-5 Wounds Remaining",
+        description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       },
     ],
     defaultWargear: [
@@ -3355,13 +4284,13 @@ export const astraMilitarumUnits: Unit[] = [
       },
       {
         id: "valkyrie-multiple-rocket-pod",
-        name: "Multiple rocket pod",
+        name: "2 multiple rocket pods",
         image: "",
         profiles: [{ range: '36"', attacks: "D6", skill: "4+", strength: "6", ap: "0", damage: "1", keywords: ["BLAST"] }],
       },
       {
         id: "valkyrie-heavy-bolter",
-        name: "Heavy bolter",
+        name: "2 heavy bolters",
         image: "",
         profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }],
       },

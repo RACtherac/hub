@@ -7,7 +7,13 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Cadian Command Squad",
     faction: "astra-militarum",
     image: "",
-    points: 65,
+    modelStats: [
+      { name: "Cadian Commander", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "7+", objectiveControl: "1" } },
+      { name: "Cadian Veteran Guardsman", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER"],
+    points: 60,
+    defaultSelectedWargear: ["ccs-regimental-standard"],
     canAttachTo: ["cadian-shock-troops"],
     allowsSecondCharacter: true,
     secondCharacterOptions: ["ogryn-bodyguard", "nork-deddog"],
@@ -18,7 +24,7 @@ export const astraMilitarumCharacters: Character[] = [
       },
       {
         name: "Cadia Stands!",
-        description: "While this unit contains an OFFICER, each time a ranged attack targets this unit, if this unit is within range of an objective marker you control, models in this unit have the Benefit of Cover against that attack.",
+        description: "While this unit contains an OFFICER model and this unit is within range of an objective, this unit can re-roll battle-shock rolls.",
       },
       {
         name: "Master Vox",
@@ -99,15 +105,16 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Catachan Command Squad",
     faction: "astra-militarum",
     image: "",
-    points: 65,
+    modelStats: [
+      { name: "Catachan Commander", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "7+", objectiveControl: "1" } },
+      { name: "Veteran Guardsman", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER", 'SCOUTS 6"'],
+    points: 60,
     canAttachTo: ["catachan-jungle-fighters"],
     allowsSecondCharacter: true,
     secondCharacterOptions: ["ogryn-bodyguard", "nork-deddog"],
     abilities: [
-      {
-        name: "Leader",
-        description: "This model can be attached to the following units: Catachan Jungle Fighters.",
-      },
       {
         name: "Orders",
         description: "This unit's OFFICER can issue 1 Order to a REGIMENT unit.",
@@ -149,8 +156,8 @@ export const astraMilitarumCharacters: Character[] = [
       { id: "ccc-power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "-2", damage: "2" }] },
       { id: "ccc-power-weapon", name: "Power weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "4", ap: "-2", damage: "1" }] },
     ],
+    // Special weapons are not grouped: any number of Veterans can take one each, but no duplicates.
     wargearGroups: [
-      ["ccc-flamer", "ccc-grenade-launcher", "ccc-heavy-flamer", "ccc-meltagun", "ccc-plasma-gun", "ccc-sniper-rifle"],
       ["ccc-cmd-laspistol", "ccc-bolt-pistol", "ccc-plasma-pistol"],
       ["ccc-boltgun", "ccc-chainsword", "ccc-power-fist", "ccc-power-weapon"],
     ],
@@ -166,8 +173,14 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Krieg Command Squad",
     faction: "astra-militarum",
     image: "/Warhammerimages/Astra militarium/Krieg command squad.png",
+    modelStats: [
+      { name: "Lord Commissar", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "6+", objectiveControl: "1" } },
+      { name: "Veteran Guardsman", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER"],
     points: 65,
     canAttachTo: ["death-korps-of-krieg", "krieg-combat-engineers"],
+    defaultSelectedWargear: ["power-weapon-lord"],
     allowsSecondCharacter: true,
     secondCharacterOptions: ["ogryn-bodyguard", "nork-deddog"],
     abilities: [
@@ -262,7 +275,13 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Militarum Tempestus Command Squad",
     faction: "astra-militarum",
     image: "",
+    modelStats: [
+      { name: "Tempestor Prime", stats: { movement: '6"', toughness: "3", save: "4+", wounds: "3", leadership: "7+", objectiveControl: "1" } },
+      { name: "Tempestus Scion", stats: { movement: '6"', toughness: "3", save: "4+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
     points: 85,
+    laterUnitsPoints: { fromUnit: 3, points: 95 },
     canAttachTo: ["tempestus-scions"],
     allowsSecondCharacter: true,
     secondCharacterOptions: ["ogryn-bodyguard", "nork-deddog"],
@@ -270,6 +289,7 @@ export const astraMilitarumCharacters: Character[] = [
       { id: "mtcs-bolt-pistol-default", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "mtcs-tempestus-dagger", name: "Tempestus dagger", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "3", ap: "0", damage: "1" }] },
       { id: "mtcs-hot-shot-lasgun-default", name: "Hot-shot lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "mtcs-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [
       { id: "mtcs-flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
@@ -284,7 +304,7 @@ export const astraMilitarumCharacters: Character[] = [
         { profileName: "Supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
       ]},
       { id: "mtcs-hot-shot-laspistol", name: "Hot-shot laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "3", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "mtcs-master-vox", name: "Master vox", image: "", note: "Each time the OFFICER in the bearer's unit issues an Order, it can issue it to an eligible unit up to 24\" away." },
+      { id: "mtcs-master-vox", name: "Master vox", image: "", linkedWargear: ["mtcs-hot-shot-laspistol"], note: "Each time the OFFICER in the bearer's unit issues an Order, it can issue it to an eligible unit up to 24\" away." },
       { id: "mtcs-medi-pack", name: "Medi-pack", image: "", note: "At the start of your Command phase, if the bearer's unit is below its Starting Strength, you can return up to D3 destroyed Tempestus Scions models to this unit." },
       { id: "mtcs-regimental-standard", name: "Regimental standard", image: "", note: "Add 1 to the Objective Control characteristic of models in the bearer's unit." },
       { id: "mtcs-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
@@ -304,8 +324,8 @@ export const astraMilitarumCharacters: Character[] = [
         description: "While this unit contains a Tempestor Prime, ranged weapons equipped by models in this unit have the [SUSTAINED HITS 1] ability.",
       },
     ],
+    // Special weapons are not grouped: any number of Scions can take one each, but no duplicates.
     wargearGroups: [
-      ["mtcs-flamer", "mtcs-grenade-launcher", "mtcs-hot-shot-volley-gun", "mtcs-meltagun", "mtcs-plasma-gun"],
       ["mtcs-bolt-pistol", "mtcs-plasma-pistol", "mtcs-command-rod"],
     ],
     wargearSections: [
@@ -320,8 +340,11 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Cadian Castellan",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "4", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
     points: 55,
     canAttachTo: ["cadian-shock-troops", "kasrkin"],
+    defaultSelectedWargear: ["cas-chainsword", "cas-laspistol"],
     wargear: [
       // Primary weapon group (pick 1) — boltgun brings CCW automatically
       { id: "cas-boltgun", name: "Boltgun", image: "", linkedWargear: ["cas-close-combat-weapon"], profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
@@ -366,8 +389,11 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Commissar",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
     points: 30,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "kasrkin", "krieg-combat-engineers", "tempestus-scions", "death-korps-of-krieg"],
+    defaultSelectedWargear: ["commissar-bolt-pistol", "commissar-chainsword"],
     wargear: [
       { id: "commissar-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "commissar-plasma-pistol", name: "Plasma pistol", image: "", profiles: [
@@ -436,8 +462,12 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Leman Russ Commander",
     faction: "astra-militarum",
     image: "",
-    points: 235,
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "13", leadership: "7+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 195,
+    laterUnitsPoints: { fromUnit: 3, points: 210 },
     canAttachTo: [],
+    defaultSelectedWargear: ["lrc-lascannon"],
     abilities: [
       {
         name: "Orders",
@@ -449,7 +479,7 @@ export const astraMilitarumCharacters: Character[] = [
       },
       {
         name: "Death Befitting An Officer",
-        description: "When this model is destroyed, roll one D6: on a 2+, do not remove it from play – it can, after the attacking model's unit has finished making its attacks, shoot as if it were your Shooting phase and as if it had its full wounds remaining. This model is then removed from play.",
+        description: "In your opponent's Shooting phase, when this unit is destroyed, before this unit's deadly demise roll, roll one D6:\nOn a 2+, do not remove this unit from the battlefield. After the attacking unit has shot, this unit can shoot using normal shooting, but while doing so this unit can only target that enemy unit. When this unit has shot, or at the end of the phase (whichever comes first), resolve this unit's deadly demise roll, then this unit is removed from the battlefield.",
       },
       {
         name: "Damaged: 1-4 Wounds Remaining",
@@ -461,22 +491,24 @@ export const astraMilitarumCharacters: Character[] = [
       { id: "lrc-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "lrc-demolisher-battle-cannon", name: "Demolisher battle cannon", image: "", profiles: [{ range: '24"', attacks: "D6+1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
-      { id: "lrc-eradicator-nova-cannon", name: "Eradicator nova cannon", image: "", profiles: [{ range: '36"', attacks: "D3+6", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST", "IGNORES COVER"] }] },
-      { id: "lrc-executioner-plasma-cannon", name: "Executioner plasma cannon", image: "", profiles: [
+      // Turret options replace the default Leman Russ battle cannon
+      { id: "lrc-demolisher-battle-cannon", name: "Demolisher battle cannon", image: "", points: 15, replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [{ range: '24"', attacks: "D6+1", skill: "4+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
+      { id: "lrc-eradicator-nova-cannon", name: "Eradicator nova cannon", image: "", replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [{ range: '36"', attacks: "D3+6", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST", "IGNORES COVER"] }] },
+      { id: "lrc-executioner-plasma-cannon", name: "Executioner plasma cannon", image: "", replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [
         { profileName: "Standard", range: '36"', attacks: "D6+3", skill: "4+", strength: "7", ap: "-2", damage: "2", keywords: ["BLAST"] },
         { profileName: "Supercharge", range: '36"', attacks: "D6+3", skill: "4+", strength: "8", ap: "-3", damage: "3", keywords: ["BLAST", "HAZARDOUS"] },
       ]},
-      { id: "lrc-exterminator-autocannon", name: "Exterminator autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "4+", strength: "9", ap: "-1", damage: "3", keywords: ["RAPID FIRE 4", "TWIN-LINKED"] }] },
-      { id: "lrc-punisher-gatling-cannon", name: "Punisher gatling cannon", image: "", profiles: [{ range: '24"', attacks: "20", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
-      { id: "lrc-vanquisher-battle-cannon", name: "Vanquisher battle cannon", image: "", profiles: [{ range: '72"', attacks: "1", skill: "4+", strength: "18", ap: "-4", damage: "D6+6", keywords: ["HEAVY"] }] },
-      { id: "lrc-lascannon", name: "Lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "lrc-exterminator-autocannon", name: "Exterminator autocannon", image: "", replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [{ range: '48"', attacks: "4", skill: "4+", strength: "9", ap: "-1", damage: "3", keywords: ["RAPID FIRE 4", "TWIN-LINKED"] }] },
+      { id: "lrc-punisher-gatling-cannon", name: "Punisher gatling cannon", image: "", replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [{ range: '24"', attacks: "20", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
+      { id: "lrc-vanquisher-battle-cannon", name: "Vanquisher battle cannon", image: "", replacesDefaultWargear: ["lrc-leman-russ-battle-cannon"], profiles: [{ range: '72"', attacks: "1", skill: "4+", strength: "18", ap: "-4", damage: "D6+6", keywords: ["HEAVY"] }] },
+      { id: "lrc-lascannon", name: "Lascannon", image: "", points: 5, profiles: [{ range: '48"', attacks: "1", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
       { id: "lrc-heavy-bolter-hull", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
       { id: "lrc-heavy-flamer-hull", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "lrc-heavy-bolter-sponson", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
-      { id: "lrc-heavy-flamer-sponson", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "lrc-multi-melta-sponson", name: "Multi-melta", image: "", profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
-      { id: "lrc-plasma-cannon-sponson", name: "Plasma cannon", image: "", profiles: [
+      // Sponsons come in pairs; multi-meltas and plasma cannons cost 5 pts each (10 per pair)
+      { id: "lrc-heavy-bolter-sponson", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "lrc-heavy-flamer-sponson", name: "2 heavy flamers", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "lrc-multi-melta-sponson", name: "2 multi-meltas", image: "", points: 10, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "lrc-plasma-cannon-sponson", name: "2 plasma cannons", image: "", points: 10, profiles: [
         { profileName: "Standard", range: '36"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST"] },
         { profileName: "Supercharge", range: '36"', attacks: "D3", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["BLAST", "HAZARDOUS"] },
       ]},
@@ -504,7 +536,9 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Lord Marshal Dreir",
     faction: "astra-militarum",
     image: "/Warhammerimages/Astra militarium/Lord marshall drier.png",
-    points: 100,
+    stats: { movement: '10"', toughness: "4", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "2", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER", "FEEL NO PAIN 6+"],
+    points: 70,
     canAttachTo: ["death-riders"],
     abilities: [
       {
@@ -533,7 +567,9 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Lord Solar Leontus",
     faction: "astra-militarum",
     image: "",
-    points: 130,
+    stats: { movement: '12"', toughness: "4", save: "3+", wounds: "8", leadership: "6+", objectiveControl: "2", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
+    points: 120,
     canAttachTo: ["attilan-rough-riders", "cadian-shock-troops", "catachan-jungle-fighters", "death-riders", "kasrkin", "krieg-combat-engineers", "death-korps-of-krieg"],
     defaultWargear: [
       { id: "sols-righteous-gaze", name: "Sol's Righteous Gaze", image: "", profiles: [{ range: '12"', attacks: "2", skill: "2+", strength: "8", ap: "-2", damage: "2", keywords: ["PISTOL"] }] },
@@ -566,14 +602,35 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Ministorum Priest",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "6+", wounds: "3", leadership: "7+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     points: 35,
-    canAttachTo: ["kasrkin"],
-    defaultWargear: [
-      { id: "zealot-s-vindictor", name: "Zealot's vindictor", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
-    ],
+    canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "death-korps-of-krieg", "kasrkin", "krieg-combat-engineers", "tempestus-scions"],
+    defaultSelectedWargear: ["zealot-s-vindictor"],
     wargear: [
-      { id: "holy-pistol", name: "Holy pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "power-weapon", name: "Power weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "zealot-s-vindictor", name: "Zealot's vindictor", image: "", profiles: [
+        { profileName: "Ranged", range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] },
+        { profileName: "Melee", range: "Melee", attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2" },
+      ]},
+      // Holy pistol and power weapon are taken together, replacing the vindictor
+      { id: "holy-pistol", name: "Holy pistol", image: "", linkedWargear: ["power-weapon"], profiles: [{ range: '12"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "power-weapon", name: "Power weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "-2", damage: "1" }] },
+    ],
+    wargearGroups: [
+      ["zealot-s-vindictor", "holy-pistol"],
+    ],
+    wargearSections: [
+      { label: "Weapon", ids: ["zealot-s-vindictor", "holy-pistol"] },
+    ],
+    abilities: [
+      {
+        name: "War Hymns",
+        description: "While this model is leading a unit, melee weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability.",
+      },
+      {
+        name: "Holy Piety",
+        description: "Each time this model makes a melee attack, unless this model's unit is Battle-shocked, you can re-roll the Hit roll.",
+      },
     ],
   },
 
@@ -582,9 +639,15 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Nork Deddog",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "6", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["FEEL NO PAIN 5+"],
     points: 60,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "death-korps-of-krieg", "krieg-combat-engineers", "tempestus-scions"],
     abilities: [
+      {
+        name: "Loyal Protector",
+        description: "At the start of the Declare Battle Formations step, this model must join one COMMAND SQUAD unit from your army (a COMMAND SQUAD cannot have more than one LOYAL PROTECTOR model joined to it). This model then counts as part of that COMMAND SQUAD for the rest of the battle, and its Starting Strength is increased accordingly. If it is not possible to join this model to a COMMAND SQUAD, it does not take part in the battle and counts as having been destroyed.\n\nWhile this model is joined to a unit, it can embark within any TRANSPORT that unit can embark within, and takes up the space of 3 models.\n\nThis model cannot be selected as your WARLORD.",
+      },
       {
         name: "Ogryn Bodyguard",
         description: "While one or more OFFICER models are in the same unit as this model, those OFFICER models have the Feel No Pain 4+ ability.",
@@ -606,11 +669,18 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Ogryn Bodyguard",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "6", save: "5+", wounds: "6", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["FEEL NO PAIN 6+"],
     points: 40,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "death-korps-of-krieg", "krieg-combat-engineers", "tempestus-scions"],
+    defaultSelectedWargear: ["ob-ripper-gun", "ob-huge-knife"],
     abilities: [
       {
-        name: "Bodyguard",
+        name: "Loyal Protector",
+        description: "At the start of the Declare Battle Formations step, this model must join one COMMAND SQUAD unit from your army (a COMMAND SQUAD cannot have more than one LOYAL PROTECTOR model joined to it). This model then counts as part of that COMMAND SQUAD for the rest of the battle, and its Starting Strength is increased accordingly. If it is not possible to join this model to a COMMAND SQUAD, it does not take part in the battle and counts as having been destroyed.\n\nWhile this model is joined to a unit, it can embark within any TRANSPORT that unit can embark within, and takes up the space of 3 models.\n\nThis model cannot be selected as your WARLORD and cannot be given Enhancements.",
+      },
+      {
+        name: "Ogryn Bodyguard",
         description: "While one or more OFFICER models are in the same unit as this model, those OFFICER models have the Feel No Pain 4+ ability.",
       },
     ],
@@ -645,6 +715,8 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Primaris Psyker",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     points: 60,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "kasrkin", "krieg-combat-engineers", "tempestus-scions", "death-korps-of-krieg"],
     abilities: [
@@ -709,8 +781,12 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Rogal Dorn Commander",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '10"', toughness: "12", save: "2+", wounds: "18", leadership: "7+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     points: 290,
+    laterUnitsPoints: { fromUnit: 2, points: 305 },
     canAttachTo: [],
+    defaultSelectedWargear: ["rdc-castigator-gatling-cannon", "rdc-twin-battle-cannon"],
     abilities: [
       {
         name: "Orders",
@@ -730,6 +806,7 @@ export const astraMilitarumCharacters: Character[] = [
       },
     ],
     defaultWargear: [
+      { id: "rdc-heavy-stubber-default", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
       { id: "rdc-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "7", ap: "0", damage: "1", keywords: [] }] },
     ],
     wargear: [
@@ -745,19 +822,23 @@ export const astraMilitarumCharacters: Character[] = [
           { profileName: "Coaxial autocannon", range: '48"', attacks: "2", skill: "4+", strength: "9", ap: "-1", damage: "3", keywords: [] },
         ],
       },
-      { id: "rdc-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
-      { id: "rdc-heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
-      { id: "rdc-heavy-stubber", name: "Heavy stubber", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
-      { id: "rdc-multi-melta", name: "Multi-melta", image: "", profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      // Optional pairs: meltaguns or extra heavy stubbers, and heavy bolters or multi-meltas
+      { id: "rdc-meltagun", name: "2 meltaguns", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "rdc-heavy-stubber", name: "2 additional heavy stubbers", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 3"] }] },
+      { id: "rdc-heavy-bolter", name: "2 heavy bolters", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "rdc-multi-melta", name: "2 multi-meltas", image: "", profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
     ],
     wargearGroups: [
       ["rdc-castigator-gatling-cannon", "rdc-pulveriser-cannon"],
       ["rdc-twin-battle-cannon", "rdc-oppressor-cannon"],
+      ["rdc-meltagun", "rdc-heavy-stubber"],
+      ["rdc-heavy-bolter", "rdc-multi-melta"],
     ],
     wargearSections: [
       { label: "Hull Weapon (pick 1)", ids: ["rdc-castigator-gatling-cannon", "rdc-pulveriser-cannon"] },
       { label: "Turret Weapon (pick 1)", ids: ["rdc-twin-battle-cannon", "rdc-oppressor-cannon"] },
-      { label: "Sponson Weapons", ids: ["rdc-meltagun", "rdc-heavy-bolter", "rdc-heavy-stubber", "rdc-multi-melta"] },
+      { label: "Optional — Meltaguns / Heavy Stubbers", ids: ["rdc-meltagun", "rdc-heavy-stubber"] },
+      { label: "Optional — Sponsons", ids: ["rdc-heavy-bolter", "rdc-multi-melta"] },
     ],
   },
 
@@ -780,6 +861,8 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Sly Marbo",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "4", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["INFILTRATORS", "LONE OPERATIVE", "STEALTH"],
     points: 55,
     canAttachTo: [],
     defaultWargear: [
@@ -796,14 +879,20 @@ export const astraMilitarumCharacters: Character[] = [
         name: "Like Fighting a Shadow",
         description: "In your Shooting phase, after this model has shot, if it is not within Engagement Range of one or more enemy units, it can make a Normal move. If it does, until the end of the turn, this model is not eligible to declare a charge.",
       },
+      {
+        name: "Loner",
+        description: "This model cannot be selected as your WARLORD.",
+      },
     ],
   },
 
   {
     id: "tech-priest-enginseer",
-    name: "Tech Priest Enginseer",
+    name: "Tech-Priest Enginseer",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "4", save: "3+", wounds: "3", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
     points: 45,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "kasrkin", "krieg-combat-engineers", "death-korps-of-krieg"],
     defaultWargear: [
@@ -833,7 +922,9 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Ursula Creed",
     faction: "astra-militarum",
     image: "",
-    points: 65,
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "4", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
+    points: 85,
     canAttachTo: ["cadian-shock-troops", "kasrkin"],
     defaultWargear: [
       { id: "duty-and-vengeance", name: "Duty and Vengeance", image: "", profiles: [{ range: '12"', attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["PISTOL"] }] },
@@ -861,7 +952,9 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Commissar Yarrick",
     faction: "astra-militarum",
     image: "",
-    points: 150,
+    stats: { movement: '6"', toughness: "4", save: "4+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
+    points: 110,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "kasrkin", "krieg-combat-engineers", "tempestus-scions", "death-korps-of-krieg"],
     defaultWargear: [
       { id: "yarrick-bale-eye", name: "Bale Eye", image: "", profiles: [{ range: '12"', attacks: "2", skill: "2+", strength: "6", ap: "-2", damage: "D3+1", keywords: ["PRECISION"] }] },
@@ -886,7 +979,7 @@ export const astraMilitarumCharacters: Character[] = [
       },
       {
         name: "Counterstrategist",
-        description: "At the end of your opponent's Movement phase, you can select one enemy unit that was set up or ended a move within 9\" of this model, and one friendly REGIMENT unit within 6\" of and visible to this model that has not made a Normal move or been targeted with the Fire Overwatch Stratagem this phase. That REGIMENT unit can then either: Make a Normal move of up to D6\". Shoot at that enemy unit, but only if it is an eligible target (until the end of the phase, each time a model in that unit makes a ranged attack, an unmodified Hit roll of 6 is required to score a hit). Make a Surge move — roll one D6: models move up to that many inches toward the closest enemy unit and can end within Engagement Range of it.",
+        description: "At the end of your opponent's Movement phase, you can select one enemy unit that was set up or ended a move within 8\" of this model, and one friendly REGIMENT unit within 6\" of and visible to this model that has not made a Normal move or been targeted with the Fire Overwatch Stratagem this phase. That REGIMENT unit can then either: Make a Normal move of up to D6\". Shoot at that enemy unit, but only if it is an eligible target (until the end of the phase, each time a model in that unit makes a ranged attack, an unmodified Hit roll of 6 is required to score a hit). Make a Surge move — roll one D6: models move up to that many inches toward the closest enemy unit and can end within Engagement Range of it.",
       },
       {
         name: "Decisive Command",
@@ -901,9 +994,11 @@ export const astraMilitarumCharacters: Character[] = [
 
   {
     id: "commissar-graves-on-foot",
-    name: "Commissar Graves On Foot",
+    name: "Commissar Graves on Foot",
     faction: "astra-militarum",
     image: "",
+    stats: { movement: '6"', toughness: "3", save: "4+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
     points: 65,
     canAttachTo: ["cadian-shock-troops", "catachan-jungle-fighters", "kasrkin", "krieg-combat-engineers", "tempestus-scions", "death-korps-of-krieg"],
     defaultWargear: [
@@ -936,7 +1031,9 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Commissar Graves",
     faction: "astra-militarum",
     image: "",
-    points: 110,
+    stats: { movement: '12"', toughness: "8", save: "3+", wounds: "12", leadership: "6+", objectiveControl: "5", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
+    points: 125,
     canAttachTo: [],
     defaultWargear: [
       { id: "graves-chiron-gatling-cannon", name: "Chiron gatling cannon", image: "", profiles: [{ range: '24"', attacks: "12", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
@@ -976,7 +1073,12 @@ export const astraMilitarumCharacters: Character[] = [
     name: "Gaunt's Ghosts",
     faction: "astra-militarum",
     image: "",
-    points: 100,
+    modelStats: [
+      { name: "Ibram Gaunt", stats: { movement: '6"', toughness: "3", save: "4+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" } },
+      { name: "Tanith Ghost", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "2", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["FIGHTS FIRST", "INFILTRATORS", "LONE OPERATIVE", "STEALTH"],
+    points: 95,
     canAttachTo: [],
     abilities: [
       {
@@ -989,7 +1091,7 @@ export const astraMilitarumCharacters: Character[] = [
       },
       {
         name: "Covert Stealth Team",
-        description: "At the end of your opponent's turn, if this unit is not within Engagement Range of one or more enemy units, you can remove this unit from the battlefield. In the Reinforcements step of your next Movement phase, set it up anywhere on the battlefield that is more than 9\" horizontally away from all enemy models.",
+        description: "At the end of your opponent's turn, if this unit is unengaged, you can use this ability. If you do:\n• Place this unit in strategic reserves.\n• This unit has Deep Strike until the start of your next Shooting phase.\n• This unit must make an ingress move in your next Movement phase (including in your first turn).",
       },
     ],
     defaultWargear: [

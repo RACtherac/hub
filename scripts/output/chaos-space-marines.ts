@@ -8,24 +8,26 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "mounted",
     modelCountOptions: [3, 6],
-    pointsByModelCount: { 3: 70, 6: 130 },
+    pointsByModelCount: { 3: 80, 6: 150 },
+    stats: { movement: '12"', toughness: "6", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "2" },
+    // Every Biker, Champion included, has a bolt pistol, combi-bolter and close combat weapon.
     defaultWargear: [
-      { id: "biker-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "biker-astartes-chainsword", name: "Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "biker-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "biker-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "biker-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      // Champion ranged options
-      { id: "biker-champ-bolt-pistol", name: "Champion: Bolt pistol", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "biker-champ-plasma-pistol", name: "Champion: Plasma pistol", image: "", sergeantOnly: true, profiles: [
+      // Champion: replaces bolt pistol (pick one)
+      { id: "biker-champ-plasma-pistol", name: "Plasma pistol", image: "", sergeantOnly: true, profiles: [
         { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
         { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
       ]},
-      // Champion melee options
-      { id: "biker-champ-astartes-chainsword", name: "Champion: Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "biker-champ-accursed-weapon", name: "Champion: Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "biker-champ-power-fist", name: "Champion: Power fist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
-      // Special weapons (note-linked)
-      { id: "biker-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "biker-champ-accursed-weapon", name: "Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "biker-champ-astartes-chainsword", name: "Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "biker-champ-power-fist", name: "Power fist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      // Any number: bolt pistol → Astartes chainsword
+      { id: "biker-astartes-chainsword-count", name: "Astartes chainsword", image: "", countable: true, maxCountByModelCount: { 3: 2, 6: 5 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      // Up to 2: combi-weapon (replaces combi-bolter) or an extra special weapon
       { id: "biker-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "biker-flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
       { id: "biker-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
@@ -33,72 +35,33 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         { profileName: "standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
         { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
       ]},
+      { id: "biker-chaos-icon", name: "Chaos icon", image: "", note: "Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test." },
     ],
     wargearGroups: [
-      ["biker-champ-bolt-pistol", "biker-champ-plasma-pistol"],
-      ["biker-champ-astartes-chainsword", "biker-champ-accursed-weapon", "biker-champ-power-fist"],
+      ["biker-champ-plasma-pistol", "biker-champ-accursed-weapon", "biker-champ-astartes-chainsword", "biker-champ-power-fist"],
     ],
     sergeantOptionGroups: [
-      { label: "Champion: Ranged Options", ids: ["biker-champ-bolt-pistol", "biker-champ-plasma-pistol"] },
-      { label: "Champion: Melee Options", ids: ["biker-champ-astartes-chainsword", "biker-champ-accursed-weapon", "biker-champ-power-fist"] },
+      { label: "Champion: replace bolt pistol", ids: ["biker-champ-plasma-pistol", "biker-champ-accursed-weapon", "biker-champ-astartes-chainsword", "biker-champ-power-fist"] },
     ],
     notes: [
       {
-        id: "biker-combi-bolter-note",
-        text: "Up to 2 Chaos Bikers can each replace their bolt pistol with a combi-bolter.",
-        textByModelCount: { 6: "Up to 4 Chaos Bikers (2 per 3 models) can each replace their bolt pistol with a combi-bolter." },
+        id: "biker-specials",
+        text: "Up to 2 Chaos Bikers can each have their combi-bolter replaced with 1 combi-weapon, or can be equipped with one of the following: 1 flamer, 1 meltagun, 1 plasma gun.",
         checkbox: true,
-        weaponId: "biker-combi-bolter",
-        maxCountByModelCount: { 3: 2, 6: 4 },
-        noteGroup: "biker-specials",
+        image: "",
+        triggersWargear: ["biker-combi-weapon", "biker-flamer", "biker-meltagun", "biker-plasma-gun"],
+        maxCountByModelCount: { 3: 2, 6: 2 },
       },
-      {
-        id: "biker-combi-weapon-note",
-        text: "Up to 2 Chaos Bikers can each replace their bolt pistol with a combi-weapon.",
-        textByModelCount: { 6: "Up to 4 Chaos Bikers (2 per 3 models) can each replace their bolt pistol with a combi-weapon." },
-        checkbox: true,
-        weaponId: "biker-combi-weapon",
-        maxCountByModelCount: { 3: 2, 6: 4 },
-        noteGroup: "biker-specials",
-      },
-      {
-        id: "biker-flamer-note",
-        text: "Up to 2 Chaos Bikers can each replace their bolt pistol with a flamer.",
-        textByModelCount: { 6: "Up to 4 Chaos Bikers (2 per 3 models) can each replace their bolt pistol with a flamer." },
-        checkbox: true,
-        weaponId: "biker-flamer",
-        maxCountByModelCount: { 3: 2, 6: 4 },
-        noteGroup: "biker-specials",
-      },
-      {
-        id: "biker-meltagun-note",
-        text: "Up to 2 Chaos Bikers can each replace their bolt pistol with a meltagun.",
-        textByModelCount: { 6: "Up to 4 Chaos Bikers (2 per 3 models) can each replace their bolt pistol with a meltagun." },
-        checkbox: true,
-        weaponId: "biker-meltagun",
-        maxCountByModelCount: { 3: 2, 6: 4 },
-        noteGroup: "biker-specials",
-      },
-      {
-        id: "biker-plasma-gun-note",
-        text: "Up to 2 Chaos Bikers can each replace their bolt pistol with a plasma gun.",
-        textByModelCount: { 6: "Up to 4 Chaos Bikers (2 per 3 models) can each replace their bolt pistol with a plasma gun." },
-        checkbox: true,
-        weaponId: "biker-plasma-gun",
-        maxCountByModelCount: { 3: 2, 6: 4 },
-        noteGroup: "biker-specials",
-      },
-      {
-        id: "biker-chaos-icon-note",
-        text: "Chaos Icon: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test.",
-        checkbox: true,
-      },
+      { id: "biker-chaos-icon-note", text: "1 model can be equipped with 1 Chaos icon.", checkbox: true, weaponId: "biker-chaos-icon" },
     ],
-    noteGroupLimitsByModelCount: { "biker-specials": { 3: 2, 6: 4 } },
     abilities: [
       {
-        name: "Outmanoeuvre",
+        name: "Rapid Assault",
         description: "Each time a model in this unit makes a melee attack, if this unit made a Charge move this turn, improve the Strength characteristic of that attack by 1.",
+      },
+      {
+        name: "Chaos Icon",
+        description: "WARGEAR ABILITY: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test.",
       },
     ],
     ledBy: [],
@@ -114,7 +77,8 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     points: 50,
     imageCredit: "Painted by Emily Setzer",
     modelCountOptions: [10, 20],
-    pointsByModelCount: { 10: 50, 20: 100 },
+    pointsByModelCount: { 10: 50, 20: 90 },
+    stats: { movement: '6"', toughness: "3", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "1" },
     defaultWargear: [
       { id: "autopistol", name: "Autopistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "brutal-assault-weapon", name: "Brutal assault weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
@@ -125,7 +89,7 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     abilities: [
       {
         name: "For the Dark Gods",
-        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn.",
+        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase.",
       },
     ],
     ledBy: ["cultist-firebrand","dark-apostle","dark-commune","fabius-bile"],
@@ -172,32 +136,33 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Legionaries",
     faction: "chaos-space-marine",
     category: "battleline",
-    points: 90,
+    points: 95,
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 90, 10: 170 },
+    pointsByModelCount: { 5: 95, 10: 180 },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "2" },
     image5: "/Warhammerimages/ChaosSpaceMarine/legionaries5.png",
     image10: "/Warhammerimages/ChaosSpaceMarine/legionaries10.png",
     imageCredit: "Painted by Emily Setzer",
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [
       // Champion: replaces boltgun (pick one)
       { id: "champ-boltgun-plasma-pistol", name: "Plasma pistol", image: "", sergeantOnly: true, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
       { id: "champ-boltgun-accursed-weapon", name: "Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "champ-boltgun-astartes-chainsword", name: "Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "champ-boltgun-astartes-chainsword", name: "Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
       { id: "champ-boltgun-heavy-melee-weapon", name: "Heavy melee weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       // Champion: replaces bolt pistol (pick one)
       { id: "champ-pistol-plasma-pistol", name: "Plasma pistol", image: "", sergeantOnly: true, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
       { id: "champ-pistol-accursed-weapon", name: "Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "champ-pistol-astartes-chainsword", name: "Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "champ-pistol-astartes-chainsword", name: "Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
       { id: "champ-pistol-heavy-melee-weapon", name: "Heavy melee weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       // Any number: boltgun → Astartes chainsword
-      { id: "astartes-chainsword-count", name: "Astartes chainsword", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "astartes-chainsword-count", name: "Astartes chainsword", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
       // Special weapon slot (per 5 models) and one-off swaps
-      { id: "chaos-icon", name: "Chaos icon", image: "" },
+      { id: "chaos-icon", name: "Chaos icon", image: "", note: "Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test." },
       { id: "balefire-tome", name: "Balefire tome", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PSYCHIC"] }] },
       { id: "flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
       { id: "havoc-autocannon", name: "Havoc autocannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "4+", strength: "9", ap: "-1", damage: "3" }] },
@@ -207,8 +172,7 @@ export const chaosSpaceMarinesUnits: Unit[] = [
       { id: "missile-launcher", name: "Missile launcher", image: "", profiles: [{ profileName: "frag", range: '48"', attacks: "D6", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] }, { profileName: "krak", range: '48"', attacks: "1", skill: "4+", strength: "9", ap: "-2", damage: "D6", keywords: ["HEAVY"] }] },
       { id: "plasma-gun", name: "Plasma gun", image: "", profiles: [{ profileName: "standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] }, { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] }] },
       { id: "reaper-chaincannon", name: "Reaper chaincannon", image: "", profiles: [{ range: '24"', attacks: "8", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["HEAVY"] }] },
-      { id: "plasma-pistol-and-chainsword", name: "Plasma pistol + Astartes chainsword", image: "", profiles: [{ profileName: "Plasma pistol – standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "Plasma pistol – supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }, { profileName: "Astartes chainsword", range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "plasma-pistol-and-chainsword", name: "Plasma pistol + Astartes chainsword", image: "", profiles: [{ profileName: "Plasma pistol – standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "Plasma pistol – supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }, { profileName: "Astartes chainsword", range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
       { id: "heavy-melee-weapon", name: "Heavy melee weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
     ],
     wargearGroups: [
@@ -231,19 +195,21 @@ export const chaosSpaceMarinesUnits: Unit[] = [
       },
     ],
     notes: [
-      { id: "chaos-icon", text: "" },
-      { id: "heavy-melee-swap", text: "" },
-      { id: "balefire-tome-swap", text: "" },
+      { id: "chaos-icon", text: "1 model can be equipped with 1 Chaos icon.", checkbox: true, weaponId: "chaos-icon" },
+      { id: "heavy-melee-swap", text: "One Legionary's boltgun can be replaced with 1 heavy melee weapon.", checkbox: true, weaponId: "heavy-melee-weapon" },
+      { id: "balefire-tome-swap", text: "One Legionary's boltgun can be replaced with 1 balefire tome.", checkbox: true, weaponId: "balefire-tome" },
       {
         id: "special-weapon",
         text: "1 Legionary's boltgun can be replaced with one of the following (duplicates are not allowed):",
         textByModelCount: { 10: "2 Legionaries' boltguns can each be replaced with one of the following (duplicates are not allowed):" },
         checkbox: true,
-        image: "/Warhammerimages/ChaosSpaceMarines/special-weapon.png",
-        weaponIds: ["plasma-pistol-and-chainsword", "flamer", "havoc-autocannon", "heavy-bolter", "lascannon", "meltagun", "missile-launcher", "plasma-gun", "reaper-chaincannon"],
+        image: "",
+        // One pick per 5 models.
+        triggersWargear: ["plasma-pistol-and-chainsword", "flamer", "havoc-autocannon", "heavy-bolter", "lascannon", "meltagun", "missile-launcher", "plasma-gun", "reaper-chaincannon"],
+        maxCountByModelCount: { 5: 1, 10: 2 },
       },
     ],
-    ledBy: ["chaos-lord","dark-apostle","fabius-bile","huron-blackheart","master-of-executions","master-of-possession","masters-of-the-maelstrom","sorcerer","warpsmith","lucius-the-eternal"],
+    ledBy: ["chaos-lord","dark-apostle","fabius-bile","huron-blackheart","master-of-executions","master-of-possession","masters-of-the-maelstrom","sorcerer","warpsmith","lucius-the-eternal", "red-corsairs-reave-captain"],
   },
 
   {
@@ -252,7 +218,13 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [8, 16],
-    pointsByModelCount: { 8: 90, 16: 195 },
+    pointsByModelCount: { 8: 90, 16: 185 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 8: 110, 16: 205 } },
+    modelStats: [
+      { name: "Mutant", stats: { movement: '6"', toughness: "4", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+      { name: "Torment", stats: { movement: '6"', toughness: "4", save: "6+", wounds: "3", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["FEEL NO PAIN 6+", "SCOUTS 6\""],
     defaultWargear: [
       { id: "accursed-cultists-blasphemous-appendages", name: "Blasphemous appendages", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
       { id: "accursed-cultists-hideous-mutations", name: "Hideous mutations", image: "", profiles: [{ range: "Melee", attacks: "D6+2", skill: "4+", strength: "5", ap: "-1", damage: "2" }] },
@@ -260,8 +232,8 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     wargear: [],
     abilities: [
       {
-        name: "Accursed Horde",
-        description: "Each time an enemy unit has shot, if one or more models from this unit were destroyed as a result of those attacks, this unit can make a Horde move. To do so, roll one D6: this unit can be moved a number of inches up to the result, but this unit must finish that move as close as possible to the closest enemy unit (excluding AIRCRAFT). When doing so, those models can be moved within Engagement Range of that enemy unit. A unit cannot make a Horde move while it is Battle-shocked.",
+        name: "Howling Horde",
+        description: "In your opponent's Shooting phase, when an enemy unit has shot, if a model from this unit was destroyed as a result of those attacks, this unit can make a surge move of up to D6\".",
       },
     ],
     ledBy: ["cultist-firebrand","dark-apostle","dark-commune","fabius-bile"],
@@ -273,7 +245,9 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [2],
-    pointsByModelCount: { 2: 70 },
+    pointsByModelCount: { 2: 60 },
+    stats: { movement: '8"', toughness: "5", save: "4+", wounds: "4", leadership: "7+", objectiveControl: "0" },
+    coreAbilities: ["FEEL NO PAIN 5+"],
     defaultWargear: [
       { id: "hideous-mutations", name: "Hideous mutations", image: "", profiles: [{ range: "Melee", attacks: "D6+2", skill: "4+", strength: "5", ap: "-1", damage: "2" }] },
     ],
@@ -293,15 +267,18 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 180, 10: 360 },
+    pointsByModelCount: { 5: 185, 10: 370 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 215, 10: 400 } },
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
-      { id: "chaos-term-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "chaos-term-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
       { id: "chaos-term-accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
     ],
     wargear: [
-      { id: "chaos-term-heavy-flamer", name: "Heavy flamer", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "chaos-term-reaper-autocannon", name: "Reaper autocannon", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: '36"', attacks: "4", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "SUSTAINED HITS 1"] }] },
-      { id: "chaos-term-combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "chaos-term-heavy-flamer", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "chaos-term-reaper-autocannon", name: "Reaper autocannon", image: "", profiles: [{ range: '36"', attacks: "4", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "SUSTAINED HITS 1"] }] },
+      { id: "chaos-term-combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 5, 10: 10 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "chaos-term-paired-accursed-weapons", name: "Paired accursed weapons", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
       { id: "chaos-term-power-fist", name: "Power fist", image: "", countable: true, maxCountByModelCount: { 5: 3, 10: 6 }, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       { id: "chaos-term-chainfist", name: "Chainfist", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["ANTI-VEHICLE 3+"] }] },
@@ -312,7 +289,9 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         text: "For every 5 models, 1 Terminator's combi-bolter can be replaced with one of the following:",
         checkbox: true,
         image: "",
-        weaponIds: ["chaos-term-heavy-flamer", "chaos-term-reaper-autocannon"],
+        // One pick per 5 models.
+        triggersWargear: ["chaos-term-heavy-flamer", "chaos-term-reaper-autocannon"],
+        maxCountByModelCount: { 5: 1, 10: 2 },
       },
       {
         id: "chaos-term-combi-weapon-swap",
@@ -349,7 +328,7 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         description: "Each time this unit makes a Dark Pact, until the end of the phase, each time a model in this unit makes an attack, you can re-roll the Hit roll.",
       },
     ],
-    ledBy: ["abaddon-the-despoiler","chaos-lord-in-terminator-armour","sorcerer-in-terminator-armour"],
+    ledBy: ["abaddon-the-despoiler","chaos-lord-in-terminator-armour","huron-blackheart","kravek-morne","sorcerer-in-terminator-armour"],
   },
 
   {
@@ -358,15 +337,17 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 125, 10: 250 },
+    pointsByModelCount: { 5: 140, 10: 280 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 150, 10: 290 } },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1" },
     defaultWargear: [
-      { id: "chosen-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "chosen-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "chosen-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "chosen-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
       { id: "chosen-accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
     ],
     wargear: [
       { id: "chosen-plasma-pistol", name: "► Plasma pistol", image: "", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] }] },
-      { id: "chosen-combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "chosen-combi-weapon", name: "Combi-weapon", image: "", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "chosen-paired-accursed-weapons", name: "Paired accursed weapons", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
       { id: "chosen-power-fist", name: "Power fist", image: "", countable: true, maxCountByModelCount: { 5: 1, 10: 2 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
       { id: "chosen-chaos-icon", name: "Chaos Icon", image: "", note: "Chaos Icon: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test." },
@@ -406,8 +387,12 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         name: "Chosen Marauders",
         description: "This unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back.",
       },
+      {
+        name: "Chaos Icon",
+        description: "WARGEAR ABILITY: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test.",
+      },
     ],
-    ledBy: ["abaddon-the-despoiler","chaos-lord","dark-apostle","fabius-bile","huron-blackheart","master-of-executions","master-of-possession","sorcerer","warpsmith"],
+    ledBy: ["abaddon-the-despoiler","chaos-lord","dark-apostle","fabius-bile","huron-blackheart","master-of-executions","master-of-possession","sorcerer","warpsmith", "masters-of-the-maelstrom", "red-corsairs-reave-captain"],
   },
 
 
@@ -416,15 +401,40 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Fellgor Beastmen",
     faction: "chaos-space-marine",
     category: "infantry",
-    points: 85,
+    points: 60,
+    modelCountOptions: [10],
+    pointsByModelCount: { 10: 60 },
+    stats: { movement: '6"', toughness: "4", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "1" },
+    // Fellgors carry an autopistol and close combat weapon; the Champion a bolt pistol and chainsword.
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "" },
-      { id: "chainsword", name: "Chainsword", image: "" },
+      { id: "fellgor-autopistol", name: "Autopistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "fellgor-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "fellgor-champ-bolt-pistol", name: "Bolt pistol (Champion)", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "fellgor-champ-chainsword", name: "Chainsword (Champion)", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "corrupted-stave", name: "Corrupted stave", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
-      { id: "great-weapon", name: "Great weapon", image: "" },
+      { id: "fellgor-champ-plasma-pistol", name: "Plasma pistol", image: "", sergeantOnly: true, replacesDefaultWargear: ["fellgor-champ-bolt-pistol"], profiles: [
+        { profileName: "standard", range: '12"', attacks: "1", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+        { profileName: "supercharge", range: '12"', attacks: "1", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+      ] },
+      { id: "fellgor-great-weapon", name: "Great weapon", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "5+", strength: "8", ap: "-1", damage: "2" }] },
+      { id: "fellgor-corrupted-stave", name: "Corrupted stave", image: "", profiles: [
+        { profileName: "ranged", range: '18"', attacks: "D3", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["DEVASTATING WOUNDS", "PSYCHIC"] },
+        { profileName: "melee", range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "-1", damage: "D3", keywords: ["DEVASTATING WOUNDS", "PSYCHIC"] },
+      ] },
+    ],
+    sergeantOptionGroups: [
+      { label: "Replace bolt pistol", ids: ["fellgor-champ-plasma-pistol"] },
+    ],
+    notes: [
+      { id: "fellgor-great-weapon-swap", text: "1 Fellgor Beastman's close combat weapon can be replaced with 1 great weapon.", checkbox: true, weaponId: "fellgor-great-weapon" },
+      { id: "fellgor-corrupted-stave-swap", text: "1 Fellgor Beastman's close combat weapon can be replaced with 1 corrupted stave.", checkbox: true, weaponId: "fellgor-corrupted-stave" },
+    ],
+    abilities: [
+      {
+        name: "Bestial Raiders",
+        description: "If this unit starts the game in Strategic Reserves, it can be set up in the Reinforcements step of your first, second or third Movement phase, regardless of any mission rules. If this unit is in Strategic Reserves, for the purposes of setting up this unit on the battlefield, treat the current battle round number as being one higher than it actually is.",
+      },
     ],
     ledBy: [],
   },
@@ -451,10 +461,15 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [5],
-    points: 125,
+    points: 135,
+    pointsByModelCount: { 5: 135 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 145 } },
+    stats: { movement: '5"', toughness: "5", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1" },
+    // 4 Havocs carry a heavy weapon and a close combat weapon; the Champion a flamer and Astartes chainsword.
     defaultWargear: [
-      { id: "havocs-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "havocs-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "havocs-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
+      { id: "havoc-champ-flamer", name: "Champion: Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "havoc-champ-astartes-chainsword", name: "Champion: Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
     ],
     wargear: [
       // Heavy weapons (note-linked, combined max 4)
@@ -466,35 +481,38 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         { profileName: "krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6" },
       ]},
       { id: "havoc-reaper-chaincannon", name: "Havoc reaper chaincannon", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
-      // Champion melee options
-      { id: "havoc-champ-astartes-chainsword", name: "Champion: Astartes chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
-      { id: "havoc-champ-accursed-weapon", name: "Champion: Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "havoc-champ-power-fist", name: "Champion: Power fist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
-      // Champion ranged options
-      { id: "havoc-champ-flamer", name: "Champion: Flamer", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "havoc-champ-boltgun", name: "Champion: Boltgun", image: "", sergeantOnly: true, profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "havoc-champ-meltagun", name: "Champion: Meltagun", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
-      { id: "havoc-champ-plasma-gun", name: "Champion: Plasma gun", image: "", sergeantOnly: true, profiles: [
+      // Champion: replaces Astartes chainsword
+      { id: "havoc-champ-accursed-weapon", name: "Champion: Accursed weapon", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-astartes-chainsword"], profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "havoc-champ-power-fist", name: "Champion: Power fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-astartes-chainsword"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      // Champion: replaces flamer
+      { id: "havoc-champ-boltgun", name: "Champion: Boltgun", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "havoc-champ-meltagun", name: "Champion: Meltagun", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "havoc-champ-plasma-gun", name: "Champion: Plasma gun", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [
         { profileName: "standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
         { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
       ]},
-      { id: "havoc-champ-plasma-pistol", name: "Champion: Plasma pistol", image: "", sergeantOnly: true, profiles: [
+      { id: "havoc-champ-plasma-pistol", name: "Champion: Plasma pistol", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [
         { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
         { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] },
       ]},
-      { id: "havoc-champ-ranged-accursed-weapon", name: "Champion: Accursed weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "havoc-champ-ranged-power-fist", name: "Champion: Power fist", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "havoc-champ-ranged-accursed-weapon", name: "Champion: Accursed weapon", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "havoc-champ-ranged-power-fist", name: "Champion: Power fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["havoc-champ-flamer"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
     ],
     wargearGroups: [
-      ["havoc-champ-astartes-chainsword", "havoc-champ-accursed-weapon", "havoc-champ-power-fist"],
-      ["havoc-champ-flamer", "havoc-champ-boltgun", "havoc-champ-meltagun", "havoc-champ-plasma-gun", "havoc-champ-plasma-pistol", "havoc-champ-ranged-accursed-weapon", "havoc-champ-ranged-power-fist"],
+      ["havoc-champ-accursed-weapon", "havoc-champ-power-fist"],
+      ["havoc-champ-boltgun", "havoc-champ-meltagun", "havoc-champ-plasma-gun", "havoc-champ-plasma-pistol", "havoc-champ-ranged-accursed-weapon", "havoc-champ-ranged-power-fist"],
     ],
+    sergeantOptionGroups: [
+      { label: "Replace Astartes chainsword", ids: ["havoc-champ-accursed-weapon", "havoc-champ-power-fist"] },
+      { label: "Replace flamer", ids: ["havoc-champ-boltgun", "havoc-champ-meltagun", "havoc-champ-plasma-gun", "havoc-champ-plasma-pistol", "havoc-champ-ranged-accursed-weapon", "havoc-champ-ranged-power-fist"] },
+    ],
+    // Each of the 4 Havocs carries one heavy weapon; pick how many of each (4 in total).
     notes: [
-      { id: "havoc-autocannon-note", text: "Up to 4 Havocs can each replace their boltgun with a Havoc autocannon.", checkbox: true, weaponId: "havoc-autocannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
-      { id: "havoc-heavy-bolter-note", text: "Up to 4 Havocs can each replace their boltgun with a Havoc heavy bolter.", checkbox: true, weaponId: "havoc-heavy-bolter", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
-      { id: "havoc-lascannon-note", text: "Up to 4 Havocs can each replace their boltgun with a Havoc lascannon.", checkbox: true, weaponId: "havoc-lascannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
-      { id: "havoc-missile-launcher-note", text: "Up to 4 Havocs can each replace their boltgun with a Havoc missile launcher.", checkbox: true, weaponId: "havoc-missile-launcher", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
-      { id: "havoc-reaper-chaincannon-note", text: "Up to 4 Havocs can each replace their boltgun with a Havoc reaper chaincannon.", checkbox: true, weaponId: "havoc-reaper-chaincannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
+      { id: "havoc-autocannon-note", text: "Havoc autocannon", checkbox: true, weaponId: "havoc-autocannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
+      { id: "havoc-heavy-bolter-note", text: "Havoc heavy bolter", checkbox: true, weaponId: "havoc-heavy-bolter", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
+      { id: "havoc-lascannon-note", text: "Havoc lascannon", checkbox: true, weaponId: "havoc-lascannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
+      { id: "havoc-missile-launcher-note", text: "Havoc missile launcher", checkbox: true, weaponId: "havoc-missile-launcher", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
+      { id: "havoc-reaper-chaincannon-note", text: "Havoc reaper chaincannon", checkbox: true, weaponId: "havoc-reaper-chaincannon", maxCountByModelCount: { 5: 4 }, noteGroup: "havoc-weapons" },
     ],
     noteGroupLimitsByModelCount: { "havoc-weapons": { 5: 4 } },
     abilities: [
@@ -512,7 +530,10 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [3],
-    pointsByModelCount: { 3: 200 },
+    pointsByModelCount: { 3: 165 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 185 } },
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "5", leadership: "6+", objectiveControl: "2", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
       { id: "mutilators-fleshmetal-weapons", name: "Fleshmetal weapons", image: "", profiles: [
         { profileName: "clawed sweeps", range: "Melee", attacks: "6", skill: "3+", strength: "6", ap: "-2", damage: "1" },
@@ -561,26 +582,95 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Nemesis Claw",
     faction: "chaos-space-marine",
     category: "infantry",
-    points: 110,
+    points: 105,
+    modelCountOptions: [5, 10],
+    pointsByModelCount: { 5: 105, 10: 190 },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["STEALTH"],
+    // Legionaries carry a bolt pistol, boltgun and close combat weapon; the Visionary a bolt pistol and Nostraman chainblade.
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "" },
-      { id: "nostraman-chainblade", name: "Nostraman chainblade", image: "" },
+      { id: "nc-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "nc-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "nc-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "nc-visionary-chainblade", name: "Visionary: Nostraman chainblade", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
     ],
     wargear: [
-      { id: "flamer", name: "Flamer", image: "" },
-      { id: "heavy-bolter", name: "Heavy bolter", image: "" },
-      { id: "meltagun", name: "Meltagun", image: "" },
-      { id: "missile-launcher-frag", name: "Missile launcher – frag", image: "" },
-      { id: "missile-launcher-krak", name: "Missile launcher – krak", image: "" },
-      { id: "plasma-gun-standard", name: "Plasma gun – standard", image: "" },
-      { id: "plasma-gun-supercharge", name: "Plasma gun – supercharge", image: "" },
-      { id: "accursed-weapon", name: "Accursed weapon", image: "" },
-      { id: "astartes-chainsword", name: "Astartes chainsword", image: "" },
-      { id: "nostraman-chainglaive", name: "Nostraman chainglaive", image: "" },
-      { id: "paired-accursed-weapons", name: "Paired accursed weapons", image: "" },
-      { id: "power-fist", name: "Power fist", image: "" },
+      // Visionary
+      { id: "nc-visionary-plasma-pistol", name: "Plasma pistol", image: "", sergeantOnly: true, profiles: [
+        { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+        { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+      ] },
+      { id: "nc-visionary-accursed-weapon", name: "Accursed weapon", image: "", sergeantOnly: true, replacesDefaultWargear: ["nc-visionary-chainblade"], profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "nc-visionary-power-fist", name: "Power fist", image: "", sergeantOnly: true, replacesDefaultWargear: ["nc-visionary-chainblade"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      // Any number: boltgun → Astartes chainsword
+      { id: "nc-astartes-chainsword-count", name: "Astartes chainsword", image: "", countable: true, maxCountByModelCount: { 5: 4, 10: 9 }, profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      // 10 models only: heavy weapon
+      { id: "nc-heavy-bolter", name: "Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "4+", strength: "5", ap: "-1", damage: "2", keywords: ["HEAVY", "SUSTAINED HITS 1"] }] },
+      { id: "nc-missile-launcher", name: "Missile launcher", image: "", profiles: [
+        { profileName: "frag", range: '48"', attacks: "D6", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] },
+        { profileName: "krak", range: '48"', attacks: "1", skill: "4+", strength: "9", ap: "-2", damage: "D6", keywords: ["HEAVY"] },
+      ] },
+      // Special weapon
+      { id: "nc-flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "nc-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "nc-plasma-gun", name: "Plasma gun", image: "", profiles: [
+        { profileName: "standard", range: '24"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
+        { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
+      ] },
+      // Up to four close-combat swaps
+      { id: "nc-accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "nc-nostraman-chainglaive", name: "Nostraman chainglaive", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "8", ap: "-2", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "nc-paired-accursed-weapons", name: "Paired accursed weapons", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
+      { id: "nc-voice-eater-and-chainsword", name: "Voice eater + Astartes chainsword", image: "", note: "Voice Eater: Enemy units (excluding MONSTERS and VEHICLES) cannot be targeted with Stratagems while they are within Engagement Range of the bearer's unit.", profiles: [{ profileName: "Astartes chainsword", range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
     ],
-    ledBy: ["chaos-lord","dark-apostle","master-of-executions","master-of-possession","sorcerer","warpsmith"],
+    wargearGroups: [
+      ["nc-visionary-accursed-weapon", "nc-visionary-power-fist"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Visionary: replace bolt pistol", ids: ["nc-visionary-plasma-pistol"] },
+      { label: "Visionary: replace Nostraman chainblade", ids: ["nc-visionary-accursed-weapon", "nc-visionary-power-fist"] },
+    ],
+    notes: [
+      {
+        id: "nc-heavy-weapon",
+        text: "If this unit contains 10 models, one Legionary's boltgun can be replaced with one of the following:",
+        checkbox: true,
+        image: "",
+        showForModelCounts: [10],
+        weaponIds: ["nc-heavy-bolter", "nc-missile-launcher"],
+      },
+      {
+        id: "nc-special-weapon",
+        text: "One Legionary's boltgun can be replaced with one of the following:",
+        checkbox: true,
+        image: "",
+        weaponIds: ["nc-flamer", "nc-meltagun", "nc-plasma-gun"],
+      },
+      {
+        id: "nc-melee-swaps",
+        text: "Up to four Legionaries can each have their boltgun replaced with one of the following (duplicates are not allowed):",
+        checkbox: true,
+        image: "",
+        triggersWargear: ["nc-accursed-weapon", "nc-nostraman-chainglaive", "nc-paired-accursed-weapons", "nc-voice-eater-and-chainsword"],
+        maxCountByModelCount: { 5: 4, 10: 4 },
+      },
+    ],
+    abilities: [
+      {
+        name: "Visions of Suffering (Psychic)",
+        description: "Each time a model in this unit makes an attack that targets an enemy unit that is below its Starting Strength, add 1 to the Hit roll. If that enemy unit is Below Half-strength, add 1 to the Wound roll as well.",
+      },
+      {
+        name: "Voice Eater",
+        description: "WARGEAR ABILITY: Enemy units (excluding MONSTERS and VEHICLES) cannot be targeted with Stratagems while they are within Engagement Range of the bearer's unit.",
+      },
+      {
+        name: "Attached Unit",
+        description: "If a CHARACTER unit from your army with the Leader ability (excluding EPIC HEROES) can be attached to a LEGIONARIES unit, it can be attached to this unit instead.",
+      },
+    ],
+    // Master of Executions joins as a SUPPORT character alongside the Leader.
+    ledBy: ["chaos-lord","dark-apostle","master-of-executions","master-of-possession","sorcerer","warpsmith", "red-corsairs-reave-captain"],
   },
 
   {
@@ -624,28 +714,28 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [2],
     points: 160,
+    pointsByModelCount: { 2: 160 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 2: 170 } },
+    stats: { movement: '4"', toughness: "7", save: "2+", wounds: "5", leadership: "6+", objectiveControl: "2", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
         name: "Warp Rift Firepower",
-        description: "Once per battle, during the shooting phase, this unit can use this ability. If it does, until the end of the phase, ranged weapons equipped by models in this unit have the [INDIRECT FIRE] ability.",
+        description: "(Once per battle, per unit) In your Shooting phase, when this unit is selected to shoot, you can use this ability. If you do, this unit's ranged attacks have [INDIRECT FIRE].",
       },
     ],
     defaultWargear: [
-      { id: "fleshmetal-guns-focused-malice", name: "Fleshmetal guns – focused malice", image: "", profiles: [
-        { range: '18"', attacks: "D3", skill: "3+", strength: "12", ap: "-3", damage: "4", keywords: ["MELTA 2"] },
-      ]},
-      { id: "fleshmetal-guns-ruinous-salvo", name: "Fleshmetal guns – ruinous salvo", image: "", profiles: [
-        { range: '24"', attacks: "D6", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["BLAST"] },
-      ]},
-      { id: "fleshmetal-guns-warp-hail", name: "Fleshmetal guns – warp hail", image: "", profiles: [
-        { range: '24"', attacks: "D6+3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] },
+      { id: "fleshmetal-guns", name: "► Fleshmetal guns", image: "", profiles: [
+        { profileName: "focused malice", range: '18"', attacks: "D3", skill: "3+", strength: "12", ap: "-3", damage: "4", keywords: ["MELTA 2"] },
+        { profileName: "ruinous salvo", range: '24"', attacks: "D6", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["BLAST"] },
+        { profileName: "warp hail", range: '24"', attacks: "D6+3", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] },
       ]},
       { id: "crushing-fists", name: "Crushing fists", image: "", profiles: [
         { range: "Melee", attacks: "4", skill: "3+", strength: "9", ap: "-2", damage: "2" },
       ]},
     ],
     wargear: [],
-    ledBy: [],
+    ledBy: ["kravek-morne"],
   },
 
   {
@@ -654,28 +744,29 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 120, 10: 240 },
+    pointsByModelCount: { 5: 130, 10: 260 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 150, 10: 280 } },
+    stats: { movement: '9"', toughness: "6", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" },
     defaultWargear: [
-      { id: "possessed-hideous-mutations", name: "Hideous mutations", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "2" }] },
-      { id: "possessed-chaos-icon", name: "Chaos Icon", image: "", note: "Chaos Icon: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test." },
+      { id: "possessed-hideous-mutations", name: "Hideous mutations", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "2" }] },
     ],
-    wargear: [],
+    wargear: [
+      { id: "possessed-chaos-icon", name: "Chaos icon", image: "", note: "Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test." },
+    ],
     notes: [
-      {
-        id: "possessed-chaos-icon-note",
-        text: "1 model can be equipped with a Chaos Icon:",
-        checkbox: true,
-        image: "",
-        triggersWargear: ["possessed-chaos-icon"],
-      },
+      { id: "possessed-chaos-icon-note", text: "1 model can be equipped with 1 Chaos icon.", checkbox: true, weaponId: "possessed-chaos-icon" },
     ],
     abilities: [
       {
         name: "Unholy Bloodshed",
         description: "Once per battle, when this unit makes a Dark Pact, until the end of the phase, weapons equipped by models in this unit have the [DEVASTATING WOUNDS] ability.",
       },
+      {
+        name: "Chaos Icon",
+        description: "WARGEAR ABILITY: Each time the bearer's unit takes a Leadership test for the Dark Pacts ability, you can re-roll that test.",
+      },
     ],
-    ledBy: [],
+    ledBy: ["master-of-possession"],
   },
 
   {
@@ -684,10 +775,13 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "infantry",
     modelCountOptions: [5, 10],
-    pointsByModelCount: { 5: 110, 10: 210 },
+    pointsByModelCount: { 5: 115, 10: 225 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 125, 10: 235 } },
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
-      { id: "raptor-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "raptor-astartes-chainsword", name: "Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "raptor-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "raptor-astartes-chainsword", name: "Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
     ],
     wargear: [
       // Champion options
@@ -711,7 +805,7 @@ export const chaosSpaceMarinesUnits: Unit[] = [
         { profileName: "supercharge", range: '24"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
       ]},
       // Countable — taken alongside a special weapon (flamer / meltagun / plasma gun)
-      { id: "raptor-squad-close-combat-weapon", name: "Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "raptor-squad-close-combat-weapon", name: "Close combat weapon", image: "", countable: true, maxCountByModelCount: { 5: 2, 10: 4 }, profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargearGroups: [
       ["raptor-champ-accursed-weapon", "raptor-champ-heavy-melee-weapon"],
@@ -781,6 +875,62 @@ export const chaosSpaceMarinesUnits: Unit[] = [
       },
     ],
     ledBy: ["chaos-lord-with-jump-pack", "haarken-worldclaimer"],
+  },
+
+  {
+    id: "red-corsairs-raiders",
+    name: "Red Corsairs Raiders",
+    faction: "chaos-space-marine",
+    category: "infantry",
+    modelCountOptions: [5, 10],
+    points: 120,
+    pointsByModelCount: { 5: 120, 10: 220 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 130, 10: 230 } },
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "3", leadership: "6+", objectiveControl: "2" },
+    coreAbilities: ["INFILTRATORS"],
+    defaultWargear: [
+      { id: "rcr-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "rcr-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+      { id: "rcr-reavers-blade", name: "Reaver's blade", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
+    ],
+    wargear: [
+      { id: "rcr-champ-hand-flamer", name: "Hand flamer", image: "", sergeantOnly: true, profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "3", ap: "0", damage: "1", keywords: ["IGNORES COVER", "PISTOL", "TORRENT"] }] },
+      { id: "rcr-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "rcr-power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+    ],
+    sergeantOptionGroups: [
+      { label: "Replace bolt pistol", ids: ["rcr-champ-hand-flamer"] },
+    ],
+    notes: [
+      {
+        id: "rcr-meltagun-note",
+        text: "1 Red Corsairs Raider's boltgun can be replaced with 1 meltagun.",
+        textByModelCount: { 10: "2 Red Corsairs Raiders' boltguns can each be replaced with 1 meltagun (1 per 5 models)." },
+        checkbox: true,
+        weaponId: "rcr-meltagun",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+      },
+      {
+        id: "rcr-power-fist-note",
+        text: "1 Red Corsairs Raider's reaver's blade can be replaced with 1 power fist.",
+        textByModelCount: { 10: "2 Red Corsairs Raiders' reaver's blades can each be replaced with 1 power fist (1 per 5 models)." },
+        checkbox: true,
+        weaponId: "rcr-power-fist",
+        maxCountByModelCount: { 5: 1, 10: 2 },
+      },
+    ],
+    abilities: [
+      {
+        name: "Trophy Takers",
+        description: "The first time this unit destroys an enemy unit, until the end of the battle, while this unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in this unit.",
+      },
+      {
+        name: "Attached Unit",
+        description: "If a CHARACTER unit from your army with the Leader ability can be attached to a LEGIONARIES unit, it can be attached to this unit instead.",
+      },
+    ],
+    // Master of Executions and Masters of the Maelstrom join as SUPPORT characters alongside the Leader.
+    ledBy: ["chaos-lord","dark-apostle","fabius-bile","huron-blackheart","master-of-possession","red-corsairs-reave-captain","sorcerer","warpsmith","master-of-executions","masters-of-the-maelstrom"],
   },
 
   {
@@ -869,41 +1019,60 @@ export const chaosSpaceMarinesUnits: Unit[] = [
   },
 
   {
-    id: "traitor-enforcer",
-    name: "Traitor Enforcer",
-    faction: "chaos-space-marine",
-    category: "infantry",
-    points: 65,
-    defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "" },
-      { id: "power-fist", name: "Power fist", image: "" },
-    ],
-    wargear: [
-      { id: "ogryn-weapons", name: "Ogryn weapons", image: "" },
-    ],
-    ledBy: [],
-  },
-
-  {
     id: "traitor-guardsmen-squad",
     name: "Traitor Guardsmen Squad",
     faction: "chaos-space-marine",
     category: "infantry",
-    points: 70,
+    points: 65,
+    modelCountOptions: [10],
+    pointsByModelCount: { 10: 65 },
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "7+", objectiveControl: "2" },
+    // Guardsmen carry a lasgun and close combat weapon; the Sergeant a corrupted pistol and close combat weapon.
     defaultWargear: [
-      { id: "corrupted-pistol", name: "Corrupted pistol", image: "" },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "" },
+      { id: "tgs-lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "tgs-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+      { id: "tgs-sgt-corrupted-pistol", name: "Sergeant: Corrupted pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
     ],
     wargear: [
-      { id: "cultist-grenade-launcher-frag", name: "Cultist grenade launcher – frag", image: "" },
-      { id: "cultist-grenade-launcher-krak", name: "Cultist grenade launcher – krak", image: "" },
-      { id: "cultist-sniper-rifle", name: "Cultist sniper rifle", image: "" },
-      { id: "flamer", name: "Flamer", image: "" },
-      { id: "meltagun", name: "Meltagun", image: "" },
-      { id: "plasma-gun-standard", name: "Plasma gun – standard", image: "" },
-      { id: "plasma-gun-supercharge", name: "Plasma gun – supercharge", image: "" },
-      { id: "chainsword", name: "Chainsword", image: "" },
-      { id: "power-weapon", name: "Power weapon", image: "" },
+      // Sergeant
+      { id: "tgs-sgt-boltgun", name: "Boltgun", image: "", sergeantOnly: true, replacesDefaultWargear: ["tgs-sgt-corrupted-pistol"], profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "tgs-sgt-chainsword", name: "Chainsword", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+      { id: "tgs-sgt-power-weapon", name: "Power weapon", image: "", sergeantOnly: true, profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "4", ap: "-2", damage: "1" }] },
+      // Special weapons (up to 3, no duplicates)
+      { id: "tgs-cultist-grenade-launcher", name: "Cultist grenade launcher", image: "", profiles: [
+        { profileName: "frag", range: '24"', attacks: "D3", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
+        { profileName: "krak", range: '24"', attacks: "1", skill: "4+", strength: "9", ap: "-2", damage: "D3" },
+      ] },
+      { id: "tgs-flamer", name: "Flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "0", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "tgs-meltagun", name: "Meltagun", image: "", profiles: [{ range: '12"', attacks: "1", skill: "4+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "tgs-plasma-gun", name: "Plasma gun", image: "", profiles: [
+        { profileName: "standard", range: '24"', attacks: "1", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["RAPID FIRE 1"] },
+        { profileName: "supercharge", range: '24"', attacks: "1", skill: "4+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "RAPID FIRE 1"] },
+      ] },
+      { id: "tgs-cultist-sniper-rifle", name: "Cultist sniper rifle", image: "", profiles: [{ range: '36"', attacks: "1", skill: "4+", strength: "4", ap: "-2", damage: "2", keywords: ["HEAVY", "PRECISION"] }] },
+    ],
+    wargearGroups: [
+      ["tgs-sgt-chainsword", "tgs-sgt-power-weapon"],
+    ],
+    sergeantOptionGroups: [
+      { label: "Replace close combat weapon", ids: ["tgs-sgt-chainsword", "tgs-sgt-power-weapon"] },
+      { label: "Replace corrupted pistol", ids: ["tgs-sgt-boltgun"] },
+    ],
+    notes: [
+      {
+        id: "tgs-special-weapons",
+        text: "Up to 3 Traitor Guardsmen can each have their lasgun replaced with one of the following (duplicates are not allowed):",
+        checkbox: true,
+        image: "",
+        triggersWargear: ["tgs-cultist-grenade-launcher", "tgs-flamer", "tgs-meltagun", "tgs-plasma-gun", "tgs-cultist-sniper-rifle"],
+        maxCountByModelCount: { 10: 3 },
+      },
+    ],
+    abilities: [
+      {
+        name: "Twisted Defence Force",
+        description: "While this unit is within range of an objective, this unit has +1 Sv against ranged attacks.",
+      },
     ],
     ledBy: ["traitor-enforcer"],
   },
@@ -913,11 +1082,22 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Warp Talons",
     faction: "chaos-space-marine",
     category: "infantry",
-    points: 125,
+    points: 130,
+    modelCountOptions: [5, 10],
+    pointsByModelCount: { 5: 130, 10: 290 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 140, 10: 300 } },
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "2", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
-      { id: "warp-claws", name: "Warp claws", image: "" },
+      { id: "warp-claws", name: "Warp claws", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Warp Strike",
+        description: "At the end of the Fight phase, if this unit destroyed one or more enemy units this phase and is not within Engagement Range of one or more enemy units, you can remove this unit from the battlefield and place it into Strategic Reserves.",
+      },
+    ],
     ledBy: [],
   },
 
@@ -983,17 +1163,28 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Chaos Predator Annihilator",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 135,
+    points: 140,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 140 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 150 } },
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "11", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
       { id: "cpa-predator-twin-lascannon", name: "Predator twin lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "14", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] }] },
       { id: "cpa-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "cpa-heavy-bolter", name: "Heavy bolter", image: "", wargearGroup: "cpa-sponson-slot", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
-      { id: "cpa-lascannon", name: "Lascannon", image: "", wargearGroup: "cpa-sponson-slot", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
-      { id: "cpa-combi-bolter", name: "Combi-bolter", image: "", wargearGroup: "cpa-hull-slot", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "cpa-combi-weapon", name: "Combi-weapon", image: "", wargearGroup: "cpa-hull-slot", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      // Sponsons: 2 heavy bolters or 2 lascannons (pick one)
+      { id: "cpa-heavy-bolter", name: "2x Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "cpa-lascannon", name: "2x Lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      // Hull: combi-bolter or combi-weapon (pick one)
+      { id: "cpa-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "cpa-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "cpa-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    wargearGroups: [
+      ["cpa-heavy-bolter", "cpa-lascannon"],
+      ["cpa-combi-bolter", "cpa-combi-weapon"],
     ],
     abilities: [
       {
@@ -1013,17 +1204,29 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Chaos Predator Destructor",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 140,
+    points: 145,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 145 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 155 } },
+    // Stats not on the pasted sheet — same chassis as the Predator Annihilator.
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "11", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
-      { id: "cpd-predator-autocannon", name: "Predator autocannon", image: "" },
+      { id: "cpd-predator-autocannon", name: "Predator autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["RAPID FIRE 2"] }] },
       { id: "cpd-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "cpd-heavy-bolter", name: "Heavy bolter", image: "", wargearGroup: "cpd-sponson-slot", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
-      { id: "cpd-lascannon", name: "Lascannon", image: "", wargearGroup: "cpd-sponson-slot", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
-      { id: "cpd-combi-bolter", name: "Combi-bolter", image: "", wargearGroup: "cpd-hull-slot", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "cpd-combi-weapon", name: "Combi-weapon", image: "", wargearGroup: "cpd-hull-slot", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      // Sponsons: 2 heavy bolters or 2 lascannons (pick one)
+      { id: "cpd-heavy-bolter", name: "2x Heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] }] },
+      { id: "cpd-lascannon", name: "2x Lascannon", image: "", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      // Hull: combi-bolter or combi-weapon (pick one)
+      { id: "cpd-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "cpd-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "cpd-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    wargearGroups: [
+      ["cpd-heavy-bolter", "cpd-lascannon"],
+      ["cpd-combi-bolter", "cpd-combi-weapon"],
     ],
     abilities: [
       {
@@ -1043,43 +1246,44 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Defiler",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 250,
+    points: 300,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 300 },
+    laterUnitsPoints: { fromUnit: 2, pointsByModelCount: { 1: 350 } },
+    stats: { movement: '12"', toughness: "11", save: "3+", wounds: "18", leadership: "6+", objectiveControl: "5", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     defaultWargear: [
+      { id: "csm-defiler-hades-bc", name: "Hades battle cannon", image: "", profiles: [{ range: '48"', attacks: "D6+3", skill: "3+", strength: "10", ap: "-1", damage: "3", keywords: ["BLAST"] }] },
+      { id: "csm-defiler-excruciator", name: "2x Excruciator cannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "6", ap: "-1", damage: "2" }] },
+      { id: "csm-defiler-baleflamer", name: "Heavy baleflamer", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "7", ap: "-2", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "csm-defiler-missile-launcher", name: "Heavy missile launcher", image: "", profiles: [
+        { profileName: "krak", range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D6+1" },
+        { profileName: "frag", range: '48"', attacks: "2D6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST"] },
+      ]},
       { id: "csm-defiler-shearing-claws", name: "Shearing claws", image: "", profiles: [
-        { profileName: "strike", range: "Melee", attacks: "5", skill: "3+", strength: "16", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] },
-        { profileName: "sweep", range: "Melee", attacks: "10", skill: "3+", strength: "6", ap: "-2", damage: "1", keywords: ["LETHAL HITS"] },
+        { profileName: "strike", range: "Melee", attacks: "5", skill: "3+", strength: "16", ap: "-3", damage: "D6+1" },
+        { profileName: "sweep", range: "Melee", attacks: "10", skill: "3+", strength: "6", ap: "-2", damage: "1" },
       ]},
     ],
     wargear: [
-      { id: "csm-defiler-hades-bc", name: "Hades battle cannon", image: "", profiles: [{ range: '48"', attacks: "D6+3", skill: "3+", strength: "10", ap: "-1", damage: "3", keywords: ["BLAST", "LETHAL HITS"] }] },
-      { id: "csm-defiler-ecto-destructor", name: "Ectoplasma destructor", image: "", profiles: [{ range: '36"', attacks: "D6", skill: "3+", strength: "12", ap: "-3", damage: "3", keywords: ["BLAST", "LETHAL HITS"] }] },
-      { id: "csm-defiler-excruciator", name: "Excruciator cannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
-      { id: "csm-defiler-magma-cutters", name: "Magma cutters", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["LETHAL HITS", "MELTA 2"] }] },
-      { id: "csm-defiler-baleflamer", name: "Heavy baleflamer", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "7", ap: "-2", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "csm-defiler-lascannon-a", name: "Hades lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
-      { id: "csm-defiler-reaper-a", name: "Heavy reaper autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
-      { id: "csm-defiler-electroscourge-a", name: "Electroscourge", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
-      { id: "csm-defiler-missile-launcher", name: "Heavy missile launcher", image: "", profiles: [
-        { profileName: "krak", range: '48"', attacks: "2", skill: "3+", strength: "10", ap: "-2", damage: "D6+1", keywords: ["LETHAL HITS"] },
-        { profileName: "frag", range: '48"', attacks: "2D6", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["BLAST", "LETHAL HITS"] },
-      ]},
-      { id: "csm-defiler-lascannon-b", name: "Hades lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["LETHAL HITS"] }] },
-      { id: "csm-defiler-reaper-b", name: "Heavy reaper autocannon", image: "", profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS", "SUSTAINED HITS 1"] }] },
-      { id: "csm-defiler-electroscourge-b", name: "Electroscourge", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
+      // Hades battle cannon swap
+      { id: "csm-defiler-ecto-destructor", name: "Ectoplasma destructor (replaces Hades battle cannon)", image: "", replacesDefaultWargear: ["csm-defiler-hades-bc"], profiles: [{ range: '36"', attacks: "D6", skill: "3+", strength: "12", ap: "-3", damage: "3", keywords: ["BLAST"] }] },
+      // Excruciator cannons swap
+      { id: "csm-defiler-magma-cutters", name: "2x Magma cutters (replaces excruciator cannons)", image: "", replacesDefaultWargear: ["csm-defiler-excruciator"], profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      // Heavy baleflamer swap (pick one)
+      { id: "csm-defiler-lascannon-a", name: "Hades lascannon (replaces heavy baleflamer)", image: "", points: 15, replacesDefaultWargear: ["csm-defiler-baleflamer"], profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "csm-defiler-reaper-a", name: "Heavy reaper autocannon (replaces heavy baleflamer)", image: "", points: 15, replacesDefaultWargear: ["csm-defiler-baleflamer"], profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "SUSTAINED HITS 1"] }] },
+      { id: "csm-defiler-electroscourge-a", name: "Electroscourge (replaces heavy baleflamer)", image: "", replacesDefaultWargear: ["csm-defiler-baleflamer"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
+      // Heavy missile launcher swap (pick one)
+      { id: "csm-defiler-lascannon-b", name: "Hades lascannon (replaces heavy missile launcher)", image: "", points: 15, replacesDefaultWargear: ["csm-defiler-missile-launcher"], profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "csm-defiler-reaper-b", name: "Heavy reaper autocannon (replaces heavy missile launcher)", image: "", points: 15, replacesDefaultWargear: ["csm-defiler-missile-launcher"], profiles: [{ range: '48"', attacks: "4", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["DEVASTATING WOUNDS", "SUSTAINED HITS 1"] }] },
+      { id: "csm-defiler-electroscourge-b", name: "Electroscourge (replaces heavy missile launcher)", image: "", replacesDefaultWargear: ["csm-defiler-missile-launcher"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "SUSTAINED HITS 2"] }] },
     ],
-    notes: [
-      { id: "csm-defiler-note-hbc", text: "Hades battle cannon", checkbox: true, weaponId: "csm-defiler-hades-bc", exclusiveWith: "csm-defiler-note-ecto" },
-      { id: "csm-defiler-note-ecto", text: "Ectoplasma destructor", checkbox: true, weaponId: "csm-defiler-ecto-destructor", exclusiveWith: "csm-defiler-note-hbc" },
-      { id: "csm-defiler-note-excruciator", text: "Excruciator cannons", checkbox: true, weaponId: "csm-defiler-excruciator", exclusiveWith: "csm-defiler-note-magma" },
-      { id: "csm-defiler-note-magma", text: "Magma cutters", checkbox: true, weaponId: "csm-defiler-magma-cutters", exclusiveWith: "csm-defiler-note-excruciator" },
-      { id: "csm-defiler-note-baleflamer", text: "Heavy baleflamer", checkbox: true, weaponId: "csm-defiler-baleflamer", exclusiveWith: ["csm-defiler-note-lascannon-a", "csm-defiler-note-reaper-a", "csm-defiler-note-escourge-a"] },
-      { id: "csm-defiler-note-lascannon-a", text: "Hades lascannon", checkbox: true, weaponId: "csm-defiler-lascannon-a", exclusiveWith: ["csm-defiler-note-baleflamer", "csm-defiler-note-reaper-a", "csm-defiler-note-escourge-a"] },
-      { id: "csm-defiler-note-reaper-a", text: "Heavy reaper autocannon", checkbox: true, weaponId: "csm-defiler-reaper-a", exclusiveWith: ["csm-defiler-note-baleflamer", "csm-defiler-note-lascannon-a", "csm-defiler-note-escourge-a"] },
-      { id: "csm-defiler-note-escourge-a", text: "Electroscourge", checkbox: true, weaponId: "csm-defiler-electroscourge-a", exclusiveWith: ["csm-defiler-note-baleflamer", "csm-defiler-note-lascannon-a", "csm-defiler-note-reaper-a", "csm-defiler-note-escourge-b"] },
-      { id: "csm-defiler-note-missile", text: "Heavy missile launcher", checkbox: true, weaponId: "csm-defiler-missile-launcher", exclusiveWith: ["csm-defiler-note-lascannon-b", "csm-defiler-note-reaper-b", "csm-defiler-note-escourge-b"] },
-      { id: "csm-defiler-note-lascannon-b", text: "Hades lascannon", checkbox: true, weaponId: "csm-defiler-lascannon-b", exclusiveWith: ["csm-defiler-note-missile", "csm-defiler-note-reaper-b", "csm-defiler-note-escourge-b"] },
-      { id: "csm-defiler-note-reaper-b", text: "Heavy reaper autocannon", checkbox: true, weaponId: "csm-defiler-reaper-b", exclusiveWith: ["csm-defiler-note-missile", "csm-defiler-note-lascannon-b", "csm-defiler-note-escourge-b"] },
-      { id: "csm-defiler-note-escourge-b", text: "Electroscourge", checkbox: true, weaponId: "csm-defiler-electroscourge-b", exclusiveWith: ["csm-defiler-note-missile", "csm-defiler-note-lascannon-b", "csm-defiler-note-reaper-b", "csm-defiler-note-escourge-a"] },
+    wargearGroups: [
+      ["csm-defiler-lascannon-a", "csm-defiler-reaper-a", "csm-defiler-electroscourge-a"],
+      ["csm-defiler-lascannon-b", "csm-defiler-reaper-b", "csm-defiler-electroscourge-b"],
+      // Max one electroscourge
+      ["csm-defiler-electroscourge-a", "csm-defiler-electroscourge-b"],
     ],
     abilities: [
       {
@@ -1088,7 +1292,7 @@ export const chaosSpaceMarinesUnits: Unit[] = [
       },
       {
         name: "Daemonforge",
-        description: "Each time this unit makes a Dark Pact, until the end of the phase, each time this model makes an attack, re-roll a Wound roll of 1. In addition, once per battle, when this unit makes a Dark Pact, before making the resulting Leadership test, you can declare it will overcharge its daemonforge. If it does: If the resulting Leadership test is failed, this model suffers 3 mortal wounds instead of D3 mortal wounds. Until the end of the phase, each time this model makes an attack, you can re-roll the Wound roll.",
+        description: "Each time this unit makes a Dark Pact, until the end of the phase, each time this model makes an attack, re-roll a Wound roll of 1.",
       },
       {
         name: "Damaged: 1-6 Wounds Remaining",
@@ -1103,14 +1307,32 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Chaos Vindicator",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 185,
+    points: 180,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 180 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 190 } },
+    stats: { movement: '9"', toughness: "11", save: "2+", wounds: "11", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
-      { id: "demolisher-cannon", name: "Demolisher cannon", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "cv-demolisher-cannon", name: "Demolisher cannon", image: "", profiles: [{ range: '24"', attacks: "D6+3", skill: "3+", strength: "14", ap: "-3", damage: "D6", keywords: ["BLAST"] }] },
+      { id: "cv-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "combi-bolter", name: "Combi-bolter", image: "" },
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
+      // Combi-bolter or combi-weapon (pick one)
+      { id: "cv-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "cv-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "cv-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    wargearGroups: [["cv-combi-bolter", "cv-combi-weapon"]],
+    abilities: [
+      {
+        name: "Siege Shield",
+        description: "When making ranged attacks with its demolisher cannon, this model can target enemy units within Engagement Range of it (provided no other friendly units are also within Engagement Range of that enemy unit). In addition, when making ranged attacks, this model does not suffer the penalty to its Hit rolls for being within Engagement Range of one or more enemy units.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -1249,14 +1471,19 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     faction: "chaos-space-marine",
     category: "vehicle",
     image: "/Warhammerimages/ChaosSpaceMarine/Forgefiend.png",
-    points: 170,
+    points: 155,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 155 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 165 } },
+    stats: { movement: '8"', toughness: "10", save: "3+", wounds: "12", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [],
     defaultSelectedWargear: ["hades-autocannon", "forgefiend-jaws"],
     wargear: [
-      { id: "hades-autocannon", name: "Hades autocannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "8", ap: "-1", damage: "2" }] },
-      { id: "ectoplasma-cannon", name: "Ectoplasma cannon", image: "/Warhammerimages/ChaosSpaceMarine/Ectoplasma cannon.png", profiles: [{ profileName: "blast", range: '36"', attacks: "D3", skill: "3+", strength: "10", ap: "-3", damage: "3", keywords: ["BLAST"] }] },
+      { id: "hades-autocannon", name: "2x Hades autocannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "8", ap: "-1", damage: "2" }] },
+      { id: "ectoplasma-cannon", name: "2x Ectoplasma cannon", image: "/Warhammerimages/ChaosSpaceMarine/Ectoplasma cannon.png", points: 10, profiles: [{ profileName: "blast", range: '36"', attacks: "D3", skill: "3+", strength: "10", ap: "-3", damage: "3", keywords: ["BLAST"] }] },
       { id: "forgefiend-jaws", name: "Forgefiend jaws", image: "/Warhammerimages/ChaosSpaceMarine/Forgefiend jaw.png", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "0", damage: "2" }] },
-      { id: "ectoplasma-cannon-and-armoured-limbs", name: "Ectoplasma cannon & Armoured limbs", image: "", profiles: [{ profileName: "Ectoplasma cannon – blast", range: '36"', attacks: "D3", skill: "3+", strength: "10", ap: "-3", damage: "3", keywords: ["BLAST"] }, { profileName: "Armoured limbs", range: "Melee", attacks: "2", skill: "3+", strength: "6", ap: "0", damage: "2" }] },
+      { id: "ectoplasma-cannon-and-armoured-limbs", name: "Ectoplasma cannon & Armoured limbs", image: "", points: 5, profiles: [{ profileName: "Ectoplasma cannon – blast", range: '36"', attacks: "D3", skill: "3+", strength: "10", ap: "-3", damage: "3", keywords: ["BLAST"] }, { profileName: "Armoured limbs", range: "Melee", attacks: "2", skill: "3+", strength: "6", ap: "0", damage: "2" }] },
     ],
     wargearGroups: [
       ["hades-autocannon", "ectoplasma-cannon"],
@@ -1266,6 +1493,10 @@ export const chaosSpaceMarinesUnits: Unit[] = [
       {
         name: "Daemonic Ordnance",
         description: "Each time this model is selected to shoot, it can use this ability. If it does, until the end of the phase, its ranged weapons have the [DEVASTATING WOUNDS] and [HAZARDOUS] abilities.",
+      },
+      {
+        name: "Damaged: 1-4 Wounds Remaining",
+        description: "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       },
     ],
     ledBy: [],
@@ -1308,35 +1539,58 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Helbrute",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 130,
+    points: 125,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 125 },
+    stats: { movement: '6"', toughness: "9", save: "2+", wounds: "8", leadership: "6+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     defaultWargear: [
+      { id: "multi-melta", name: "Multi-melta", image: "", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "helbrute-missile-launcher", name: "Missile launcher", image: "", profiles: [
+        { profileName: "frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] },
+        { profileName: "krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6" },
+      ]},
       { id: "hb-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      // Ranged arm – pick one
-      { id: "multi-melta", name: "Multi-melta", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: '18"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
-      { id: "helbrute-plasma-cannon", name: "Helbrute plasma cannon", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: '36"', attacks: "D3", skill: "3+", strength: "8", ap: "-3", damage: "3", keywords: ["BLAST", "HAZARDOUS"] }] },
-      { id: "twin-autocannon", name: "Twin autocannon", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED"] }] },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "twin-lascannon", name: "Twin lascannon", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] }] },
-      { id: "helbrute-fist-arm", name: "Helbrute fist", image: "", wargearGroup: "helbrute-ranged", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
-      // Melee arm – pick one
-      { id: "helbrute-missile-launcher", name: "Missile launcher", image: "", wargearGroup: "helbrute-melee", profiles: [{ profileName: "► Missile launcher – frag", range: '48"', attacks: "D6", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["BLAST"] }, { profileName: "► Missile launcher – krak", range: '48"', attacks: "1", skill: "3+", strength: "9", ap: "-2", damage: "D6" }] },
-      { id: "helbrute-fist", name: "Helbrute fist", image: "", wargearGroup: "helbrute-melee", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
-      { id: "helbrute-hammer", name: "Helbrute hammer", image: "", wargearGroup: "helbrute-melee", profiles: [{ range: "Melee", attacks: "5", skill: "4+", strength: "14", ap: "-3", damage: "D6+1" }] },
-      { id: "power-scourge", name: "Power scourge", image: "", wargearGroup: "helbrute-melee", profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "7", ap: "-1", damage: "2" }] },
-      // Torso weapon (only if Helbrute fist taken for ranged arm) – pick one
-      { id: "combi-bolter", name: "Combi-bolter", image: "", wargearGroup: "helbrute-torso", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "heavy-flamer", name: "Heavy flamer", image: "", wargearGroup: "helbrute-torso", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      // Multi-melta can be replaced with one of these
+      { id: "helbrute-plasma-cannon", name: "Helbrute plasma cannon (replaces multi-melta)", image: "", replacesDefaultWargear: ["multi-melta"], profiles: [{ range: '36"', attacks: "D3", skill: "3+", strength: "8", ap: "-3", damage: "3", keywords: ["BLAST", "HAZARDOUS"] }] },
+      { id: "twin-autocannon", name: "Twin autocannon (replaces multi-melta)", image: "", replacesDefaultWargear: ["multi-melta"], profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "9", ap: "-1", damage: "3", keywords: ["TWIN-LINKED"] }] },
+      { id: "twin-heavy-bolter", name: "Twin heavy bolter (replaces multi-melta)", image: "", replacesDefaultWargear: ["multi-melta"], profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      { id: "twin-lascannon", name: "Twin lascannon (replaces multi-melta)", image: "", replacesDefaultWargear: ["multi-melta"], profiles: [{ range: '48"', attacks: "1", skill: "3+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["TWIN-LINKED"] }] },
+      { id: "helbrute-fist-arm", name: "Helbrute fist (replaces multi-melta)", image: "", replacesDefaultWargear: ["multi-melta"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
+      // Missile launcher can be replaced with one of these
+      { id: "helbrute-fist", name: "Helbrute fist (replaces missile launcher)", image: "", replacesDefaultWargear: ["helbrute-missile-launcher"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "12", ap: "-2", damage: "3" }] },
+      { id: "helbrute-hammer", name: "Helbrute hammer (replaces missile launcher)", image: "", replacesDefaultWargear: ["helbrute-missile-launcher"], profiles: [{ range: "Melee", attacks: "5", skill: "4+", strength: "14", ap: "-3", damage: "D6+1" }] },
+      { id: "power-scourge", name: "Power scourge (replaces missile launcher)", image: "", replacesDefaultWargear: ["helbrute-missile-launcher"], profiles: [{ range: "Melee", attacks: "8", skill: "3+", strength: "7", ap: "-1", damage: "2" }] },
+      // One extra weapon per Helbrute fist (unlocked by the notes below)
+      { id: "hb-combi-bolter-a", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "hb-heavy-flamer-a", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "hb-combi-bolter-b", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "hb-heavy-flamer-b", name: "Heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+    ],
+    wargearGroups: [
+      ["helbrute-plasma-cannon", "twin-autocannon", "twin-heavy-bolter", "twin-lascannon", "helbrute-fist-arm"],
+      ["helbrute-fist", "helbrute-hammer", "power-scourge"],
+      ["hb-combi-bolter-a", "hb-heavy-flamer-a"],
+      ["hb-combi-bolter-b", "hb-heavy-flamer-b"],
     ],
     notes: [
       {
         id: "helbrute-torso-note",
-        text: "If this model is equipped with a Helbrute fist in place of its ranged arm, it can be equipped with one of the following:",
+        text: "Helbrute fist (replacing multi-melta): this model can be equipped with 1 combi-bolter or 1 heavy flamer.",
         checkbox: true,
         image: "",
-        triggersWargear: ["combi-bolter", "heavy-flamer"],
+        triggersWargear: ["hb-combi-bolter-a", "hb-heavy-flamer-a"],
         requiredWargear: ["helbrute-fist-arm"],
+      },
+      {
+        id: "helbrute-torso-note-b",
+        text: "Helbrute fist (replacing missile launcher): this model can be equipped with 1 combi-bolter or 1 heavy flamer.",
+        checkbox: true,
+        image: "",
+        triggersWargear: ["hb-combi-bolter-b", "hb-heavy-flamer-b"],
+        requiredWargear: ["helbrute-fist"],
       },
     ],
     abilities: [
@@ -1357,13 +1611,17 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Heldrake",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 205,
+    points: 175,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 175 },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "12", leadership: "6+", objectiveControl: "0", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3", "HOVER"],
     defaultWargear: [
+      { id: "heldrake-hades-autocannon", name: "Hades autocannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "8", ap: "-1", damage: "2" }] },
       { id: "heldrake-claws", name: "Heldrake claws", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "-1", damage: "2", keywords: ["ANTI-FLY 2+", "DEVASTATING WOUNDS"] }] },
     ],
     wargear: [
-      { id: "heldrake-hades-autocannon", name: "Hades autocannon", image: "", wargearGroup: "heldrake-ranged-slot", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "8", ap: "-1", damage: "2" }] },
-      { id: "heldrake-baleflamer", name: "Baleflamer", image: "", wargearGroup: "heldrake-ranged-slot", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-1", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "heldrake-baleflamer", name: "Baleflamer (replaces Hades autocannon)", image: "", replacesDefaultWargear: ["heldrake-hades-autocannon"], profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-1", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
     ],
     abilities: [
       {
@@ -1499,16 +1757,17 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Maulerfiend",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 130,
+    points: 125,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 125 },
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "12", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
+      { id: "maulerfiend-lasher-tendrils", name: "Lasher tendrils", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["EXTRA ATTACKS"] }] },
       { id: "maulerfiend-fists", name: "Maulerfiend fists", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "14", ap: "-2", damage: "D6+1" }] },
     ],
     wargear: [
-      { id: "maulerfiend-lasher-tendrils", name: "Lasher tendrils", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "7", ap: "-1", damage: "1", keywords: ["EXTRA ATTACKS"] }] },
-      { id: "maulerfiend-magma-cutters", name: "Magma cutters", image: "", profiles: [{ range: '6"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
-    ],
-    wargearGroups: [
-      ["maulerfiend-lasher-tendrils", "maulerfiend-magma-cutters"],
+      { id: "maulerfiend-magma-cutters", name: "2x Magma cutters (replaces lasher tendrils)", image: "", replacesDefaultWargear: ["maulerfiend-lasher-tendrils"], profiles: [{ range: '6"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
     ],
     abilities: [
       {
@@ -1647,7 +1906,12 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Venomcrawler",
     faction: "chaos-space-marine",
     category: "vehicle",
-    points: 110,
+    points: 120,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 120 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 130 } },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "9", leadership: "6+", objectiveControl: "3", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
       { id: "excruciator-cannon", name: "Excruciator cannon", image: "", profiles: [{ range: '36"', attacks: "6", skill: "3+", strength: "6", ap: "-1", damage: "2" }] },
       { id: "soulflayer-tendrils-and-claws", name: "Soulflayer tendrils and claws", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "6", ap: "-1", damage: "2" }] },
@@ -1699,15 +1963,40 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Chaos Land Raider",
     faction: "chaos-space-marine",
     category: "transport",
-    points: 240,
+    points: 220,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 220 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 240 } },
+    stats: { movement: '10"', toughness: "12", save: "2+", wounds: "16", leadership: "6+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
+    transportCapacity: 12,
     defaultWargear: [
-      { id: "soulshatter-lascannon", name: "Soulshatter lascannon", image: "" },
-      { id: "twin-heavy-bolter", name: "Twin heavy bolter", image: "" },
-      { id: "armoured-tracks", name: "Armoured tracks", image: "" },
+      { id: "clr-soulshatter-lascannon", name: "Soulshatter lascannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "clr-twin-heavy-bolter", name: "Twin heavy bolter", image: "", profiles: [{ range: '36"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1", "TWIN-LINKED"] }] },
+      { id: "clr-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "8", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "combi-bolter", name: "Combi-bolter", image: "" },
-      { id: "combi-weapon", name: "Combi-weapon", image: "" },
+      { id: "clr-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "clr-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "clr-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+    ],
+    // Combi-bolter or combi-weapon (one of), plus an optional havoc launcher.
+    wargearGroups: [
+      ["clr-combi-bolter", "clr-combi-weapon"],
+    ],
+    abilities: [
+      {
+        name: "Assault Ramp",
+        description: "Each time a unit disembarks from this model after it has made a Normal move, that unit makes an assault disembark move (Core Rules, 18.06) for that disembarkation.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 HERETIC ASTARTES INFANTRY models (excluding OBLITERATOR and JUMP PACK models). Each POSSESSED, MUTILATORS and TERMINATOR model takes up the space of 2 models.",
+      },
+      {
+        name: "DAMAGED: 1-5 WOUNDS REMAINING",
+        description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -1717,35 +2006,35 @@ export const chaosSpaceMarinesUnits: Unit[] = [
     name: "Chaos Rhino",
     faction: "chaos-space-marine",
     category: "transport",
-    points: 75,
+    points: 65,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 65 },
+    laterUnitsPoints: { fromUnit: 4, pointsByModelCount: { 1: 75 } },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "10", leadership: "6+", objectiveControl: "2" },
+    coreAbilities: ["DEADLY DEMISE D3", "FIRING DECK 2"],
     transportCapacity: 12,
     defaultWargear: [
-      { id: "chaos-rhino-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "chaos-rhino-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
       { id: "chaos-rhino-armoured-tracks", name: "Armoured tracks", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "chaos-rhino-combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "chaos-rhino-combi-weapon", name: "Combi-weapon (replaces combi-bolter)", image: "", replacesDefaultWargear: ["chaos-rhino-combi-bolter"], profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
       { id: "chaos-rhino-havoc-launcher", name: "Havoc launcher", image: "", profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
+      { id: "chaos-rhino-havoc-launcher-swap", name: "Havoc launcher (replaces combi-bolter)", image: "", replacesDefaultWargear: ["chaos-rhino-combi-bolter"], profiles: [{ range: '48"', attacks: "D6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST"] }] },
     ],
-    notes: [
-      {
-        id: "chaos-rhino-combi-weapon-note",
-        text: "This model can replace its combi-bolter with a combi-weapon.",
-        checkbox: true,
-        weaponId: "chaos-rhino-combi-weapon",
-        replacesDefaultWargear: "chaos-rhino-combi-bolter",
-      },
-      {
-        id: "chaos-rhino-havoc-launcher-note",
-        text: "This model can be equipped with a havoc launcher.",
-        checkbox: true,
-        weaponId: "chaos-rhino-havoc-launcher",
-      },
+    // Swap havoc launcher excludes both the combi-weapon and the extra havoc launcher.
+    wargearGroups: [
+      ["chaos-rhino-combi-weapon", "chaos-rhino-havoc-launcher-swap"],
+      ["chaos-rhino-havoc-launcher", "chaos-rhino-havoc-launcher-swap"],
     ],
     abilities: [
       {
         name: "Self Repair",
         description: "At the start of your Command phase, this model regains 1 lost wound.",
+      },
+      {
+        name: "Transport",
+        description: "This model has a transport capacity of 12 HERETIC ASTARTES INFANTRY models. It cannot transport TERMINATOR, JUMP PACK, MUTILATORS, OBLITERATORS or POSSESSED models.",
       },
     ],
     ledBy: [],

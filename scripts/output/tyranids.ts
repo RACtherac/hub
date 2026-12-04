@@ -8,8 +8,10 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "battleline",
     modelCountOptions: [10, 20],
-    points: 85,
-    pointsByModelCount: { 10: 85, 20: 170 },
+    points: 75,
+    pointsByModelCount: { 10: 75, 20: 150 },
+    stats: { movement: '12"', toughness: "3", save: "6+", wounds: "1", leadership: "8+", objectiveControl: "2" },
+    coreAbilities: ["DEEP STRIKE"],
     abilities: [
       {
         name: "Winged Swarm",
@@ -30,8 +32,9 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "battleline",
     modelCountOptions: [10, 20],
-    points: 65,
-    pointsByModelCount: { 10: 65, 20: 130 },
+    points: 70,
+    pointsByModelCount: { 10: 70, 20: 120 },
+    stats: { movement: '10"', toughness: "3", save: "5+", wounds: "1", leadership: "8+", objectiveControl: "2" },
     abilities: [
       {
         name: "Bounding Leap",
@@ -50,9 +53,10 @@ export const tyranidsUnits: Unit[] = [
     name: "Termagants",
     faction: "tyranids",
     category: "battleline",
-    points: 60,
+    points: 55,
     modelCountOptions: [10, 20],
-    pointsByModelCount: { 10: 60, 20: 120 },
+    pointsByModelCount: { 10: 55, 20: 110 },
+    stats: { movement: '6"', toughness: "3", save: "5+", wounds: "1", leadership: "8+", objectiveControl: "2" },
     defaultWargear: [
       { id: "fleshborer", name: "Fleshborer", image: "", profiles: [{ range: '18"', attacks: "1", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["ASSAULT"] }] },
       { id: "chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
@@ -60,9 +64,9 @@ export const tyranidsUnits: Unit[] = [
     wargear: [
       { id: "termagant-devourer", name: "Termagant devourer", image: "", countable: true, maxCountByModelCount: { 10: 10, 20: 20 }, profiles: [{ range: '18"', attacks: "2", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
       { id: "termagant-spinefists", name: "Termagant spinefists", image: "", countable: true, maxCountByModelCount: { 10: 10, 20: 20 }, profiles: [{ range: '12"', attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["ASSAULT", "PISTOL", "TWIN-LINKED"] }] },
-      { id: "shardlauncher", name: "Shardlauncher", image: "", profiles: [{ range: '18"', attacks: "D3", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] }] },
-      { id: "spike-rifle", name: "Spike rifle", image: "", profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "-1", damage: "1", keywords: ["HEAVY"] }] },
-      { id: "strangleweb", name: "Strangleweb", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "2", ap: "0", damage: "1", keywords: ["ASSAULT", "DEVASTATING WOUNDS", "TORRENT"] }] },
+      { id: "shardlauncher", name: "Shardlauncher", image: "", countable: true, maxCountByModelCount: { 10: 1, 20: 2 }, profiles: [{ range: '18"', attacks: "D3", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] }] },
+      { id: "spike-rifle", name: "Spike rifle", image: "", countable: true, maxCountByModelCount: { 10: 1, 20: 2 }, profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "4", ap: "-1", damage: "1", keywords: ["HEAVY"] }] },
+      { id: "strangleweb", name: "Strangleweb", image: "", countable: true, maxCountByModelCount: { 10: 1, 20: 2 }, profiles: [{ range: '18"', attacks: "D6", skill: "N/A", strength: "2", ap: "0", damage: "1", keywords: ["ASSAULT", "DEVASTATING WOUNDS", "TORRENT"] }] },
     ],
     notes: [
       {
@@ -80,28 +84,34 @@ export const tyranidsUnits: Unit[] = [
         triggersWargear: ["termagant-spinefists"],
       },
       {
-        id: "special-weapon-1",
-        text: "1 model's ranged weapon can be replaced with one of the following:",
+        id: "shardlauncher-swap",
+        text: "For every 10 models in this unit, 1 model's ranged weapon can be replaced with 1 shardlauncher:",
         checkbox: true,
         image: "",
-        weaponIds: ["shardlauncher", "spike-rifle", "strangleweb"],
+        triggersWargear: ["shardlauncher"],
       },
       {
-        id: "special-weapon-2",
-        text: "2nd model's ranged weapon can be replaced with one of the following:",
+        id: "spike-rifle-swap",
+        text: "For every 10 models in this unit, 1 model's ranged weapon can be replaced with 1 spike rifle:",
         checkbox: true,
         image: "",
-        weaponIds: ["shardlauncher", "spike-rifle", "strangleweb"],
-        showForModelCounts: [20],
+        triggersWargear: ["spike-rifle"],
+      },
+      {
+        id: "strangleweb-swap",
+        text: "For every 10 models in this unit, 1 model's ranged weapon can be replaced with 1 strangleweb:",
+        checkbox: true,
+        image: "",
+        triggersWargear: ["strangleweb"],
       },
     ],
     abilities: [
       {
         name: "Skulking Horrors",
-        description: "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this unit, if this unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to D6\".",
+        description: "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6\".",
       },
     ],
-    ledBy: [],
+    ledBy: ["tyranid-prime"],
   },
 
   {
@@ -110,8 +120,9 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "infantry",
     modelCountOptions: [5, 10],
-    points: 55,
-    pointsByModelCount: { 5: 55, 10: 110 },
+    points: 50,
+    pointsByModelCount: { 5: 50, 10: 100 },
+    stats: { movement: '6"', toughness: "4", save: "4+", wounds: "2", leadership: "8+", objectiveControl: "1" },
     defaultWargear: [
       { id: "barblauncher", name: "Barblauncher", image: "", profiles: [{ range: '24"', attacks: "D6", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["BLAST", "HEAVY"] }] },
       { id: "barbgaunt-chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
@@ -135,13 +146,15 @@ export const tyranidsUnits: Unit[] = [
     image1: "/Warhammerimages/Tyranids/Biovores1.png",
     image2: "/Warhammerimages/Tyranids/Biovores2.png",
     image3: "/Warhammerimages/Tyranids/Biovores3.png",
-    points: 50,
+    points: 60,
     imageCredit: "Painted by Alana K.A",
-    pointsByModelCount: { 1: 50, 2: 100, 3: 150 },
+    pointsByModelCount: { 1: 60, 2: 100, 3: 140 },
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "5", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     abilities: [
       {
         name: "Seed Spore Mines",
-        description: "Once per turn, in your Shooting phase, when selected to shoot, one unit with this ability can use it instead of making any attacks with its ranged weapons. If it does, you can add one new SPORE MINES unit to your army and set it up anywhere on the battlefield that is wholly within 48\" of this unit and more than 9\" horizontally away from all enemy units. That SPORE MINES unit contains 1 model for each model in this unit.",
+        description: "Once per turn, in your Shooting phase, when selected to shoot, one unit with this ability can use it instead of making any attacks with its ranged weapons. If it does, you can add one new SPORE MINES unit to your army and set it up anywhere on the battlefield that is wholly within 48\" of this unit and more than 8\" horizontally away from all enemy units. That SPORE MINES unit contains 1 model for each model in this unit.",
       },
     ],
     defaultWargear: [
@@ -159,7 +172,10 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     points: 75,
     pointsByModelCount: { 5: 75, 10: 140 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 85, 10: 150 } },
     modelCountOptions: [5, 10],
+    stats: { movement: '8"', toughness: "4", save: "5+", wounds: "2", leadership: "7+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ['SCOUTS 8"'],
     abilities: [
       {
         name: "Vanguard Predator",
@@ -179,8 +195,10 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "infantry",
     modelCountOptions: [3, 6],
-    points: 90,
-    pointsByModelCount: { 3: 90, 6: 190 },
+    points: 80,
+    pointsByModelCount: { 3: 80, 6: 160 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 3: 90, 6: 170 } },
+    stats: { movement: '6"', toughness: "7", save: "3+", wounds: "4", leadership: "8+", objectiveControl: "1" },
     defaultWargear: [
       { id: "hive-guard-chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "4+", strength: "5", ap: "0", damage: "1" }] },
     ],
@@ -191,7 +209,7 @@ export const tyranidsUnits: Unit[] = [
     abilities: [
       {
         name: "Defensive Stance",
-        description: "Each time you target this unit with the Fire Overwatch Stratagem, while resolving that Stratagem, hits are scored on unmodified Hit rolls of 5+, or unmodified Hit rolls of 4+ instead if this unit is within range of an objective marker.",
+        description: "Each time you target this unit with the Fire Overwatch Stratagem, while resolving that Stratagem, hits are scored on unmodified Hit rolls of 5+, or unmodified Hit rolls of 4+ instead if this unit is within range of an objective marker that you control.",
       },
     ],
     ledBy: [],
@@ -204,6 +222,8 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [1],
     points: 60,
+    stats: { movement: '8"', toughness: "6", save: "4+", wounds: "6", leadership: "7+", objectiveControl: "1" },
+    coreAbilities: ["FIGHTS FIRST", "INFILTRATORS", "LONE OPERATIVE", "STEALTH"],
     defaultWargear: [
       { id: "lictor-claws-and-talons", name: "Lictor claws and talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "7", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
     ],
@@ -248,8 +268,9 @@ export const tyranidsUnits: Unit[] = [
     name: "Neurogaunts",
     faction: "tyranids",
     category: "infantry",
-    modelCountOptions: [11, 22],
-    pointsByModelCount: { 11: 45, 22: 90 },
+    modelCountOptions: [11, 21, 22],
+    pointsByModelCount: { 11: 45, 21: 90, 22: 90 },
+    stats: { movement: '6"', toughness: "3", save: "6+", wounds: "1", leadership: "8+", objectiveControl: "1" },
     defaultWargear: [
       { id: "neurogaunts-chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
@@ -260,7 +281,7 @@ export const tyranidsUnits: Unit[] = [
         description: "While this unit is within Synapse Range of a friendly TYRANIDS unit (excluding NEUROGAUNT units), it has the SYNAPSE keyword.",
       },
     ],
-    ledBy: [],
+    ledBy: ["neurotyrant"],
   },
 
   {
@@ -271,7 +292,11 @@ export const tyranidsUnits: Unit[] = [
     image: "/Warhammerimages/Tyranids/Neurolictor.png",
     imageCredit: "Alana K.A",
     modelCountOptions: [1],
-    pointsByModelCount: { 1: 70 },
+    points: 80,
+    pointsByModelCount: { 1: 80 },
+    laterUnitsPoints: { fromUnit: 3, points: 90, pointsByModelCount: { 1: 90 } },
+    stats: { movement: '8"', toughness: "5", save: "4+", wounds: "7", leadership: "7+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["INFILTRATORS", "LONE OPERATIVE", "STEALTH"],
     defaultWargear: [
       { id: "neurolictor-piercing-claws-and-talons", name: "Piercing claws and talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "6", ap: "-2", damage: "1", keywords: ["PRECISION"] }] },
     ],
@@ -287,7 +312,7 @@ export const tyranidsUnits: Unit[] = [
       },
       {
         name: "Psychological Saboteur (Aura)",
-        description: "While an enemy unit is within 12\" of this model, if that unit is Battle-shocked: Each time a model in that unit makes an attack, subtract 1 from the Hit roll. Each time a friendly TYRANIDS model makes an attack that targets that unit, add 1 to the Wound roll.",
+        description: "While an enemy unit is within 12\" of this model, if that unit is Battle-shocked:\n\n• Each time a model in that unit makes an attack, subtract 1 from the Hit roll.\n• Each time a friendly TYRANIDS model makes an attack that targets that unit, add 1 to the Wound roll.",
       },
     ],
     ledBy: [],
@@ -300,7 +325,10 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [1, 2, 3],
     points: 40,
-    pointsByModelCount: { 1: 40, 2: 70, 3: 105 },
+    pointsByModelCount: { 1: 40, 2: 70, 3: 100 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 1: 50, 2: 80, 3: 110 } },
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "5", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     abilities: [
       {
         name: "Burning Spray",
@@ -322,6 +350,9 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [5],
     pointsByModelCount: { 5: 125 },
+    laterUnitsPoints: { fromUnit: 3, pointsByModelCount: { 5: 135 } },
+    stats: { movement: '10"', toughness: "5", save: "4+", wounds: "3", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
       { id: "ravener-claws-and-talons", name: "Ravener claws and talons", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-2", damage: "2", keywords: ["TWIN-LINKED"] }] },
     ],
@@ -345,12 +376,15 @@ export const tyranidsUnits: Unit[] = [
     image3: "/Warhammerimages/Tyranids/Ripper3.png",
     modelCountOptions: [1, 2, 3],
     imageCredit: "Painted by Alana K.A",
-    pointsByModelCount: { 1: 25, 2: 40, 3: 50 },
+    pointsByModelCount: { 1: 30, 2: 40, 3: 50 },
+    stats: { movement: '6"', toughness: "2", save: "6+", wounds: "4", leadership: "8+", objectiveControl: "0" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
-      { id: "ripper-spinemaws", name: "Spinemaws", image: "", profiles: [{ range: '6"', attacks: "4", skill: "5+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
       { id: "ripper-chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "5+", strength: "2", ap: "0", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
     ],
-    wargear: [],
+    wargear: [
+      { id: "ripper-spinemaws", name: "Spinemaws", image: "", profiles: [{ range: '6"', attacks: "4", skill: "5+", strength: "3", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+    ],
     abilities: [
       {
         name: "Chitinous Horrors (Aura)",
@@ -382,6 +416,8 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [3, 6],
     pointsByModelCount: { 3: 55, 6: 110 },
+    stats: { movement: '4"', toughness: "1", save: "7+", wounds: "1", leadership: "8+", objectiveControl: "0" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [],
     wargear: [],
     abilities: [
@@ -404,14 +440,15 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [3, 6],
     pointsByModelCount: { 3: 75, 6: 150 },
+    stats: { movement: '6"', toughness: "5", save: "4+", wounds: "3", leadership: "7+", objectiveControl: "2" },
     defaultWargear: [
       { id: "tyranid-warrior-claws-and-talons", name: "Tyranid Warrior claws and talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
     ],
     wargear: [],
     abilities: [
       {
-        name: "Adaptive Instincts",
-        description: "At the start of the Fight phase, select one of the following:\n• Aggression Imperative: Until the end of the phase, each time a model in this unit makes an attack, re-roll a Hit roll of 1.\n• Bioregeneration: Until the end of the phase, each time a saving throw is made for a model in this unit, re-roll a saving throw of 1.",
+        name: "Adaptive Instincts (Once per turn, per unit)",
+        description: "In the Fight phase, when this unit is selected to fight or when an enemy unit targets this unit, you can select one of the following:\n\n• This unit's melee attacks have +1 S.\n• Or: This unit has +1 T.",
       },
     ],
     ledBy: ["tyranid-prime", "winged-tyranid-prime"],
@@ -423,7 +460,8 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "infantry",
     modelCountOptions: [3, 6],
-    pointsByModelCount: { 3: 65, 6: 130 },
+    pointsByModelCount: { 3: 60, 6: 120 },
+    stats: { movement: '6"', toughness: "5", save: "4+", wounds: "3", leadership: "7+", objectiveControl: "2" },
     defaultWargear: [
       { id: "tw-ranged-devourer", name: "Devourer", image: "", profiles: [{ range: '18"', attacks: "5", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
       { id: "tw-ranged-warrior-claws-and-talons", name: "Tyranid Warrior claws and talons", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
@@ -440,7 +478,7 @@ export const tyranidsUnits: Unit[] = [
         description: "This unit is eligible to shoot and declare a charge in a turn in which it Fell Back.",
       },
     ],
-    ledBy: [],
+    ledBy: ["tyranid-prime", "winged-tyranid-prime"],
   },
 
   {
@@ -450,18 +488,21 @@ export const tyranidsUnits: Unit[] = [
     category: "infantry",
     modelCountOptions: [3, 6],
     points: 80,
-    pointsByModelCount: { 3: 80, 6: 160 },
+    pointsByModelCount: { 3: 80, 6: 170 },
+    stats: { movement: '6"', toughness: "8", save: "3+", wounds: "4", leadership: "8+", objectiveControl: "1" },
     abilities: [
       {
         name: "Guardian Organism",
         description: "While a CHARACTER model is leading this unit, that CHARACTER has the Feel No Pain 5+ ability.",
       },
     ],
-    defaultWargear: [],
-    wargear: [
+    defaultWargear: [
       { id: "scything-talons-and-rending-claws", name: "Scything talons and rending claws", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "5", ap: "-1", damage: "1" }] },
-      { id: "bone-cleaver-lash-whip-and-rending-claws", name: "Bone cleaver, lash whip and rending claws", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2" }] },
-      { id: "crushing-claws-and-rending-claws", name: "Crushing claws and rending claws", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["TWIN-LINKED"] }] },
+    ],
+    // Any number of models can swap their scything talons for one of these.
+    wargear: [
+      { id: "bone-cleaver-lash-whip-and-rending-claws", name: "Bone cleaver, lash whip and rending claws", image: "", countable: true, maxCountByModelCount: { 3: 3, 6: 6 }, maxCountReducedByWargear: ["crushing-claws-and-rending-claws"], profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "2" }] },
+      { id: "crushing-claws-and-rending-claws", name: "Crushing claws and rending claws", image: "", countable: true, maxCountByModelCount: { 3: 3, 6: 6 }, maxCountReducedByWargear: ["bone-cleaver-lash-whip-and-rending-claws"], profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "8", ap: "-2", damage: "2", keywords: ["TWIN-LINKED"] }] },
     ],
     ledBy: ["hive-tyrant","neurotyrant","the-swarmlord"],
   },
@@ -472,16 +513,18 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "infantry",
     modelCountOptions: [3, 6],
-    points: 70,
-    pointsByModelCount: { 3: 70, 6: 140 },
+    points: 55,
+    pointsByModelCount: { 3: 55, 6: 110 },
+    stats: { movement: '6"', toughness: "5", save: "4+", wounds: "3", leadership: "8+", objectiveControl: "1" },
+    coreAbilities: ["STEALTH"],
     defaultWargear: [
       { id: "toxic-lashes", name: "Toxic lashes", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "3", ap: "0", damage: "1", keywords: ["ANTI-INFANTRY 2+"] }] },
     ],
     wargear: [],
     abilities: [
       {
-        name: "Foul Spores",
-        description: "(Aura): While a friendly TYRANIDS unit is within 6\" of this unit, each time a ranged attack targets that unit, models in that unit have the Benefit of Cover against that attack. In addition, while a friendly TYRANIDS unit (excluding MONSTERS) is within 6\" of this unit, models in that unit have the Stealth ability.",
+        name: "Foul Spores (Aura)",
+        description: "Friendly TYRANIDS units within 6\" of this unit have Stealth.",
       },
     ],
     ledBy: [],
@@ -493,12 +536,14 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "infantry",
     modelCountOptions: [3, 6],
-    points: 70,
-    pointsByModelCount: { 3: 70, 6: 140 },
+    points: 55,
+    pointsByModelCount: { 3: 55, 6: 105 },
+    stats: { movement: '10"', toughness: "5", save: "4+", wounds: "3", leadership: "8+", objectiveControl: "1", invulnerableSave: "6+" },
+    coreAbilities: ["FIGHTS FIRST", "INFILTRATORS", "STEALTH"],
     abilities: [
       {
         name: "Pouncing Leap",
-        description: "You can target this unit with the Heroic Intervention Stratagem for 0CP, and can do so even if you have already used that Stratagem on a different unit this phase.",
+        description: "You can target this unit with the Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do:\n\n• That use is -1 CP.\n• That use does not prevent any uses of that stratagem on other units this phase.",
       },
     ],
     defaultWargear: [
@@ -533,7 +578,7 @@ export const tyranidsUnits: Unit[] = [
         description: "While a friendly TYRANIDS unit is within 6\" of this unit, models in that unit have a 6+ invulnerable save.",
       },
     ],
-    ledBy: [],
+    ledBy: ["neurotyrant"],
   },
 
   {
@@ -558,27 +603,29 @@ export const tyranidsUnits: Unit[] = [
     image: "/Warhammerimages/Tyranids/carnifex.png",
     modelCountOptions: [1, 2],
     pointsByModelCount: { 1: 90, 2: 180 },
+    stats: { movement: '8"', toughness: "9", save: "2+", wounds: "8", leadership: "8+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     defaultWargear: [
       { id: "carnifex-extra-scything-talons", name: "Carnifex extra scything talons", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "4+", strength: "9", ap: "-2", damage: "3", keywords: ["EXTRA ATTACKS"] }] },
       { id: "carnifex-scything-talons", name: "Carnifex scything talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "4+", strength: "9", ap: "-2", damage: "3" }] },
       { id: "carnifex-chitinous-claws-and-teeth", name: "Chitinous claws and teeth", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
     ],
     wargear: [
-      { id: "carnifex-deathspitters", name: "Deathspitters with slimer maggots", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '24"', attacks: "6", skill: "4+", strength: "7", ap: "-2", damage: "1" }] },
-      { id: "carnifex-devourers", name: "Devourers with brainleech worms", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '18"', attacks: "12", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
-      { id: "carnifex-heavy-venom-cannon", name: "Heavy venom cannon", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '36"', attacks: "D3", skill: "4+", strength: "9", ap: "-2", damage: "3", keywords: ["BLAST"] }] },
-      { id: "carnifex-stranglethorn-cannon", name: "Stranglethorn cannon", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '36"', attacks: "D6+1", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST"] }] },
-      { id: "carnifex-crushing-claws", name: "Carnifex crushing claws", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
-      { id: "carnifex-deathspitters-scything", name: "Deathspitters with slimer maggots", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '24"', attacks: "6", skill: "4+", strength: "7", ap: "-2", damage: "1" }] },
-      { id: "carnifex-devourers-scything", name: "Devourers with brainleech worms", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '18"', attacks: "12", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
-      { id: "carnifex-crushing-claws-scything", name: "Carnifex crushing claws", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "carnifex-deathspitters", name: "Deathspitters with slimer maggots", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-devourers", "carnifex-heavy-venom-cannon", "carnifex-stranglethorn-cannon", "carnifex-crushing-claws"], profiles: [{ range: '24"', attacks: "6", skill: "4+", strength: "7", ap: "-2", damage: "1" }] },
+      { id: "carnifex-devourers", name: "Devourers with brainleech worms", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters", "carnifex-heavy-venom-cannon", "carnifex-stranglethorn-cannon", "carnifex-crushing-claws"], profiles: [{ range: '18"', attacks: "12", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
+      { id: "carnifex-heavy-venom-cannon", name: "Heavy venom cannon", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters", "carnifex-devourers", "carnifex-stranglethorn-cannon", "carnifex-crushing-claws"], profiles: [{ range: '36"', attacks: "D3", skill: "4+", strength: "9", ap: "-2", damage: "3", keywords: ["BLAST"] }] },
+      { id: "carnifex-stranglethorn-cannon", name: "Stranglethorn cannon", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters", "carnifex-devourers", "carnifex-heavy-venom-cannon", "carnifex-crushing-claws"], profiles: [{ range: '36"', attacks: "D6+1", skill: "4+", strength: "7", ap: "-1", damage: "2", keywords: ["BLAST"] }] },
+      { id: "carnifex-crushing-claws", name: "Carnifex crushing claws", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters", "carnifex-devourers", "carnifex-heavy-venom-cannon", "carnifex-stranglethorn-cannon"], profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
+      { id: "carnifex-deathspitters-scything", name: "Deathspitters with slimer maggots", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-devourers-scything", "carnifex-crushing-claws-scything"], profiles: [{ range: '24"', attacks: "6", skill: "4+", strength: "7", ap: "-2", damage: "1" }] },
+      { id: "carnifex-devourers-scything", name: "Devourers with brainleech worms", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters-scything", "carnifex-crushing-claws-scything"], profiles: [{ range: '18"', attacks: "12", skill: "4+", strength: "6", ap: "0", damage: "1" }] },
+      { id: "carnifex-crushing-claws-scything", name: "Carnifex crushing claws", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, maxCountReducedByWargear: ["carnifex-deathspitters-scything", "carnifex-devourers-scything"], profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "12", ap: "-3", damage: "D6+1" }] },
       { id: "carnifex-bio-plasma", name: "Bio-plasma", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '12"', attacks: "D3", skill: "4+", strength: "7", ap: "-2", damage: "1", keywords: ["ASSAULT", "BLAST"] }] },
       { id: "carnifex-spine-banks", name: "Spine banks", image: "", countable: true, maxCountByModelCount: { 1: 1, 2: 2 }, profiles: [{ range: '6"', attacks: "5", skill: "4+", strength: "5", ap: "0", damage: "1", keywords: ["ASSAULT"] }] },
     ],
     abilities: [
       {
         name: "Blistering Assault",
-        description: "Each time an enemy unit is selected to shoot, after that unit has shot, if any models from this unit lost one or more wounds as a result of those attacks, this unit can make a Blistering Assault move. If it does, roll one D6, adding 2 to the result: each model in this unit can be moved a distance in inches up to the result, but this unit must finish that move as close as possible to the closest enemy unit. When doing so, those models can be moved within Engagement Range of that enemy unit. Each unit can only make one Blistering Assault move per phase.",
+        description: "In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit lost a wound as a result of those attacks, this unit can make a surge move of up to D6+2\".",
       },
     ],
     ledBy: ["old-one-eye"],
@@ -602,7 +649,10 @@ export const tyranidsUnits: Unit[] = [
     name: "Exocrine",
     faction: "tyranids",
     category: "monster",
-    points: 140,
+    points: 135,
+    laterUnitsPoints: { fromUnit: 3, points: 145 },
+    stats: { movement: '8"', toughness: "10", save: "3+", wounds: "14", leadership: "8+", objectiveControl: "4" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
       { id: "bio-plasmic-cannon", name: "Bio-plasmic cannon", image: "", profiles: [{ range: '36"', attacks: "D6+3", skill: "3+", strength: "9", ap: "-3", damage: "3", keywords: ["BLAST", "HEAVY"] }] },
       { id: "powerful-limbs", name: "Powerful limbs", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "7", ap: "0", damage: "2" }] },
@@ -626,7 +676,9 @@ export const tyranidsUnits: Unit[] = [
     name: "Harpy",
     faction: "tyranids",
     category: "monster",
-    points: 215,
+    points: 185,
+    stats: { movement: "-", toughness: "9", save: "3+", wounds: "12", leadership: "8+", objectiveControl: "-" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
       { id: "harpy-stinger-salvoes", name: "Stinger salvoes", image: "", profiles: [{ range: '24"', attacks: "8", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
       { id: "harpy-scything-wings", name: "Scything wings", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "7", ap: "-1", damage: "2" }] },
@@ -638,10 +690,11 @@ export const tyranidsUnits: Unit[] = [
     wargearGroups: [
       ["harpy-twin-heavy-venom-cannon", "harpy-twin-stranglethorn-cannon"],
     ],
+    defaultSelectedWargear: ["harpy-twin-stranglethorn-cannon"],
     abilities: [
       {
         name: "Spore Mine Cysts",
-        description: "Each time this model ends a Normal move, you can select one of the following:\n• Select one enemy unit it moved over during that move and roll six D6: for each 3+, that unit suffers 1 mortal wound.\n• Add one new SPORE MINES unit containing D3 models to your army and set it up anywhere on the battlefield that is wholly within 6\" of this model and more than 9\" horizontally away from all enemy units. You cannot select this option for more than one model per turn.",
+        description: "At the end of your opponent’s Fight phase, you can do one of the following:\n• Select one visible enemy unit (excluding Lone Operative units) within 24\" of this unit and roll six D6 for that unit: for each 3+, that unit suffers 1 mortal wound.\n• Add a new SPORE MINES unit containing D3 models to your army and set it up anywhere on the battlefield that is within 6\" of this model and more than 8\" horizontally away from all enemy units. You cannot select this option for more than one model per turn.",
       },
       {
         name: "Damaged: 1-4 Wounds Remaining",
@@ -657,6 +710,9 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "monster",
     points: 125,
+    laterUnitsPoints: { fromUnit: 3, points: 135 },
+    stats: { movement: '8"', toughness: "11", save: "3+", wounds: "14", leadership: "8+", objectiveControl: "4" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     defaultWargear: [
       { id: "haruspex-grasping-tongue", name: "Grasping tongue", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "6", ap: "-2", damage: "D6+1", keywords: ["PRECISION"] }] },
       { id: "haruspex-ravenous-maw", name: "Ravenous maw", image: "", profiles: [{ range: "Melee", attacks: "14", skill: "3+", strength: "7", ap: "-1", damage: "2" }] },
@@ -708,7 +764,10 @@ export const tyranidsUnits: Unit[] = [
     name: "Maleceptor",
     faction: "tyranids",
     category: "monster",
-    points: 170,
+    points: 180,
+    laterUnitsPoints: { fromUnit: 3, points: 190 },
+    stats: { movement: '8"', toughness: "11", save: "3+", wounds: "14", leadership: "7+", objectiveControl: "4", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     abilities: [
       {
         name: "Encephalic Diffusion (Aura, Psychic)",
@@ -748,7 +807,9 @@ export const tyranidsUnits: Unit[] = [
     name: "Mawloc",
     faction: "tyranids",
     category: "monster",
-    points: 135,
+    points: 130,
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "14", leadership: "8+", objectiveControl: "4" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
       { id: "distensible-jaw", name: "Distensible jaw", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "3+", strength: "5", ap: "0", damage: "3", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "EXTRA ATTACKS"] }] },
       { id: "mawloc-scything-talons", name: "Mawloc scything talons", image: "", profiles: [{ range: "Melee", attacks: "16", skill: "3+", strength: "8", ap: "-2", damage: "1" }] },
@@ -759,6 +820,10 @@ export const tyranidsUnits: Unit[] = [
         name: "Terror From The Deep",
         description: "Each time this model is set up on the battlefield using the Deep Strike ability, roll one D6 for each enemy unit within 12\" of this model: on a 2-4, that unit suffers D3 mortal wounds; on a 5+, that unit suffers 3 mortal wounds and must take a Battle-shock test.",
       },
+      {
+        name: "Damaged: 1-5 Wounds Remaining",
+        description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
     ],
     ledBy: [],
   },
@@ -768,7 +833,10 @@ export const tyranidsUnits: Unit[] = [
     name: "Norn Assimilator",
     faction: "tyranids",
     category: "monster",
-    points: 275,
+    points: 250,
+    laterUnitsPoints: { fromUnit: 2, points: 270 },
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "16", leadership: "7+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     defaultWargear: [
       { id: "norn-toxinjector-harpoon-ranged", name: "Toxinjector Harpoon", image: "", profiles: [{ range: '12"', attacks: "2", skill: "2+", strength: "12", ap: "-3", damage: "D6+1", keywords: ["HARPOONED"] }] },
       { id: "norn-monstrous-scything-talons", name: "Monstrous scything talons", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "9", ap: "-2", damage: "3" }] },
@@ -778,11 +846,11 @@ export const tyranidsUnits: Unit[] = [
     abilities: [
       {
         name: "Harpooned",
-        description: "After the bearer has shot with this weapon, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Until the end of the turn, each time the bearer selects that unit as a target of a charge, add 2 to the Charge roll.",
+        description: "When this unit declares a charge, if an enemy MONSTER/VEHICLE unit is within 12\" of this unit and was hit by an attack made by this weapon this turn, you can use this ability. If you do:\n\n• This unit has +2 to charge rolls until the end of the phase.\n• This unit must end that charge move engaged with that MONSTER/VEHICLE unit.",
       },
       {
         name: "Singular Purpose",
-        description: "At the start of the first battle round, select one of the following: Select one enemy unit. Until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the Hit roll and you can re-roll the Wound roll. Select one objective marker. Until the end of the battle, while this model is within range of that objective marker, it has the Feel No Pain 5+ ability and an Objective Control characteristic of 15.",
+        description: "At the start of the first battle round, select one of the following:\n• Select one enemy unit. Until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the Hit roll and you can re-roll the Wound roll.\n• Select one objective marker. Until the end of the battle, while this model is within range of that objective marker, it has the Feel No Pain 5+ ability and an Objective Control characteristic of 15.",
       },
       {
         name: "Harpoon Barbs",
@@ -801,7 +869,10 @@ export const tyranidsUnits: Unit[] = [
     name: "Norn Emissary",
     faction: "tyranids",
     category: "monster",
-    points: 260,
+    points: 250,
+    laterUnitsPoints: { fromUnit: 2, points: 270 },
+    stats: { movement: '10"', toughness: "11", save: "2+", wounds: "16", leadership: "7+", objectiveControl: "5", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     defaultWargear: [
       { id: "psychic-tendril-neuroparasite", name: "► Psychic Tendril – neuroparasite", image: "", profiles: [{ range: '18"', attacks: "2", skill: "2+", strength: "8", ap: "-2", damage: "D3", keywords: ["PRECISION", "PSYCHIC"] }] },
       { id: "psychic-tendril-neuroblast", name: "► Psychic Tendril – neuroblast", image: "", profiles: [{ range: '18"', attacks: "2D6", skill: "2+", strength: "6", ap: "-2", damage: "1", keywords: ["BLAST", "PSYCHIC"] }] },
@@ -813,7 +884,7 @@ export const tyranidsUnits: Unit[] = [
     abilities: [
       {
         name: "Singular Purpose",
-        description: "At the start of the first battle round, select one of the following: Select one enemy unit. Until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the Hit roll and you can re-roll the Wound roll. Select one objective marker. Until the end of the battle, while this model is within range of that objective marker, it has the Feel No Pain 5+ ability and an Objective Control characteristic of 15.",
+        description: "At the start of the first battle round, select one of the following:\n• Select one enemy unit. Until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the Hit roll and you can re-roll the Wound roll.\n• Select one objective marker. Until the end of the battle, while this model is within range of that objective marker, it has the Feel No Pain 5+ ability and an Objective Control characteristic of 15.",
       },
       {
         name: "Unnatural Resilience",
@@ -834,6 +905,8 @@ export const tyranidsUnits: Unit[] = [
     category: "monster",
     modelCountOptions: [1],
     pointsByModelCount: { 1: 110 },
+    stats: { movement: '12"', toughness: "9", save: "3+", wounds: "10", leadership: "8+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE 1", "FEEL NO PAIN 5+"],
     defaultWargear: [
       { id: "psychoclastic-torrent", name: "Psychoclastic torrent", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
       { id: "talons-and-betentacled-maw", name: "Talons and betentacled maw", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "6", ap: "-2", damage: "2", keywords: ["ANTI-PSYKER 4+", "DEVASTATING WOUNDS"] }] },
@@ -860,6 +933,9 @@ export const tyranidsUnits: Unit[] = [
     image: "/Warhammerimages/Tyranids/Screamer killer.png",
     imageCredit: "Painted by Alana K.A",
     points: 125,
+    laterUnitsPoints: { fromUnit: 3, points: 135 },
+    stats: { movement: '8"', toughness: "9", save: "2+", wounds: "10", leadership: "8+", objectiveControl: "3" },
+    coreAbilities: ["DEADLY DEMISE 1"],
     defaultWargear: [
       { id: "bio-plasmic-scream", name: "Bio-plasmic scream", image: "", profiles: [{ range: '18"', attacks: "D6+3", skill: "4+", strength: "8", ap: "-2", damage: "1", keywords: ["ASSAULT", "BLAST"] }] },
       { id: "screamer-killer-talons", name: "Screamer-killer talons", image: "", profiles: [{ range: "Melee", attacks: "10", skill: "3+", strength: "10", ap: "-2", damage: "3" }] },
@@ -907,7 +983,9 @@ export const tyranidsUnits: Unit[] = [
     name: "Toxicrene",
     faction: "tyranids",
     category: "monster",
-    points: 150,
+    points: 120,
+    stats: { movement: '8"', toughness: "11", save: "3+", wounds: "14", leadership: "8+", objectiveControl: "4" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     abilities: [
       {
         name: "Grasping Tendrils",
@@ -938,7 +1016,9 @@ export const tyranidsUnits: Unit[] = [
     name: "Trygon",
     faction: "tyranids",
     category: "monster",
-    points: 140,
+    points: 135,
+    stats: { movement: '10"', toughness: "10", save: "3+", wounds: "14", leadership: "8+", objectiveControl: "4" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
       { id: "bio-electric-pulse", name: "Bio-electric pulse", image: "", profiles: [{ range: '12"', attacks: "6", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["SUSTAINED HITS 2"] }] },
       { id: "trygon-scything-talons", name: "Trygon scything talons", image: "", profiles: [{ range: "Melee", attacks: "12", skill: "3+", strength: "9", ap: "-2", damage: "3" }] },
@@ -962,11 +1042,18 @@ export const tyranidsUnits: Unit[] = [
     name: "Tyrannofex",
     faction: "tyranids",
     category: "monster",
-    points: 200,
+    points: 170,
+    laterUnitsPoints: { fromUnit: 3, points: 180 },
+    stats: { movement: '9"', toughness: "12", save: "2+", wounds: "16", leadership: "8+", objectiveControl: "5" },
+    coreAbilities: ["DEADLY DEMISE D6"],
     abilities: [
       {
         name: "Resilient Organism",
         description: "Once per battle, when an attack is allocated to this model, you can change the Damage characteristic of that attack to 0.",
+      },
+      {
+        name: "Damaged: 1-5 Wounds Remaining",
+        description: "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       },
     ],
     defaultWargear: [
@@ -974,10 +1061,11 @@ export const tyranidsUnits: Unit[] = [
       { id: "powerful-limbs", name: "Powerful limbs", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "8", ap: "0", damage: "2" }] },
     ],
     wargearGroups: [["fleshborer-hive", "acid-spray", "rupture-cannon"]],
+    defaultSelectedWargear: ["fleshborer-hive"],
     wargear: [
       { id: "fleshborer-hive", name: "Fleshborer hive", image: "", profiles: [{ range: '24"', attacks: "20", skill: "3+", strength: "5", ap: "0", damage: "1", keywords: ["HEAVY", "SUSTAINED HITS 1", "TWIN-LINKED"] }] },
-      { id: "acid-spray", name: "Acid spray", image: "", profiles: [{ range: '18"', attacks: "D6+6", skill: "N/A", strength: "6", ap: "-2", damage: "2", keywords: ["TORRENT"] }] },
-      { id: "rupture-cannon", name: "Rupture cannon", image: "", profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "18", ap: "-4", damage: "D6+6", keywords: ["HEAVY"] }] },
+      { id: "acid-spray", name: "Acid spray", image: "", points: 10, profiles: [{ range: '18"', attacks: "D6+6", skill: "N/A", strength: "6", ap: "-2", damage: "2", keywords: ["TORRENT"] }] },
+      { id: "rupture-cannon", name: "Rupture cannon", image: "", points: 20, profiles: [{ range: '48"', attacks: "2", skill: "3+", strength: "18", ap: "-4", damage: "D6+6", keywords: ["HEAVY"] }] },
     ],
     ledBy: [],
   },
@@ -988,6 +1076,9 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "monster",
     points: 610,
+    laterUnitsPoints: { fromUnit: 2, points: 660 },
+    stats: { movement: '14"', toughness: "10", save: "3+", wounds: "30", leadership: "8+", objectiveControl: "0" },
+    coreAbilities: ["DEADLY DEMISE 2D6", "HOVER"],
     transportCapacity: 20,
     monsterTransportCapacity: 1,
     defaultWargear: [
@@ -1014,6 +1105,9 @@ export const tyranidsUnits: Unit[] = [
     faction: "tyranids",
     category: "monster",
     points: 810,
+    laterUnitsPoints: { fromUnit: 2, points: 910 },
+    stats: { movement: '12"', toughness: "14", save: "2+", wounds: "30", leadership: "8+", objectiveControl: "12", invulnerableSave: "5+" },
+    coreAbilities: ["DEADLY DEMISE 2D6"],
     transportCapacity: 20,
     defaultWargear: [
       { id: "hierophant-bio-plasma-torrent", name: "Bio-plasma torrent", image: "", profiles: [{ range: '12"', attacks: "3D6", skill: "N/A", strength: "7", ap: "-2", damage: "1", keywords: ["ASSAULT", "TORRENT"] }] },

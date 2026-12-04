@@ -306,7 +306,7 @@ export function DefenceEditor({
                 </label>
             </div>
 
-            <h3 className="whk-subtitle">Keywords <small>(for Anti-X)</small></h3>
+            <h3 className="whk-subtitle">Keywords <small>(for Anti-X and conditional keywords)</small></h3>
             <div className="whk-chip-row">
                 {TARGET_KEYWORDS.map((keyword) => {
                     const active = target.keywords.includes(keyword);

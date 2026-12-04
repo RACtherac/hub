@@ -280,7 +280,9 @@ export const chaosDaemonsUnits: Unit[] = [
     faction: "chaos-daemons",
     category: "battleline",
     modelCountOptions: [10],
-    pointsByModelCount: { 10: 110 },
+    pointsByModelCount: { 10: 115 },
+    stats: { movement: '5"', toughness: "5", save: "7+", wounds: "2", leadership: "7+", objectiveControl: "2", invulnerableSave: "5+" },
+    coreAbilities: ["DEEP STRIKE"],
     defaultWargear: [
       { id: "plaguesword", name: "Plaguesword", image: "", profiles: [{ range: "Melee", attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
@@ -305,7 +307,7 @@ export const chaosDaemonsUnits: Unit[] = [
     abilities: [
       {
         name: "Infected Outbreak",
-        description: "If you control an objective marker at the end of your Command phase and this unit is within range of that objective marker, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn.",
+        description: "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase.",
       },
     ],
     ledBy: ["epidemius","poxbringer","sloppity-bilepiper","spoilpox-scrivener"],

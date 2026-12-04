@@ -6,6 +6,8 @@ export const drukhariCharacters: Character[] = [
     id: "archon",
     name: "Archon",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "3", save: "4+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "2+", invulnerableNote: "See Shadowfield ability" },
+    coreAbilities: ["LEADER"],
     image: "",
     points: 80,
     modelCountOptions: [1],
@@ -20,7 +22,6 @@ export const drukhariCharacters: Character[] = [
       { id: "archon-soul-trap", name: "Soul trap", image: "", wargearGroup: "archon-ranged", note: "Soul Trap: Add 1 to the Attacks and Strength characteristics of the bearer's melee weapons. The first time the bearer makes a melee attack that destroys an enemy model, after all the bearer's attacks have been resolved, until the end of the battle, add an additional 1 to the Attacks and Strength characteristics of the bearer's melee weapons." },
       { id: "archon-agoniser", name: "Agoniser", image: "", wargearGroup: "archon-melee", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+"] }] },
       { id: "archon-master-crafted-power-weapon", name: "Master-crafted power weapon", image: "", wargearGroup: "archon-melee", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "4", ap: "-2", damage: "2" }] },
-      { id: "archon-shadowfield", name: "Shadowfield", image: "", note: "Shadowfield: You cannot re-roll invulnerable saving throws made for the bearer. The first time an invulnerable saving throw made for the bearer is failed, until the end of the battle, the bearer has no invulnerable save." },
     ],
     wargearGroups: [
       ["archon-splinter-pistol", "archon-blast-pistol", "archon-soul-trap"],
@@ -39,6 +40,10 @@ export const drukhariCharacters: Character[] = [
         name: "Devious Mastermind",
         description: "Once per battle round, one model from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP.",
       },
+      {
+        name: "Shadowfield",
+        description: "While this model has an invulnerable save, this unit cannot re-roll save rolls. When this model loses a wound (excluding from mortal wounds), this model has no invulnerable save until the end of the battle.",
+      },
     ],
   },
 
@@ -46,20 +51,45 @@ export const drukhariCharacters: Character[] = [
     id: "death-jester",
     name: "Death Jester",
     faction: "drukhari",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LONE OPERATIVE"],
     image: "",
-    points: 90,
+    points: 65,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 65 },
     canAttachTo: [],
+    maxPerArmy: 1,
     defaultWargear: [
-      { id: "shrieker-cannon", name: "Shrieker cannon", image: "", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "7", ap: "-2", damage: "2", keywords: ["ASSAULT"] }] },
-      { id: "jester-s-blade", name: "Jester's blade", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "shrieker-cannon", name: "Shrieker cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "2+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "jester-s-blade", name: "Jester's blade", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "4", ap: "0", damage: "1" }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Travelling Players",
+        description: "Unless otherwise stated, you cannot include more than one of this model in your army.",
+      },
+      {
+        name: "Death is Not Enough",
+        description: "In your Shooting phase, after this model has shot, select one enemy unit (excluding MONSTERS and VEHICLES) hit by one or more of those attacks. That enemy unit must take a Battle-shock test. If one or more of those attacks destroyed a model in that enemy unit, subtract 1 from that test.",
+      },
+      {
+        name: "Cruel Amusement",
+        description: "In your Shooting phase, each time this model is selected to shoot, select one of the abilities below. Until the end of the phase, this model's shrieker cannon has that ability: [IGNORES COVER]; [PRECISION]; [SUSTAINED HITS 3].",
+      },
+      {
+        name: "Flip Belt",
+        description: "Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move.",
+      },
+    ],
   },
 
   {
     id: "drazhar",
     name: "Drazhar",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "3", save: "2+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     image: "",
     points: 85,
     modelCountOptions: [1],
@@ -90,6 +120,8 @@ export const drukhariCharacters: Character[] = [
     id: "khaarseth",
     name: "Khaarseth",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER", 'SCOUTS 7"'],
     image: "",
     points: 80,
     modelCountOptions: [1],
@@ -116,6 +148,8 @@ export const drukhariCharacters: Character[] = [
     id: "prince-yriel",
     name: "Prince Yriel",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "3", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER", 'SCOUTS 7"'],
     image: "",
     points: 95,
     modelCountOptions: [1],
@@ -143,8 +177,12 @@ export const drukhariCharacters: Character[] = [
     id: "haemonculus",
     name: "Haemonculus",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "4", save: "5+", wounds: "5", leadership: "7+", objectiveControl: "1", invulnerableSave: "6+" },
+    coreAbilities: ["FEEL NO PAIN 5+", "LEADER"],
     image: "",
-    points: 60,
+    points: 50,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 50 },
     canAttachTo: ["wracks"],
     defaultWargear: [
       { id: "stinger-pistol", name: "Stinger pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "2", ap: "-1", damage: "D3", keywords: ["ANTI-INFANTRY 2+", "PISTOL", "PRECISION"] }] },
@@ -171,8 +209,12 @@ export const drukhariCharacters: Character[] = [
     id: "lelith-hesperax",
     name: "Lelith Hesperax",
     faction: "drukhari",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["FIGHTS FIRST", "LEADER"],
     image: "",
-    points: 85,
+    points: 80,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 80 },
     canAttachTo: ["wyches"],
     defaultWargear: [
       { id: "lelith-s-blades", name: "Lelith's blades", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "PRECISION", "SUSTAINED HITS 2"] }] },
@@ -198,8 +240,12 @@ export const drukhariCharacters: Character[] = [
     id: "lady-malys",
     name: "Lady Malys",
     faction: "drukhari",
+    stats: { movement: '7"', toughness: "3", save: "4+", wounds: "5", leadership: "6+", objectiveControl: "2", invulnerableSave: "4+" },
+    coreAbilities: ["FEEL NO PAIN 5+", "LEADER"],
     image: "",
     points: 100,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 100 },
     canAttachTo: ["hand-of-the-archon", "incubi", "kabalite-warriors"],
     defaultWargear: [
       { id: "lady-s-blade", name: "Lady's Blade", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-3", damage: "3", keywords: ["DEVASTATING WOUNDS", "HAZARDOUS"] }] },
@@ -216,7 +262,7 @@ export const drukhariCharacters: Character[] = [
       },
       {
         name: "Mind Like a Steel Trap (Aura)",
-        description: "Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.",
+        description: "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a Stratagem, you can use this ability. If you do, increase the CP cost of that use of that Stratagem by 1CP.",
       },
     ],
     wargear: [],
@@ -226,15 +272,41 @@ export const drukhariCharacters: Character[] = [
     id: "shadowseer",
     name: "Shadowseer",
     faction: "drukhari",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER", "STEALTH"],
     image: "",
-    points: 60,
-    canAttachTo: [],
+    points: 50,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 50 },
+    canAttachTo: ["troupe"],
+    maxPerArmy: 1,
     defaultWargear: [
-      { id: "shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "miststave", name: "Miststave", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
+      { id: "shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL"] }] },
+      { id: "miststave", name: "Miststave", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
     ],
     wargear: [
-      { id: "neuro-disruptor", name: "Neuro disruptor", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "6", ap: "-3", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "neuro-disruptor", name: "Neuro disruptor", image: "", wargearGroup: "shadowseer-pistol", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "4", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "ASSAULT", "PISTOL"] }] },
+    ],
+    wargearGroups: [
+      ["shuriken-pistol", "neuro-disruptor"],
+    ],
+    abilities: [
+      {
+        name: "Travelling Players",
+        description: "Unless otherwise stated, you cannot include more than one of this model in your army.",
+      },
+      {
+        name: "Fog of Dreams (Psychic)",
+        description: "While this model is leading a unit, that unit can only be selected as the target of a ranged attack if the attacking model is within 18\".",
+      },
+      {
+        name: "Treacherous Illusion (Psychic)",
+        description: "Melee weapons equipped by enemy models have the [HAZARDOUS] ability while targeting this model's unit.",
+      },
+      {
+        name: "Flip Belt",
+        description: "Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move.",
+      },
     ],
   },
 
@@ -242,19 +314,43 @@ export const drukhariCharacters: Character[] = [
     id: "solitaire",
     name: "Solitaire",
     faction: "drukhari",
+    stats: { movement: '12"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["FIGHTS FIRST", "LONE OPERATIVE", "STEALTH"],
     image: "",
-    points: 115,
+    points: 105,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 105 },
     canAttachTo: [],
     defaultWargear: [
-      { id: "solitaire-weapons", name: "Solitaire weapons", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "5", ap: "-2", damage: "2" }] },
+      { id: "solitaire-weapons", name: "Solitaire weapons", image: "", profiles: [{ range: "Melee", attacks: "9", skill: "2+", strength: "6", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Path of Damnation",
+        description: "This model cannot be your WARLORD.",
+      },
+      {
+        name: "Blitz",
+        description: "Once per battle, in your Movement phase, before this model makes a Normal move, it can use this ability. If it does, until the end of the turn, add 2D6\" to this model's Move characteristic and add 3 to the Attacks characteristic of this model's Solitaire weapons.",
+      },
+      {
+        name: "Blur of Movement",
+        description: "This model is eligible to declare a charge in a turn in which it Advanced.",
+      },
+      {
+        name: "Flip Belt",
+        description: "Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move.",
+      },
+    ],
   },
 
   {
     id: "succubus",
     name: "Succubus",
     faction: "drukhari",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "4", leadership: "7+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     image: "",
     points: 50,
     modelCountOptions: [1],
@@ -263,13 +359,7 @@ export const drukhariCharacters: Character[] = [
     defaultWargear: [
       { id: "succubus-archite-glaive-and-agoniser", name: "Archite glaive and agoniser", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "3", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 3+", "PRECISION"] }] },
     ],
-    wargear: [
-      { id: "succubus-blast-pistol", name: "Blast pistol", image: "", profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "8", ap: "-4", damage: "D3", keywords: ["MELTA 2", "PISTOL"] }] },
-      { id: "succubus-splinter-pistol", name: "Splinter pistol", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "2", ap: "0", damage: "1", keywords: ["PISTOL", "RAPID FIRE 1"] }] },
-    ],
-    wargearGroups: [
-      ["succubus-blast-pistol", "succubus-splinter-pistol"],
-    ],
+    wargear: [],
     abilities: [
       {
         name: "Lithe Agility (Pain)",
@@ -290,16 +380,44 @@ export const drukhariCharacters: Character[] = [
     id: "troupe-master",
     name: "Troupe Master",
     faction: "drukhari",
+    stats: { movement: '8"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     image: "",
     points: 75,
-    canAttachTo: [],
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 75 },
+    canAttachTo: ["troupe"],
+    maxPerArmy: 1,
     defaultWargear: [
-      { id: "shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "troupe-master-s-blade", name: "Troupe Master's blade", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "-2", damage: "1" }] },
+      { id: "shuriken-pistol", name: "Shuriken pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL"] }] },
+      { id: "troupe-master-s-blade", name: "Troupe Master's blade", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "5", ap: "-2", damage: "2", keywords: ["DEVASTATING WOUNDS"] }] },
     ],
     wargear: [
-      { id: "fusion-pistol", name: "Fusion pistol", image: "", profiles: [{ range: '6"', attacks: "1", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 3", "PISTOL"] }] },
-      { id: "neuro-disruptor", name: "Neuro disruptor", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "6", ap: "-3", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "fusion-pistol", name: "Fusion pistol", image: "", wargearGroup: "troupe-master-pistol", profiles: [{ range: '6"', attacks: "1", skill: "2+", strength: "8", ap: "-4", damage: "D6", keywords: ["ASSAULT", "MELTA 2", "PISTOL"] }] },
+      { id: "neuro-disruptor", name: "Neuro disruptor", image: "", wargearGroup: "troupe-master-pistol", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "4", ap: "-2", damage: "1", keywords: ["ANTI-INFANTRY 2+", "ASSAULT", "PISTOL"] }] },
+      { id: "harlequin-s-special-weapon", name: "Harlequin's special weapon", image: "", wargearGroup: "troupe-master-melee", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "4", ap: "-1", damage: "2", keywords: ["DEVASTATING WOUNDS"] }] },
+    ],
+    wargearGroups: [
+      ["shuriken-pistol", "fusion-pistol", "neuro-disruptor"],
+      ["troupe-master-s-blade", "harlequin-s-special-weapon"],
+    ],
+    abilities: [
+      {
+        name: "Travelling Players",
+        description: "Unless otherwise stated, you cannot include more than one of this model in your army.",
+      },
+      {
+        name: "Choreographer of War",
+        description: "While this model is leading a unit, each time a model in that unit makes a Pile-in or Consolidation move, it can move up to 6\" instead of up to 3\". In addition, it does not need to end that move closer to the closest enemy model, provided it ends it as close as possible to the closest enemy unit.",
+      },
+      {
+        name: "Cegorach's Favour",
+        description: "Each time this model makes a melee attack, you can re-roll a Hit roll of 1 and add 1 to the Wound roll.",
+      },
+      {
+        name: "Flip Belt",
+        description: "Each time the bearer's unit makes a Normal, Advance, Fall Back or Charge move, ignore any vertical distance when determining the total distance the bearer can be moved during that move.",
+      },
     ],
   },
 

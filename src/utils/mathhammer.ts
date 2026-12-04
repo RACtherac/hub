@@ -1,3 +1,5 @@
+import { conditionMet, splitCondition } from "./keywordCondition";
+
 // =====================================
 // Mathhammer
 // =====================================
@@ -209,7 +211,9 @@ export interface WeaponRules {
     lethalHits: boolean;
     devastatingWounds: boolean;
     twinLinked: boolean;
-    blast: boolean;
+    // Extra attacks per five target models from [BLAST X] and [CLEAVE X] (0 = none)
+    blast: number;
+    cleave: number;
     heavy: boolean;
     lance: boolean;
     ignoresCover: boolean;
@@ -219,13 +223,14 @@ export interface WeaponRules {
     anti: { keyword: string; on: number }[];
 }
 
-export function parseKeywords(keywords: string[]): WeaponRules {
+export function parseKeywords(keywords: string[], targetKeywords: string[] = []): WeaponRules {
     const rules: WeaponRules = {
         torrent: false,
         lethalHits: false,
         devastatingWounds: false,
         twinLinked: false,
-        blast: false,
+        blast: 0,
+        cleave: 0,
         heavy: false,
         lance: false,
         ignoresCover: false,
@@ -236,16 +241,21 @@ export function parseKeywords(keywords: string[]): WeaponRules {
     };
 
     keywords.forEach((raw) => {
-        const keyword = raw.trim().toUpperCase();
+        const { base, condition } = splitCondition(raw);
+        if (!conditionMet(condition, targetKeywords)) return;
+        const keyword = base.toUpperCase();
 
         if (keyword === "TORRENT") rules.torrent = true;
         else if (keyword === "LETHAL HITS") rules.lethalHits = true;
         else if (keyword === "DEVASTATING WOUNDS") rules.devastatingWounds = true;
         else if (keyword === "TWIN-LINKED") rules.twinLinked = true;
-        else if (keyword === "BLAST") rules.blast = true;
+        else if (keyword === "BLAST") rules.blast = 1;
         else if (keyword === "HEAVY") rules.heavy = true;
         else if (keyword === "LANCE") rules.lance = true;
         else if (keyword === "IGNORES COVER") rules.ignoresCover = true;
+
+        const perFive = keyword.match(/^(BLAST|CLEAVE) (\d+)$/);
+        if (perFive) rules[perFive[1] === "BLAST" ? "blast" : "cleave"] = Number(perFive[2]);
 
         const valued = keyword.match(/^(SUSTAINED HITS|RAPID FIRE|MELTA) (\S+)$/);
         if (valued) {
@@ -300,7 +310,7 @@ interface ProfileOutcome {
 
 function evaluateProfile(profile: AttackProfile, target: Target, situation: Situation): ProfileOutcome {
     const name = profile.name || "Weapon";
-    const rules = parseKeywords(profile.keywords);
+    const rules = parseKeywords(profile.keywords, target.keywords);
 
     const models = Math.max(0, Math.floor(profile.models));
     const skill = parseSkill(profile.skill, name);
@@ -309,7 +319,10 @@ function evaluateProfile(profile: AttackProfile, target: Target, situation: Situ
 
     // ---- Attacks --------------------------------------------------------
     let attacksPerModel = requireDice(profile.attacks, "attacks", name);
-    if (rules.blast) attacksPerModel = convolve(attacksPerModel, pointMass(Math.floor(target.models / 5)));
+    // BLAST X and CLEAVE X: +X attacks for every five models in the target unit.
+    // The calculator always attacks one target, so CLEAVE's single-target condition holds.
+    const perFiveBonus = (rules.blast + rules.cleave) * Math.floor(target.models / 5);
+    if (perFiveBonus > 0) attacksPerModel = convolve(attacksPerModel, pointMass(perFiveBonus));
     if (situation.halfRange) attacksPerModel = convolve(attacksPerModel, rules.rapidFire);
     const attacks = convolvePower(attacksPerModel, models);
 

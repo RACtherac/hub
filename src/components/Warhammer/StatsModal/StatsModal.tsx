@@ -1,5 +1,9 @@
 import React from "react";
 import "./stats-modal.css";
+import WeaponKeyword from "../WeaponKeyword/WeaponKeyword";
+import KeywordText from "../WeaponKeyword/KeywordText";
+import StatBlock from "../StatLine/StatBlock";
+import { hasStatline } from "../StatLine/hasStatline";
 import type { Unit, Character, WargearOption } from "../../../types/warhammer";
 
 interface Props {
@@ -89,7 +93,7 @@ function WeaponRows({ weapons, selected }: { weapons: WargearOption[]; selected?
             <td style={TD_STYLE}>{p.ap}</td>
             <td style={TD_STYLE}>{p.damage}</td>
             <td style={{ ...TD_STYLE, textAlign: "left" }}>
-              {p.keywords?.map((k) => <span key={k} style={KEYWORD_STYLE}>{k}</span>)}
+              {p.keywords?.map((k) => <WeaponKeyword key={k} keyword={k} style={KEYWORD_STYLE} />)}
             </td>
           </tr>
         ))
@@ -113,11 +117,15 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
   );
   const noteWeapons = unit.wargear.filter((w) => noteWeaponIds.has(w.id));
 
-  const replacedDefaultIds = new Set(
-    (unit.notes ?? [])
+  const replacedDefaultIds = new Set([
+    ...(unit.notes ?? [])
       .filter((n) => n.replacesDefaultWargear && checkedNotes.includes(n.id))
-      .map((n) => n.replacesDefaultWargear!)
-  );
+      .map((n) => n.replacesDefaultWargear!),
+    // Picked wargear can also swap out a default weapon, e.g. a Champion's power fist for the chainsword.
+    ...unit.wargear
+      .filter((w) => selectedWargear.includes(w.id))
+      .flatMap((w) => w.replacesDefaultWargear ?? []),
+  ]);
 
   const hasAnyStats =
     (unit.defaultWargear?.length ?? 0) > 0 ||
@@ -190,6 +198,15 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
         </div>
 
         <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "24px" }}>
+
+          {/* Characteristics for the unit and anything attached to it */}
+          {[unit, character, character2, attachedUnit].some(hasStatline) && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {[unit, character, character2, attachedUnit].map((x, i) =>
+                x && hasStatline(x) ? <StatBlock key={`${x.id}-${i}`} item={x} label={x.name} /> : null
+              )}
+            </div>
+          )}
 
           {/* Weapons table */}
           {hasAnyStats && (
@@ -348,7 +365,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: "var(--text-dim)",
                       lineHeight: 1.6,
                     }}>
-                      {a.description}
+                      <KeywordText text={a.description} />
                     </div>
                   </div>
                 ))}
@@ -493,7 +510,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: "var(--text-dim)",
                       lineHeight: 1.6,
                     }}>
-                      {a.description}
+                      <KeywordText text={a.description} />
                     </div>
                   </div>
                 ))}
@@ -587,7 +604,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: "var(--text-dim)",
                       lineHeight: 1.6,
                     }}>
-                      {a.description}
+                      <KeywordText text={a.description} />
                     </div>
                   </div>
                 ))}

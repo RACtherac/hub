@@ -7,36 +7,31 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Abaddon The Despoiler",
     faction: "chaos-space-marine",
     image: "",
-    points: 270,
+    points: 300,
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "9", leadership: "5+", objectiveControl: "4", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
     canAttachTo: [ "chaos-terminator-squad", "chosen" ],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     defaultWargear: [
-      { id: "talon-of-horus", name: "Talon of Horus", image: "", profiles: [{ profileName: "shooting", range: '24"', attacks: "4", skill: "2+", strength: "5", ap: "-2", damage: "2", keywords: ["SUSTAINED HITS 1"] }, { profileName: "melee", range: "Melee", attacks: "8", skill: "2+", strength: "14", ap: "-4", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
-      { id: "drach-nyen", name: "Drach'nyen", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "10", ap: "-4", damage: "D6", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "talon-of-horus", name: "Talon of Horus", image: "", profiles: [
+        { profileName: "Ranged", range: '24"', attacks: "4", skill: "2+", strength: "5", ap: "-1", damage: "2", keywords: ["SUSTAINED HITS 1"] },
+        { profileName: "Melee", range: "Melee", attacks: "14", skill: "2+", strength: "7", ap: "-3", damage: "1", keywords: ["DEVASTATING WOUNDS"] },
+      ] },
+      { id: "drach-nyen", name: "Drach'nyen", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "14", ap: "-4", damage: "3", keywords: ["DEVASTATING WOUNDS"] }] },
     ],
     abilities: [
       {
-        name: "Dark Destiny",
-        description: "Each time this model's unit makes a Dark Pact and does not fail the resulting Leadership test, if the result of that test was 7+, you gain 1CP.",
-      },
-      {
         name: "The Warmaster",
-        description: " In your Command phase, select one Warmaster ability (see left). Until the start of your next Command phase, this model has that ability."
-      },
-       {
-        name: "Paragon of Hatred (Aura)",
-        description: " While a friendly HERETIC ASTARTES unit is within 6 (excluding DAMNED units) of this model, each time a model in that unit makes an attack, you can re-roll the Hit roll."
-      },
-       {
-        name: "Mark of Chaos Ascendant (Aura)",
-        description: " While a friendly HERETIC ASTARTES INFANTRY or HERETIC ASTARTES MOUNTED unit (excluding DAMNED units) is within 6 of this model, models in that unit have a 4+ invulnerable save."
-      },
-       {
-        name: "Lord of the Traitor Legions (Aura)",
-        description: " While a friendly HERETIC ASTARTES unit (excluding DAMNED units) is within 6 of this model, you can re-roll Leadership and Battle-shock tests taken for that unit."
+        description: "In your Command phase, select one Warmaster ability. Until the start of your next Command phase, this model has that ability.\n• Paragon of Hatred (Aura): While a friendly HERETIC ASTARTES unit (excluding DAMNED units) is within 6\" of this model, each time a model in that unit makes an attack, you can re-roll the Hit roll.\n• Mark of Chaos Ascendant (Aura): While a friendly HERETIC ASTARTES INFANTRY or HERETIC ASTARTES MOUNTED unit (excluding DAMNED units) is within 6\" of this model, models in that unit have a 4+ invulnerable save.\n• Lord of the Traitor Legions (Aura): While a friendly HERETIC ASTARTES unit (excluding DAMNED units) is within 6\" of this model, you can re-roll Leadership and Battle-shock tests taken for that unit.",
       },
       {
-        name: "SUPREME COMMANDER",
-        description: "If this model is in your army, it must be your Warlord."
+        name: "Dark Destiny",
+        description: "Each time this model's unit makes a Dark Pact and does not fail the resulting Leadership roll, if the result of that roll was 7+, you gain 1CP.",
+      },
+      {
+        name: "Supreme Commander",
+        description: "If this model is in your army, it must be your Warlord.",
       },
     ],
 
@@ -48,8 +43,13 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Chaos Lord",
     faction: "chaos-space-marine",
     image: "",
-    points: 90,
+    points: 95,
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
+    defaultSelectedWargear: ["chaos-lord-daemon-hammer", "chaos-lord-plasma-pistol"],
     canAttachTo: ["chosen", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     abilities: [
       {
         name: "Lord of Chaos",
@@ -66,7 +66,7 @@ export const chaosSpaceMarinesCharacters: Character[] = [
         { profileName: "supercharge", range: '12"', attacks: "1", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
       ]},
       { id: "chaos-lord-accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "1" }] },
-      { id: "chaos-lord-astartes-chainsword", name: "Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "4", ap: "-1", damage: "1" }] },
+      { id: "chaos-lord-astartes-chainsword", name: "Astartes chainsword", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "5", ap: "-1", damage: "1" }] },
       { id: "chaos-lord-daemon-hammer", name: "Daemon hammer", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["DEVASTATING WOUNDS"] }] },
       { id: "chaos-lord-power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "8", ap: "-2", damage: "2" }] },
     ],
@@ -81,15 +81,39 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Chaos Lord In Terminator Armour",
     faction: "chaos-space-marine",
     image: "",
-    points: 95,
-    canAttachTo: [],
+    points: 90,
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["chaos-terminator-squad"],
+    abilities: [
+      {
+        name: "Lord of Chaos",
+        description: "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP.",
+      },
+      {
+        name: "Formidably Resilient",
+        description: "Each time an attack is allocated to this model, halve the Damage characteristic of that attack.",
+      },
+    ],
     defaultWargear: [
-      { id: "combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "exalted-weapon", name: "Exalted weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "clta-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "clta-exalted-weapon", name: "Exalted weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "2" }] },
     ],
     wargear: [
-      { id: "chainfist", name: "Chainfist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["ANTI-VEHICLE 4+"] }] },
-      { id: "power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "clta-combi-weapon", name: "Combi-weapon", image: "", replacesDefaultWargear: ["clta-combi-bolter"], profiles: [{ range: '24"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "clta-chainfist", name: "Chainfist", image: "", replacesDefaultWargear: ["clta-exalted-weapon"], profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "8", ap: "-2", damage: "2", keywords: ["ANTI-VEHICLE 3+"] }] },
+      { id: "clta-power-fist", name: "Power fist", image: "", replacesDefaultWargear: ["clta-exalted-weapon"], profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "clta-paired-accursed-weapons", name: "Paired accursed weapons", image: "", replacesDefaultWargear: ["clta-combi-bolter", "clta-exalted-weapon"], profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
+    ],
+    // Paired accursed weapons replace both the combi-bolter and the exalted weapon.
+    wargearGroups: [
+      ["clta-combi-weapon", "clta-paired-accursed-weapons"],
+      ["clta-chainfist", "clta-power-fist", "clta-paired-accursed-weapons"],
+    ],
+    wargearSections: [
+      { label: "Replace combi-bolter", ids: ["clta-combi-weapon"] },
+      { label: "Replace exalted weapon", ids: ["clta-chainfist", "clta-power-fist"] },
+      { label: "Replace combi-bolter and exalted weapon", ids: ["clta-paired-accursed-weapons"] },
     ],
   },
 
@@ -211,16 +235,41 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Chaos Lord With Jump Pack",
     faction: "chaos-space-marine",
     image: "",
-    points: 90,
-    canAttachTo: [],
+    points: 85,
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["raptors"],
+    abilities: [
+      {
+        name: "Lord of Chaos",
+        description: "Once per battle round, one unit from your army with this ability can use it when its unit is targeted with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP.",
+      },
+      {
+        name: "Cruel Hunter",
+        description: "While this model is leading a unit, each time that unit Piles In or Consolidates, each model in that unit can move up to 6\" instead of up to 3\".",
+      },
+    ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "4", ap: "-2", damage: "1" }] },
+      { id: "cljp-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "cljp-accursed-weapon", name: "Accursed weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "1" }] },
     ],
     wargear: [
-      { id: "plasma-pistol", name: "Plasma pistol", image: "", profiles: [{ profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
-      { id: "power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
-      { id: "twin-lightning-claws", name: "Twin lightning claws", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "3+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
+      { id: "cljp-plasma-pistol", name: "Plasma pistol", image: "", replacesDefaultWargear: ["cljp-bolt-pistol"], profiles: [
+        { profileName: "standard", range: '12"', attacks: "1", skill: "2+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+        { profileName: "supercharge", range: '12"', attacks: "1", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+      ] },
+      { id: "cljp-power-fist", name: "Power fist", image: "", replacesDefaultWargear: ["cljp-accursed-weapon"], profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "8", ap: "-2", damage: "2" }] },
+      { id: "cljp-twin-lightning-claws", name: "Twin lightning claws", image: "", replacesDefaultWargear: ["cljp-bolt-pistol", "cljp-accursed-weapon"], profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "1", keywords: ["TWIN-LINKED"] }] },
+    ],
+    // Twin lightning claws replace both the bolt pistol and the accursed weapon.
+    wargearGroups: [
+      ["cljp-plasma-pistol", "cljp-twin-lightning-claws"],
+      ["cljp-power-fist", "cljp-twin-lightning-claws"],
+    ],
+    wargearSections: [
+      { label: "Replace bolt pistol", ids: ["cljp-plasma-pistol"] },
+      { label: "Replace accursed weapon", ids: ["cljp-power-fist"] },
+      { label: "Replace bolt pistol and accursed weapon", ids: ["cljp-twin-lightning-claws"] },
     ],
   },
 
@@ -230,10 +279,23 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     faction: "chaos-space-marine",
     image: "",
     points: 45,
-    canAttachTo: [],
+    laterUnitsPoints: { fromUnit: 3, points: 50 },
+    stats: { movement: '6"', toughness: "4", save: "4+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
+    canAttachTo: ["accursed-cultists", "cultist-mob"],
+    abilities: [
+      {
+        name: "Fiery Faith",
+        description: "While this model is leading a unit, you can re-roll Leadership tests taken for that unit.",
+      },
+      {
+        name: "Cursed Flames",
+        description: "In your Shooting phase, after this model has shot, select one enemy INFANTRY unit hit by one or more of those attacks. That unit must take a Battle-shock test.",
+      },
+    ],
     defaultWargear: [
-      { id: "balefire-pike", name: "Balefire pike", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "firebrand-balefire-pike", name: "Balefire pike", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "firebrand-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "4+", strength: "4", ap: "0", damage: "1" }] },
     ],
     wargear: [],
   },
@@ -243,11 +305,29 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Cypher",
     faction: "chaos-space-marine",
     image: "",
-    points: 90,
+    points: 95,
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LONE OPERATIVE"],
     canAttachTo: [],
     defaultWargear: [
-      { id: "cypher-s-bolt-pistol", name: "Cypher's bolt pistol", image: "", profiles: [{ range: '12"', attacks: "4", skill: "2+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "cypher-s-plasma-pistol", name: "Cypher's plasma pistol", image: "", profiles: [{ profileName: "standard", range: '12"', attacks: "2", skill: "2+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] }, { profileName: "supercharge", range: '12"', attacks: "2", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["PISTOL", "HAZARDOUS"] }] },
+      { id: "cypher-s-bolt-pistol", name: "Cypher's bolt pistol", image: "", profiles: [
+        { profileName: "Ranged", range: '12"', attacks: "6", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["ASSAULT", "PISTOL", "SUSTAINED HITS 1"] },
+        { profileName: "Melee", range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] },
+      ] },
+      { id: "cypher-s-plasma-pistol", name: "Cypher's plasma pistol", image: "", profiles: [
+        { profileName: "Ranged", range: '12"', attacks: "3", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["ASSAULT", "PISTOL", "SUSTAINED HITS 1"] },
+        { profileName: "Melee", range: "Melee", attacks: "3", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["EXTRA ATTACKS"] },
+      ] },
+    ],
+    abilities: [
+      {
+        name: "Agent of Discord",
+        description: "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a Stratagem, you can use this ability. If you do, increase the CP cost of that use of that Stratagem by 1CP.",
+      },
+      {
+        name: "Guns Blazing",
+        description: "Once per turn, in your opponent's Shooting phase, when an enemy unit makes a ranged attack that targets a friendly HERETIC ASTARTES unit within 3\" of this model, after that enemy unit has shot, this model can shoot as if it were your Shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target.",
+      },
     ],
     wargear: [],
   },
@@ -272,8 +352,10 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Haarken Worldclaimer",
     faction: "chaos-space-marine",
     image: "",
-    points: 90,
-    canAttachTo: ["raptor-squad"],
+    points: 95,
+    stats: { movement: '12"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["raptors"],
     defaultWargear: [
       { id: "helspear", name: "Helspear", image: "", profiles: [{ profileName: "shooting", range: '12"', attacks: "1", skill: "2+", strength: "8", ap: "-3", damage: "3",keywords: ["ASSAULT", "SUSTAINED HITS D3"] }, { profileName: "melee", range: "Melee", attacks: "1", skill: "2+", strength: "8", ap: "-3", damage: "3",keywords: ["EXTRA ATTACKS","LANCE","SUSTAINED HITS D3"] }] },
       { id: "herald-s-talon", name: "Herald's Talon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "5", ap: "-2", damage: "2", keywords: ["PRECISION"] }] },
@@ -284,8 +366,8 @@ export const chaosSpaceMarinesCharacters: Character[] = [
         description: "While this model is leading a unit, each time this model's unit ends a Charge move, select one enemy unit within Engagement Range of this model's unit and roll one D6 for each model in this models unit that is within Engagement Range of that enemy unit: for each 4+, that enemy unit suffers 1 mortal wound."
       },
       {
-        name: "Herald of the Apocalypse (Aura) ",
-        description: "While an enemy unit is within 6 of this model, in the Battle-shock step of your opponents Command phase, if that enemy unit is below its Starting Strength, it must take a Battle-shock test. This ability cannot cause a unit to take two Battle-shock tests in the same phase."
+        name: "Herald of the Apocalypse (Aura)",
+        description: "While an enemy unit is within 6\" of this model, in the Battle-shock step of your opponent's Command phase, if that enemy unit is below its Starting Strength, it must take a Battle-shock test. This ability cannot cause a unit to take two Battle-shock tests in the same phase."
       }
     ],
     wargear: [],
@@ -296,7 +378,9 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Heretic Astartes Daemon Prince",
     faction: "chaos-space-marine",
     image: "",
-    points: 165,
+    points: 155,
+    stats: { movement: '8"', toughness: "10", save: "2+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     canAttachTo: [],
     abilities: [
       {
@@ -328,7 +412,9 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Heretic Astartes Daemon Prince With Wings",
     faction: "chaos-space-marine",
     image: "",
-    points: 180,
+    points: 170,
+    stats: { movement: '12"', toughness: "9", save: "2+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE"],
     canAttachTo: [],
     abilities: [
       {
@@ -352,17 +438,31 @@ export const chaosSpaceMarinesCharacters: Character[] = [
   },
 
   {
-    id: "huron-blackheart",
-    name: "Huron Blackheart",
+    id: "kravek-morne",
+    name: "Kravek Morne",
     faction: "chaos-space-marine",
     image: "",
-    points: 80,
-    canAttachTo: [],
+    points: 130,
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["chaos-terminator-squad", "mutilators", "obliterators"],
     defaultWargear: [
-      { id: "tyrant-s-claw", name: "Tyrant's Claw", image: "", profiles: [{ profileName: "shooting", range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }, { profileName: "melee", range: "Melee", attacks: "4", skill: "2+", strength: "8", ap: "-3", damage: "3" }] },
-      { id: "exalted-weapon", name: "Exalted weapon", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "kravek-baleflamer", name: "Baleflamer", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-1", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "kravek-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "kravek-last-argument", name: "Last Argument and power fist", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "10", ap: "-2", damage: "2", keywords: ["DEVASTATING WOUNDS"] }] },
+      { id: "kravek-servo-harness", name: "Servo-harness", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "2+", strength: "6", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "ANTI-VEHICLE 2+"] }] },
     ],
     wargear: [],
+    abilities: [
+      {
+        name: "Headlong Destruction",
+        description: "Each time a model in this unit makes an attack that targets the closest eligible enemy unit, improve the Armour Penetration characteristic of that attack by 1.",
+      },
+      {
+        name: "Architect of Ruin",
+        description: "At the start of the battle, select one unit in your opponent's army to be this model's hated foe. Each time this model makes an attack that targets its hated foe, you can re-roll the Wound roll. Each time this model's hated foe is destroyed, you can select a new unit from your opponent's army to be its hated foe.",
+      },
+    ],
   },
 
   {
@@ -370,7 +470,8 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Lord Discordant On Helstalker",
     faction: "chaos-space-marine",
     image: "/Warhammerimages/ChaosSpaceMarine/Lord Discordant on Helstalker.png",
-    points: 160,
+    points: 155,
+    stats: { movement: '14"', toughness: "9", save: "2+", wounds: "10", leadership: "6+", objectiveControl: "4", invulnerableSave: "4+" },
     canAttachTo: [],
     abilities: [
       {
@@ -383,15 +484,19 @@ export const chaosSpaceMarinesCharacters: Character[] = [
       },
     ],
     defaultWargear: [
-      { id: "ld-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "ld-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "ld-helstalker-autocannon", name: "Helstalker autocannon", image: "", profiles: [{ range: '48"', attacks: "3", skill: "2+", strength: "9", ap: "-1", damage: "3" }] },
       { id: "ld-bladed-limbs", name: "Bladed limbs", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "2", keywords: ["EXTRA ATTACKS"] }] },
       { id: "ld-impaler-chainglaive", name: "Impaler chainglaive", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "8", ap: "-3", damage: "3", keywords: ["LANCE"] }] },
+      { id: "ld-techno-virus-injector", name: "Techno-virus injector", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "3+", strength: "3", ap: "-3", damage: "2", keywords: ["ANTI-VEHICLE 2+", "EXTRA ATTACKS"] }] },
     ],
     wargear: [
-      { id: "ld-helstalker-autocannon", name: "Helstalker autocannon", image: "", wargearGroup: "ld-ranged-slot", profiles: [{ range: '48"', attacks: "3", skill: "2+", strength: "9", ap: "-1", damage: "3" }] },
-      { id: "ld-baleflamer", name: "Baleflamer", image: "", wargearGroup: "ld-ranged-slot", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-1", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
-      { id: "ld-techno-virus-injector", name: "Techno-virus injector", image: "", wargearGroup: "ld-melee-slot", profiles: [{ range: "Melee", attacks: "1", skill: "3+", strength: "3", ap: "-3", damage: "2", keywords: ["ANTI-VEHICLE 2+", "EXTRA ATTACKS"] }] },
-      { id: "ld-magma-cutter", name: "Magma cutter", image: "", wargearGroup: "ld-melee-slot", profiles: [{ range: '6"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+      { id: "ld-baleflamer", name: "Baleflamer", image: "", replacesDefaultWargear: ["ld-helstalker-autocannon"], profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-1", damage: "2", keywords: ["IGNORES COVER", "TORRENT"] }] },
+      { id: "ld-magma-cutter", name: "Magma cutter", image: "", replacesDefaultWargear: ["ld-techno-virus-injector"], profiles: [{ range: '6"', attacks: "2", skill: "3+", strength: "9", ap: "-4", damage: "D6", keywords: ["MELTA 2"] }] },
+    ],
+    wargearSections: [
+      { label: "Replace Helstalker autocannon", ids: ["ld-baleflamer"] },
+      { label: "Replace techno-virus injector", ids: ["ld-magma-cutter"] },
     ],
   },
 
@@ -402,6 +507,8 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     image: "",
     points: 95,
     canAttachTo: [],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     defaultWargear: [
       { id: "doom-siren", name: "Doom siren", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "6", ap: "-2", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
       { id: "duellist-s-sword-and-lash-of-torment", name: "Duellist's sword and Lash of Torment", image: "", profiles: [{ profileName: "sword", range: "Melee", attacks: "5", skill: "2+", strength: "5", ap: "-3", damage: "2" }, { profileName: "lash", range: "Melee", attacks: "5", skill: "2+", strength: "4", ap: "-1", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
@@ -414,10 +521,13 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Master Of Executions",
     faction: "chaos-space-marine",
     image: "",
-    points: 80,
+    points: 75,
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    // SUPPORT: joins a unit alongside a Leader, so it's offered as a second character instead.
+    coreAbilities: ["SUPPORT"],
     canAttachTo: ["chosen", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
     defaultWargear: [
-      { id: "moe-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "moe-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "axe-of-dismemberment", name: "Axe of dismemberment", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "7", ap: "-2", damage: "2", keywords: ["DEVASTATING WOUNDS", "PRECISION"] }] },
     ],
     wargear: [],
@@ -438,8 +548,12 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Master Of Possession",
     faction: "chaos-space-marine",
     image: "/Warhammerimages/ChaosSpaceMarine/Master of Possession.png",
-    points: 60,
+    points: 65,
+    stats: { movement: '8"', toughness: "5", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["chosen", "legionaries", "nemesis-claw", "possessed", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     abilities: [
       {
         name: "Daemonkin (Psychic)",
@@ -451,7 +565,7 @@ export const chaosSpaceMarinesCharacters: Character[] = [
       },
     ],
     defaultWargear: [
-      { id: "mop-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "mop-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "mop-rite-of-possession", name: "► Rite of Possession", image: "", profiles: [{ profileName: "witchfire", range: '18"', attacks: "2", skill: "3+", strength: "4", ap: "-3", damage: "2", keywords: ["ANTI-PSYKER 2+", "PISTOL", "PRECISION", "PSYCHIC"] }, { profileName: "focused witchfire", range: '18"', attacks: "2", skill: "3+", strength: "6", ap: "-3", damage: "3", keywords: ["ANTI-PSYKER 2+", "HAZARDOUS", "PISTOL", "PRECISION", "PSYCHIC"] }] },
       { id: "mop-staff-of-possession", name: "Staff of possession", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["ANTI-PSYKER 2+", "PSYCHIC"] }] },
     ],
@@ -459,23 +573,73 @@ export const chaosSpaceMarinesCharacters: Character[] = [
   },
 
   {
-    id: "renegade-enforcer",
-    name: "Renegade Enforcer",
+    id: "red-corsairs-reave-captain",
+    name: "Red Corsairs Reave-Captain",
     faction: "chaos-space-marine",
     image: "",
     points: 65,
-    canAttachTo: [],
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["INFILTRATORS", "LEADER"],
+    canAttachTo: ["chosen", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
+    abilities: [
+      {
+        name: "Brutal Raider",
+        description: "Each time this model's unit ends a Charge move, until the end of the turn, add 1 to the Strength characteristic of melee weapons equipped by this model and improve the Armour Penetration characteristics of those weapons by 1.",
+      },
+      {
+        name: "Raider's Due",
+        description: "When this unit declares a charge, if an enemy unit within range of an objective is within 12\" of this unit, you can use this ability. If you do:\n• This unit can re-roll that charge roll.\n• This unit must end that charge move engaged with one or more of those enemy units.",
+      },
+    ],
     defaultWargear: [
-      { id: "enforcer-pistol", name: "Enforcer pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "enforcer-melee-weapon", name: "Enforcer melee weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "rcrc-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "rcrc-power-sword", name: "Power sword", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "5", ap: "-2", damage: "1", keywords: ["SUSTAINED HITS 1"] }] },
     ],
     wargear: [
-      { id: "autogun", name: "Autogun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "4+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
-      { id: "lasgun", name: "Lasgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "3", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
-      { id: "shotgun", name: "Shotgun", image: "", profiles: [{ range: '12"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
-      { id: "power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "8", ap: "-2", damage: "2" }] },
-      { id: "power-weapon", name: "Power weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "1" }] },
+      { id: "rcrc-power-maul", name: "Power maul", image: "", replacesDefaultWargear: ["rcrc-power-sword"], profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "5", ap: "-2", damage: "2" }] },
+      // Added on top of the bolt pistol, not instead of it.
+      { id: "rcrc-plasma-pistol", name: "Plasma pistol", image: "", profiles: [
+        { profileName: "standard", range: '12"', attacks: "1", skill: "2+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
+        { profileName: "supercharge", range: '12"', attacks: "1", skill: "2+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
+      ] },
     ],
+    wargearSections: [
+      { label: "Replace power sword", ids: ["rcrc-power-maul"] },
+      { label: "Add", ids: ["rcrc-plasma-pistol"] },
+    ],
+  },
+
+  {
+    id: "traitor-enforcer",
+    name: "Traitor Enforcer",
+    faction: "chaos-space-marine",
+    image: "",
+    points: 70,
+    modelStats: [
+      { name: "Traitor Enforcer", stats: { movement: '6"', toughness: "3", save: "5+", wounds: "3", leadership: "6+", objectiveControl: "1", invulnerableSave: "5+" } },
+      { name: "Traitor Ogryn", stats: { movement: '6"', toughness: "6", save: "5+", wounds: "4", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER"],
+    canAttachTo: ["traitor-guardsmen-squad"],
+    abilities: [
+      {
+        name: "Brutal Example",
+        description: "Once per turn, while this unit is leading a unit and contains a TRAITOR ENFORCER model, you can target that unit with the Fire Overwatch Stratagem for 0CP, and can do so even if you have already targeted a different unit from your army with that Stratagem this turn. Each time you use this ability, one Bodyguard model in that unit is destroyed.",
+      },
+      {
+        name: "Mutated Bodyguard",
+        description: "While this unit contains a Traitor Ogryn model, CHARACTER models in this unit have the Feel No Pain 4+ ability.",
+      },
+    ],
+    // Enforcer carries the bolt pistol and power fist; the Ogryn carries the Ogryn weapons.
+    defaultWargear: [
+      { id: "traitor-enforcer-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "traitor-enforcer-power-fist", name: "Power fist", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-2", damage: "2" }] },
+      { id: "traitor-enforcer-ogryn-weapons", name: "Ogryn weapons", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "3+", strength: "7", ap: "-1", damage: "2" }] },
+    ],
+    wargear: [],
   },
 
   {
@@ -499,13 +663,29 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Sorcerer",
     faction: "chaos-space-marine",
     image: "",
-    points: 60,
-    canAttachTo: [],
+    points: 65,
+    stats: { movement: '6"', toughness: "5", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
+    canAttachTo: ["chosen", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
+    abilities: [
+      {
+        name: "Prescience (Psychic)",
+        description: "While this model is leading a unit, each time an attack targets that unit, subtract 1 from the Hit roll.",
+      },
+      {
+        name: "Gift of Chaos (Psychic)",
+        description: "Each time this model is selected to shoot or fight, after resolving its attacks, select one enemy unit hit by one or more of those attacks that had the [PSYCHIC] ability. That unit must take a Leadership test: if that test is failed, that unit suffers D3 mortal wounds.",
+      },
+    ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
-      { id: "infernal-gaze-witchfire", name: "Infernal Gaze – witchfire", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
-      { id: "infernal-gaze-focused-witchfire", name: "Infernal Gaze – focused witchfire", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
-      { id: "force-weapon", name: "Force weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
+      { id: "sorcerer-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "sorcerer-infernal-gaze", name: "► Infernal Gaze", image: "", profiles: [
+        { profileName: "witchfire", range: '24"', attacks: "D6", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] },
+        { profileName: "focused witchfire", range: '24"', attacks: "D6", skill: "3+", strength: "6", ap: "-2", damage: "D3", keywords: ["DEVASTATING WOUNDS", "HAZARDOUS", "PSYCHIC"] },
+      ] },
+      { id: "sorcerer-force-weapon", name: "Force weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
     ],
     wargear: [],
   },
@@ -515,16 +695,35 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Sorcerer In Terminator Armour",
     faction: "chaos-space-marine",
     image: "",
-    points: 80,
-    canAttachTo: [],
+    points: 85,
+    stats: { movement: '5"', toughness: "6", save: "2+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["chaos-terminator-squad"],
+    abilities: [
+      {
+        name: "Warptime (Psychic)",
+        description: "While this model is leading a unit, you can re-roll Advance and Charge rolls made for that unit.",
+      },
+      {
+        name: "Death Hex (Psychic)",
+        description: "At the start of your Shooting phase, one PSYKER with this ability can use it. If it does, select one enemy unit within 12\" of and visible to that PSYKER and roll one D6: on a 1, that PSYKER's unit suffers D3 mortal wounds; on a 2+, until the start of your next Movement phase, each time an attack targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1.",
+      },
+    ],
     defaultWargear: [
-      { id: "combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 2"] }] },
-      { id: "infernal-gaze-witchfire", name: "Infernal Gaze – witchfire", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
-      { id: "infernal-gaze-focused-witchfire", name: "Infernal Gaze – focused witchfire", image: "", profiles: [{ range: '18"', attacks: "D6", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
-      { id: "force-weapon", name: "Force weapon", image: "", profiles: [{ range: "Melee", attacks: "3", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
+      { id: "sta-combi-bolter", name: "Combi-bolter", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["RAPID FIRE 2"] }] },
+      { id: "sta-infernal-gaze", name: "► Infernal Gaze", image: "", profiles: [
+        { profileName: "witchfire", range: '24"', attacks: "D6", skill: "3+", strength: "5", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] },
+        { profileName: "focused witchfire", range: '24"', attacks: "D6", skill: "3+", strength: "6", ap: "-2", damage: "D3", keywords: ["DEVASTATING WOUNDS", "HAZARDOUS", "PSYCHIC"] },
+      ] },
+      { id: "sta-force-weapon", name: "Force weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["PSYCHIC"] }] },
     ],
     wargear: [
-      { id: "combi-weapon", name: "Combi-weapon", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["RAPID FIRE 1"] }] },
+      { id: "sta-combi-weapon", name: "Combi-weapon", image: "", replacesDefaultWargear: ["sta-combi-bolter"], profiles: [{ range: '24"', attacks: "1", skill: "4+", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 4+", "DEVASTATING WOUNDS", "RAPID FIRE 1"] }] },
+      { id: "sta-chaos-familiar", name: "Chaos familiar", image: "", note: "Once per battle, when an attack is allocated to the bearer, you can change the Damage characteristic to 0." },
+    ],
+    wargearSections: [
+      { label: "Replace combi-bolter", ids: ["sta-combi-weapon"] },
+      { label: "Add", ids: ["sta-chaos-familiar"] },
     ],
   },
 
@@ -627,7 +826,9 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Vashtorr The Arkifane",
     faction: "chaos-space-marine",
     image: "",
-    points: 175,
+    points: 220,
+    stats: { movement: '12"', toughness: "10", save: "2+", wounds: "14", leadership: "6+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE"],
     canAttachTo: [],
     abilities: [
       {
@@ -659,8 +860,15 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Dark Apostle",
     faction: "chaos-space-marine",
     image: "",
-    points: 65,
-    canAttachTo: ["chaos-bikers", "cultist-mob", "legionaries", "chosen", "havocs", "raptors"],
+    points: 70,
+    modelStats: [
+      { name: "Dark Apostle", stats: { movement: '6"', toughness: "5", save: "3+", wounds: "4", leadership: "5+", objectiveControl: "1", invulnerableSave: "4+" } },
+      { name: "Dark Disciple", stats: { movement: '6"', toughness: "5", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER"],
+    canAttachTo: ["accursed-cultists", "chosen", "cultist-mob", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     abilities: [
       {
         name: "Dark Zealotry",
@@ -676,9 +884,9 @@ export const chaosSpaceMarinesCharacters: Character[] = [
       },
     ],
     defaultWargear: [
-      { id: "bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "dark-apostle-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "accursed-crozius", name: "Accursed crozius", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "6", ap: "-1", damage: "2" }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
+      { id: "dark-apostle-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "1", skill: "4+", strength: "3", ap: "0", damage: "1" }] },
     ],
     wargear: [],
   },
@@ -688,8 +896,12 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Warpsmith",
     faction: "chaos-space-marine",
     image: "",
-    points: 70,
+    points: 65,
+    stats: { movement: '6"', toughness: "5", save: "2+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["chosen", "havocs", "legionaries", "nemesis-claw", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     abilities: [
       {
         name: "Warpsmith",
@@ -719,7 +931,14 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     faction: "chaos-space-marine",
     image: "",
     points: 100,
-    canAttachTo: ["accursed-cultists", "chosen", "cultist-mob", "legionaries", "red-corsairs-raiders"],
+    modelStats: [
+      { name: "Fabius Bile", stats: { movement: '6"', toughness: "5", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1" } },
+      { name: "Surgeon Acolyte", stats: { movement: '6"', toughness: "5", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["FEEL NO PAIN 5+", "LEADER"],
+    canAttachTo: ["accursed-cultists", "chosen", "legionaries", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     abilities: [
       {
         name: "Enhanced Warriors",
@@ -731,7 +950,7 @@ export const chaosSpaceMarinesCharacters: Character[] = [
       },
       {
         name: "Chirurgeon",
-        description: "The first time this unit's FABIUS BILE model is destroyed, at the end of the phase roll one D6: on a 2+, set it back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy models, with its full wounds remaining. If that model was attached to a unit when it was destroyed, it must be set up attached to that unit.",
+        description: "The first time this unit's FABIUS BILE model is destroyed, at the end of the phase, roll one D6: on a 2+, set it back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy models, with its full wounds remaining.",
       },
     ],
     defaultWargear: [
@@ -749,6 +968,12 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     faction: "chaos-space-marine",
     image: "",
     points: 90,
+    laterUnitsPoints: { fromUnit: 3, points: 100 },
+    modelStats: [
+      { name: "Cult Demagogue", stats: { movement: '6"', toughness: "3", save: "6+", wounds: "4", leadership: "6+", objectiveControl: "1" } },
+      { name: "Other models", stats: { movement: '6"', toughness: "3", save: "6+", wounds: "1", leadership: "7+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["LEADER"],
     canAttachTo: ["accursed-cultists", "cultist-mob"],
     abilities: [
       {
@@ -780,14 +1005,27 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Huron Blackheart",
     faction: "chaos-space-marine",
     image: "",
-    points: 120,
-    canAttachTo: ["chaos-terminator-squad", "chosen", "legionaries", "masters-of-the-maelstrom", "red-corsairs-raiders"],
+    points: 135,
+    stats: { movement: '6"', toughness: "6", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "FEEL NO PAIN 5+", "LEADER"],
+    canAttachTo: ["chaos-terminator-squad", "chosen", "legionaries", "red-corsairs-raiders"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["masters-of-the-maelstrom", "master-of-executions"],
     defaultWargear: [
       { id: "tyrants-claw-flamer", name: "Tyrant's Claw – heavy flamer", image: "", profiles: [{ range: '12"', attacks: "D6+2", skill: "N/A", strength: "6", ap: "-1", damage: "1", keywords: ["IGNORES COVER", "PISTOL", "TORRENT"] }] },
       { id: "tyrants-claw-melee", name: "Tyrant's Claw and exalted power weapon", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "8", ap: "-3", damage: "3" }] },
     ],
     wargear: [],
-    abilities: [],
+    abilities: [
+      {
+        name: "Lord of Badab (Aura)",
+        description: "While a friendly HERETIC ASTARTES INFANTRY unit (excluding Battle-shocked units and DAMNED units) is within 6\" of this model, add 1 to the Objective Control characteristic of models in that unit.",
+      },
+      {
+        name: "Hamadrya's Knowledge (Psychic)",
+        description: "Once per battle round, when an enemy unit ends a Normal, Advance or Fall Back move within 8\" of this model's unit, if this model's unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to D3+3\".",
+      },
+    ],
   },
 
   {
@@ -795,11 +1033,16 @@ export const chaosSpaceMarinesCharacters: Character[] = [
     name: "Masters of the Maelstrom",
     faction: "chaos-space-marine",
     image: "",
-    points: 115,
+    points: 150,
+    modelStats: [
+      { name: "Garlon Souleater, Garreon the Corpsemaster, Katar Garrix", stats: { movement: '6"', toughness: "5", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" } },
+      { name: "Captain Sargotta, The Enforcer", stats: { movement: '6"', toughness: "3", save: "4+", wounds: "3", leadership: "6+", objectiveControl: "1" } },
+    ],
+    coreAbilities: ["SUPPORT"],
     canAttachTo: ["chosen", "legionaries", "red-corsairs-raiders"],
     defaultWargear: [
       { id: "absolvor-bolt-pistol", name: "Absolvor bolt pistol", image: "", profiles: [{ range: '18"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "2", keywords: ["PISTOL"] }] },
-      { id: "motm-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
+      { id: "motm-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "laspistol", name: "Laspistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["PISTOL"] }] },
       { id: "londaxi-maimer", name: "Londaxi maimer", image: "", profiles: [{ range: '18"', attacks: "3", skill: "3+", strength: "4", ap: "-1", damage: "1", keywords: ["ASSAULT"] }] },
       { id: "mind-wrench", name: "Mind Wrench", image: "", profiles: [{ range: '12"', attacks: "1", skill: "2+", strength: "6", ap: "-2", damage: "D6+1", keywords: ["PRECISION", "PSYCHIC"] }] },

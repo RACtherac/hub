@@ -8,11 +8,16 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     points: 60,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["DEADLY DEMISE 1", "LEADER"],
     canAttachTo: ["plague-marines"],
+    // Can join a Plague Marines unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["foul-blightspawn", "death-guard-icon-bearer", "lord-of-poxes", "malignant-plaguecaster", "noxious-blightbringer", "plague-surgeon", "tallyman"],
     defaultWargear: [
       { id: "hyper-blight-grenades", name: "Hyper blight grenades", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "3+", strength: "7", ap: "-1", damage: "2", keywords: ["ASSAULT", "BLAST", "LETHAL HITS"] }] },
       { id: "injector-pistol", name: "Injector pistol", image: "", profiles: [{ range: '3"', attacks: "1", skill: "3+", strength: "4", ap: "-1", damage: "3", keywords: ["ANTI-INFANTRY 2+", "PISTOL", "PRECISION"] }] },
-      { id: "plague-knives", name: "Plague knives", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "plague-knives", name: "Plague knives", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [],
     abilities: [
@@ -93,7 +98,9 @@ export const deathGuardCharacters: Character[] = [
     name: "Death Guard Daemon Prince",
     faction: "death-guard",
     image: "",
-    points: 160,
+    points: 185,
+    stats: { movement: '8"', toughness: "12", save: "2+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3"],
     canAttachTo: [],
     defaultWargear: [
       { id: "dpn-infernal-cannon", name: "Infernal cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "2+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
@@ -122,27 +129,17 @@ export const deathGuardCharacters: Character[] = [
     name: "Death Guard Daemon Prince With Wings",
     faction: "death-guard",
     image: "",
-    points: 180,
+    points: 160,
+    stats: { movement: '12"', toughness: "11", save: "2+", wounds: "10", leadership: "6+", objectiveControl: "3", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D3", "DEEP STRIKE"],
     canAttachTo: [],
     defaultWargear: [
-      { id: "dpnw-infernal-cannon", name: "Infernal cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "2+", strength: "5", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
+      { id: "dpnw-infernal-cannon", name: "Infernal cannon", image: "", profiles: [{ range: '24"', attacks: "3", skill: "2+", strength: "7", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
       { id: "dpnw-hellforged-strike", name: "Hellforged weapons – strike", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "8", ap: "-2", damage: "3", keywords: ["LETHAL HITS"] }] },
       { id: "dpnw-hellforged-sweep", name: "Hellforged weapons – sweep", image: "", profiles: [{ range: "Melee", attacks: "14", skill: "2+", strength: "6", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [],
     abilities: [
-      {
-        name: "Death Guard Defenders",
-        description: "While this model is within 3\" of one or more friendly DEATH GUARD INFANTRY units, this model has the Lone Operative ability.",
-      },
-      {
-        name: "Fevered Strategist",
-        description: "Once per battle round, one model from your army with this ability can use it when a friendly DEATH GUARD unit within 12\" of that model is targeted with a Stratagem. If it does, reduce the CP cost of that usage of that Stratagem by 1CP.",
-      },
-      {
-        name: "Miasma of Pestilence (Aura)",
-        description: "While a friendly DEATH GUARD unit is within 6\" of this model, each time a ranged attack targets that unit, models in that unit have the Benefit of Cover against that attack.",
-      },
       {
         name: "Horrifying Visage",
         description: "Each time this model ends a Charge move, select one enemy unit within Engagement Range of it. That unit must take a Battle-shock test, subtracting 1 from that test.",
@@ -160,10 +157,15 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     points: 45,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "5+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines"],
+    // Can join a Plague Marines unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "lord-of-poxes", "malignant-plaguecaster", "noxious-blightbringer", "plague-surgeon", "tallyman"],
     defaultWargear: [
-      { id: "icon-bearer-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "RAPID FIRE 1"] }] },
-      { id: "icon-bearer-plague-knife", name: "Plague knife", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "icon-bearer-boltgun", name: "Boltgun", image: "", profiles: [{ range: '24"', attacks: "2", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "icon-bearer-plague-knife", name: "Plague knife", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [],
     abilities: [
@@ -205,11 +207,16 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "/Warhammerimages/Death guard/FoulBlightspawn.png",
     imageCredit: "Alana K.A",
-    points: 75,
+    points: 60,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines"],
+    // Can join a Plague Marines unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "death-guard-icon-bearer", "lord-of-poxes", "malignant-plaguecaster", "noxious-blightbringer", "plague-surgeon", "tallyman"],
     defaultWargear: [
       { id: "plague-sprayer", name: "Plague sprayer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "7", ap: "-2", damage: "2", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT"] }] },
-      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [],
     abilities: [
@@ -229,8 +236,10 @@ export const deathGuardCharacters: Character[] = [
     name: "Lord Of Contagion",
     faction: "death-guard",
     image: "",
-    points: 120,
-    canAttachTo: [],
+    points: 110,
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["blightlord-terminators", "deathshroud-terminators"],
     defaultWargear: [
       { id: "manreaper-strike", name: "Manreaper – strike", image: "", profiles: [{ range: "Melee", attacks: "5", skill: "2+", strength: "9", ap: "-2", damage: "3", keywords: ["LETHAL HITS"] }] },
       { id: "manreaper-sweep", name: "Manreaper – sweep", image: "", profiles: [{ range: "Melee", attacks: "10", skill: "2+", strength: "6", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
@@ -254,6 +263,8 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     points: 100,
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
     canAttachTo: ["blightlord-terminators", "deathshroud-terminators"],
     defaultWargear: [
       { id: "twin-plague-spewer", name: "Twin plague spewer", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "5", ap: "-1", damage: "1", keywords: ["ANTI-INFANTRY 2+", "IGNORES COVER", "TORRENT", "TWIN-LINKED"] }] },
@@ -278,11 +289,13 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     points: 60,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines", "poxwalkers"],
     allowsSecondCharacter: true,
-    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "noxious-blightbringer", "death-guard-icon-bearer", "plague-surgeon", "tallyman"],
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "death-guard-icon-bearer", "noxious-blightbringer", "plague-surgeon", "tallyman"],
     defaultWargear: [
-      { id: "plaguecaster-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
+      { id: "plaguecaster-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
       { id: "plague-wind-witchfire", name: "Plague Wind – witchfire", image: "", profiles: [{ range: '12"', attacks: "D6", skill: "N/A", strength: "4", ap: "-1", damage: "D3", keywords: ["PSYCHIC", "TORRENT"] }] },
       { id: "plague-wind-focused-witchfire", name: "Plague Wind – focused witchfire", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "6", ap: "-2", damage: "D3", keywords: ["HAZARDOUS", "PSYCHIC", "TORRENT"] }] },
       { id: "corrupted-staff", name: "Corrupted staff", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "6", ap: "-1", damage: "D3", keywords: ["LETHAL HITS", "PSYCHIC"] }] },
@@ -305,10 +318,12 @@ export const deathGuardCharacters: Character[] = [
     name: "Mortarion",
     faction: "death-guard",
     image: "",
-    points: 300,
+    points: 375,
+    stats: { movement: '10"', toughness: "12", save: "2+", wounds: "16", leadership: "5+", objectiveControl: "6", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D6", "DEEP STRIKE", "FEEL NO PAIN 5+"],
     canAttachTo: [],
     defaultWargear: [
-      { id: "lantern", name: "Lantern", image: "", profiles: [{ range: '24"', attacks: "1", skill: "2+", strength: "10", ap: "-3", damage: "3", keywords: ["PISTOL", "SUSTAINED HITS D3"] }] },
+      { id: "lantern", name: "Lantern pistol", image: "", profiles: [{ range: '24"', attacks: "1", skill: "2+", strength: "10", ap: "-3", damage: "3", keywords: ["PISTOL", "SUSTAINED HITS D3"] }] },
       { id: "rotwind", name: "Rotwind", image: "", profiles: [{ range: '24"', attacks: "D6+3", skill: "2+", strength: "7", ap: "-2", damage: "1", keywords: ["BLAST", "DEVASTATING WOUNDS", "LETHAL HITS", "PSYCHIC"] }] },
       { id: "silence", name: "Silence", image: "", profiles: [
         { profileName: "strike", range: "Melee", attacks: "5", skill: "2+", strength: "14", ap: "-3", damage: "D6+1", keywords: ["DEVASTATING WOUNDS", "LETHAL HITS"] },
@@ -323,23 +338,19 @@ export const deathGuardCharacters: Character[] = [
       },
       {
         name: "Lord of the Death Guard",
-        description: "Once per turn, this model can use one of the Lord of the Death Guard abilities (see below).",
-      },
-      {
-        name: "Diseased Influence (Lord of the Death Guard)",
-        description: "Just after an enemy unit ends a Normal, Advance or Fall Back move within 9\" of a friendly DEATH GUARD unit that is within 6\" of this model, if that DEATH GUARD unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 5\".",
-      },
-      {
-        name: "Boon of Death (Lord of the Death Guard)",
-        description: "In the Fight phase, when a friendly DEATH GUARD unit within 6\" of this model is selected as the target of an attack, this model can use this ability. If it does, until the end of the phase, each time a model in that DEATH GUARD unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; that destroyed model can fight after the attacking unit has finished making its attacks, and it is then removed from play.",
-      },
-      {
-        name: "Inflamed Reprisal (Lord of the Death Guard)",
-        description: "In your opponent's Shooting phase, when a friendly DEATH GUARD unit within 6\" of this model is selected as the target of an attack, this model can use this ability. If it does, after the attacking unit has finished making its attacks, that Death Guard unit can shoot as if it were your Shooting phase, but when resolving those attacks it can only target that enemy unit (and only if it is an eligible target).",
+        description:
+          "Once per turn, this model can use one of the following abilities.\n\n" +
+          "• Diseased Influence: Just after an enemy unit ends a Normal, Advance or Fall Back move within 8\" of a friendly DEATH GUARD unit that is within 6\" of this model, if that DEATH GUARD unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 5\".\n\n" +
+          "• Boon of Death: In the Fight phase, when a friendly DEATH GUARD unit within 6\" of this model is selected as the target of an attack, this model can use this ability. If it does, until the end of the phase, each time a model in that DEATH GUARD unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; that destroyed model can fight after the attacking unit has finished making its attacks, and it is then removed from play.\n\n" +
+          "• Inflamed Reprisal: In your opponent’s Shooting phase, when a friendly DEATH GUARD unit within 6\" of this model is selected as the target of an attack, this model can use this ability. If it does, after the attacking unit has finished making its attacks, that DEATH GUARD unit can shoot as if it were your Shooting phase, but when resolving those attacks, worsen the BS characteristic of that attack by 1 and it can only target that enemy unit (and only if it is an eligible target).",
       },
       {
         name: "Supreme Commander",
         description: "If this model is in your army, it must be your WARLORD.",
+      },
+      {
+        name: "Damaged: 1-6 Wounds Remaining",
+        description: "While this model has 1-6 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
       },
     ],
   },
@@ -351,7 +362,12 @@ export const deathGuardCharacters: Character[] = [
     image: "",
     imageCredit: "Oscar",
     points: 50,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines", "poxwalkers"],
+    // Can join a Plague Marines or Poxwalkers unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "death-guard-icon-bearer", "lord-of-poxes", "malignant-plaguecaster", "plague-surgeon", "tallyman", "typhus"],
     defaultWargear: [
       { id: "blightbringer-plasma-pistol", name: "Plasma pistol", image: "", profiles: [
         { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
@@ -378,9 +394,14 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     points: 50,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines"],
+    // Can join a Plague Marines unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "death-guard-icon-bearer", "lord-of-poxes", "malignant-plaguecaster", "noxious-blightbringer", "tallyman"],
     defaultWargear: [
-      { id: "plague-surgeon-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "4", ap: "0", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
+      { id: "plague-surgeon-bolt-pistol", name: "Bolt pistol", image: "", profiles: [{ range: '12"', attacks: "1", skill: "3+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "PISTOL"] }] },
       { id: "plague-surgeon-balesword", name: "Balesword", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "-2", damage: "2", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [],
@@ -426,14 +447,19 @@ export const deathGuardCharacters: Character[] = [
     faction: "death-guard",
     image: "",
     imageCredit: "Alana K.A",
-    points: 50,
+    points: 60,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "4", leadership: "6+", objectiveControl: "1" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines"],
+    // Can join a Plague Marines unit that already has another leader.
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "death-guard-icon-bearer", "lord-of-poxes", "malignant-plaguecaster", "noxious-blightbringer", "plague-surgeon"],
     defaultWargear: [
       { id: "tallyman-plasma-pistol", name: "Plasma pistol", image: "", profiles: [
         { profileName: "standard", range: '12"', attacks: "1", skill: "3+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
         { profileName: "supercharge", range: '12"', attacks: "1", skill: "3+", strength: "8", ap: "-3", damage: "2", keywords: ["HAZARDOUS", "PISTOL"] },
       ]},
-      { id: "tallyman-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "4", ap: "0", damage: "1" }] },
+      { id: "tallyman-close-combat-weapon", name: "Close combat weapon", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "3+", strength: "5", ap: "0", damage: "1" }] },
     ],
     wargear: [],
     abilities: [
@@ -453,8 +479,12 @@ export const deathGuardCharacters: Character[] = [
     name: "Typhus",
     faction: "death-guard",
     image: "",
-    points: 80,
-    canAttachTo: ["poxwalkers"],
+    points: 90,
+    stats: { movement: '5"', toughness: "7", save: "2+", wounds: "6", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["DEEP STRIKE", "LEADER"],
+    canAttachTo: ["blightlord-terminators", "deathshroud-terminators", "poxwalkers"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["noxious-blightbringer"],
     abilities: [
       {
         name: "The Destroyer Hive",
@@ -466,8 +496,8 @@ export const deathGuardCharacters: Character[] = [
       },
     ],
     defaultWargear: [
-      { id: "master-crafted-manreaper-strike", name: "Master-crafted manreaper – strike", image: "", profiles: [{ range: "Melee", attacks: "4", skill: "2+", strength: "8", ap: "-2", damage: "3", keywords: ["LETHAL HITS"] }] },
-      { id: "master-crafted-manreaper-sweep", name: "Master-crafted manreaper – sweep", image: "", profiles: [{ range: "Melee", attacks: "8", skill: "2+", strength: "5", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
+      { id: "lakrimae-strike", name: "Lakrimae – strike", image: "", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "9", ap: "-2", damage: "3", keywords: ["LETHAL HITS"] }] },
+      { id: "lakrimae-sweep", name: "Lakrimae – sweep", image: "", profiles: [{ range: "Melee", attacks: "12", skill: "2+", strength: "6", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] }] },
     ],
     wargear: [],
   },
@@ -477,8 +507,12 @@ export const deathGuardCharacters: Character[] = [
     name: "Lord of Poxes",
     faction: "death-guard",
     image: "",
-    points: 75,
+    points: 65,
+    stats: { movement: '5"', toughness: "6", save: "3+", wounds: "5", leadership: "6+", objectiveControl: "1", invulnerableSave: "4+" },
+    coreAbilities: ["LEADER"],
     canAttachTo: ["plague-marines"],
+    allowsSecondCharacter: true,
+    secondCharacterOptions: ["biologus-putrifier", "foul-blightspawn", "death-guard-icon-bearer", "noxious-blightbringer", "plague-surgeon", "tallyman"],
     defaultWargear: [
       { id: "plasma-pistol-lord-of-poxes", name: "Plasma pistol", image: "", profiles: [
         { profileName: "standard", range: '12"', attacks: "1", skill: "2+", strength: "7", ap: "-2", damage: "1", keywords: ["PISTOL"] },
@@ -499,4 +533,79 @@ export const deathGuardCharacters: Character[] = [
     ],
   },
 
+  {
+    id: "rotigus",
+    summoned: true,
+    name: "Rotigus",
+    faction: "death-guard",
+    image: "",
+    points: 280,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 280 },
+    stats: { movement: '7"', toughness: "12", save: "5+", wounds: "22", leadership: "6+", objectiveControl: "5", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D6", "DEEP STRIKE", "FEEL NO PAIN 6+"],
+    canAttachTo: [],
+    defaultWargear: [
+      { id: "streams-of-brackish-filth", name: "Streams of brackish filth", image: "", profiles: [{ range: '12"', attacks: "2D6", skill: "N/A", strength: "8", ap: "-2", damage: "1", keywords: ["DEVASTATING WOUNDS", "IGNORES COVER", "TORRENT"] }] },
+      { id: "gnarlrod-strike", name: "Gnarlrod – strike", image: "", profiles: [{ range: "Melee", attacks: "7", skill: "2+", strength: "10", ap: "-3", damage: "3", keywords: ["LETHAL HITS", "PSYCHIC"] }] },
+      { id: "gnarlrod-sweep", name: "Gnarlrod – sweep", image: "", profiles: [{ range: "Melee", attacks: "14", skill: "2+", strength: "8", ap: "-1", damage: "1", keywords: ["LETHAL HITS", "PSYCHIC"] }] },
+    ],
+    wargear: [],
+    abilities: [
+      {
+        name: "Virulent Blessing (Psychic)",
+        description: "At the start of the Fight phase, you can select one enemy unit within 24\" and visible to this model. Until the end of the phase, each time an attack made by a PLAGUE LEGIONS model is allocated to a model in that unit, add 1 to the Damage characteristic of that attack.",
+      },
+      {
+        name: "Deluge of Nurgle (Aura)",
+        description: "While an enemy unit is within 6\" of this model, subtract 2 from the Move characteristic and subtract 1 from the Objective Control characteristic of models in that unit.",
+      },
+      {
+        name: "Damaged: 1-7 Wounds Remaining",
+        description: "While this model has 1-7 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
+  },
+
+  {
+    id: "great-unclean-one",
+    summoned: true,
+    name: "Great Unclean One",
+    faction: "death-guard",
+    image: "",
+    points: 265,
+    modelCountOptions: [1],
+    pointsByModelCount: { 1: 265 },
+    laterUnitsPoints: { fromUnit: 3, points: 280 },
+    stats: { movement: '7"', toughness: "12", save: "5+", wounds: "20", leadership: "6+", objectiveControl: "5", invulnerableSave: "4+" },
+    coreAbilities: ["DEADLY DEMISE D6", "DEEP STRIKE", "FEEL NO PAIN 6+"],
+    canAttachTo: [],
+    defaultSelectedWargear: ["guo-plague-flail", "guo-bilesword"],
+    defaultWargear: [
+      { id: "guo-putrid-vomit", name: "Putrid vomit", image: "", profiles: [{ range: '12"', attacks: "D6+3", skill: "N/A", strength: "5", ap: "-2", damage: "1", keywords: ["IGNORES COVER", "TORRENT"] }] },
+    ],
+    wargear: [
+      { id: "guo-plague-flail", name: "Plague flail", image: "", wargearGroup: "guo-ranged-slot", profiles: [{ range: '6"', attacks: "D6+1", skill: "3+", strength: "7", ap: "-2", damage: "2" }] },
+      { id: "guo-bileblade", name: "Bileblade", image: "", wargearGroup: "guo-ranged-slot", profiles: [{ range: "Melee", attacks: "3", skill: "2+", strength: "6", ap: "-2", damage: "2", keywords: ["EXTRA ATTACKS", "LETHAL HITS"] }] },
+      { id: "guo-bilesword", name: "Bilesword", image: "", wargearGroup: "guo-melee-slot", profiles: [
+        { profileName: "strike", range: "Melee", attacks: "6", skill: "2+", strength: "10", ap: "-2", damage: "D6+1", keywords: ["LETHAL HITS"] },
+        { profileName: "sweep", range: "Melee", attacks: "12", skill: "2+", strength: "7", ap: "-1", damage: "1", keywords: ["LETHAL HITS"] },
+      ]},
+      { id: "guo-doomsday-bell", name: "Doomsday bell", image: "", wargearGroup: "guo-melee-slot", note: "Reverberating Summons: Each time a model is destroyed by this weapon, you can select one friendly PLAGUEBEARERS unit within 12\" of the bearer and return 1 destroyed Plaguebearer model to that unit.", profiles: [{ range: "Melee", attacks: "6", skill: "2+", strength: "7", ap: "-1", damage: "2", keywords: ["LETHAL HITS"] }] },
+    ],
+    abilities: [
+      {
+        name: "Daemon Lord of Nurgle (Aura)",
+        description: "While a friendly PLAGUE LEGIONS unit is within 6\" of this model, add 1 to the Toughness characteristic of models in that unit.",
+      },
+      {
+        name: "Nurgle's Rot (Psychic)",
+        description: "At the end of your Movement phase, you can select one enemy unit within 12\" of this model. Until the start of your next Movement phase, that unit is rotted. While a unit is rotted, subtract 1 from the Toughness characteristic of models in that unit.",
+      },
+      {
+        name: "Damaged: 1-7 Wounds Remaining",
+        description: "While this model has 1-7 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll.",
+      },
+    ],
+  },
 ];
