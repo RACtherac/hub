@@ -513,6 +513,22 @@
   color: var(--text-dim);
 }
 
+.site-backup-reminder {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.site-backup-reminder.is-overdue {
+  color: var(--accent);
+}
+
+.site-backup-btn.is-due {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .portfolio-projects-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;

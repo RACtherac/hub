@@ -4,10 +4,15 @@
 /** Which project each localStorage key belongs to. Unknown keys still get exported under "Other". */
 export const PROJECT_KEYS: Record<string, string> = {
     "army-builder-saves": "Warhammer Army Builder",
+    "army-builder-custom-images": "Warhammer Army Builder",
+    "army-builder-settings": "Warhammer Army Builder",
     "warhammer-game-tracker": "Warhammer Toolkit",
     "whk-dice-tester-v1": "Warhammer Toolkit",
     "miniature-paint-records": "Mini Paint Tracker",
+    "paint-tracker-history": "Mini Paint Tracker",
+    "paint-tracker-goal": "Mini Paint Tracker",
     "paint-inventory": "Paint Inventory",
+    "paint-shopping-list": "Paint Inventory",
     "kanban-app-items": "Kanban Board",
     "pixel-art-data": "Pixel Art Editor",
     "project-tree-data": "Project Tree",
@@ -68,7 +73,7 @@ export function buildBackup(storage: KeyValueStore, now = new Date()): SiteBacku
     const keys: string[] = [];
     for (let i = 0; i < storage.length; i++) {
         const key = storage.key(i);
-        if (key !== null) keys.push(key);
+        if (key !== null && key !== LAST_BACKUP_KEY) keys.push(key);
     }
     for (const key of keys.sort()) {
         const raw = storage.getItem(key);
@@ -119,8 +124,35 @@ export function parseBackup(text: string): SiteBackup {
 export function restoreBackup(backup: SiteBackup, storage: KeyValueStore): number {
     let written = 0;
     for (const [key, entry] of Object.entries(backup.items)) {
+        if (key === LAST_BACKUP_KEY) continue;
         storage.setItem(key, entryToRaw(entry));
         written++;
     }
     return written;
+}
+
+/** When the last export was made. Kept out of backups, so importing an old file doesn't change it. */
+export const LAST_BACKUP_KEY = "hub-last-backup";
+/** After this many days the reminder asks for a new backup. */
+export const BACKUP_REMINDER_DAYS = 14;
+
+/** True when any project has saved something (the last-backup date doesn't count). */
+export function hasSavedData(storage: KeyValueStore): boolean {
+    for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key !== null && key !== LAST_BACKUP_KEY && storage.getItem(key)) return true;
+    }
+    return false;
+}
+
+/** "Last backup: 12 days ago", and whether it's time for a new one. Undefined when there's nothing to back up. */
+export function backupReminder(lastBackup: string | null, hasData: boolean, now = new Date()): { text: string; overdue: boolean } | undefined {
+    if (!hasData) return undefined;
+    const time = lastBackup ? Date.parse(lastBackup) : NaN;
+    if (Number.isNaN(time)) return { text: "Never backed up: your data lives only in this browser", overdue: true };
+    // Calendar days, so a backup late yesterday reads "yesterday".
+    const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.max(0, Math.round((startOfDay(now) - startOfDay(new Date(time))) / 86_400_000));
+    const ago = days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+    return { text: `Last backup: ${ago}`, overdue: days >= BACKUP_REMINDER_DAYS };
 }

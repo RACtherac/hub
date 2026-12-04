@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { buildBackup, parseBackup, restoreBackup, summarizeBackup } from "../utils/siteBackup";
+import { backupReminder, buildBackup, hasSavedData, LAST_BACKUP_KEY, parseBackup, restoreBackup, summarizeBackup } from "../utils/siteBackup";
 
 function describe(summary: Record<string, number>) {
     return Object.keys(summary).sort().join(", ");
@@ -9,6 +9,9 @@ function describe(summary: Record<string, number>) {
 export default function SiteBackup() {
     const fileInput = useRef<HTMLInputElement>(null);
     const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+    const [lastBackup, setLastBackup] = useState(() => localStorage.getItem(LAST_BACKUP_KEY));
+    const [hasData, setHasData] = useState(() => hasSavedData(localStorage));
+    const reminder = backupReminder(lastBackup, hasData);
 
     function exportAll() {
         const backup = buildBackup(localStorage);
@@ -24,6 +27,9 @@ export default function SiteBackup() {
         link.download = `hub-backup-${backup.exportedAt.slice(0, 10)}.json`;
         link.click();
         URL.revokeObjectURL(url);
+        const now = new Date().toISOString();
+        try { localStorage.setItem(LAST_BACKUP_KEY, now); } catch { /* storage full: the reminder just stays */ }
+        setLastBackup(now);
         setMessage({ text: `Exported: ${describe(summary)}.` });
     }
 
@@ -37,6 +43,7 @@ export default function SiteBackup() {
             if (!ok) return;
             restoreBackup(backup, localStorage);
             setMessage({ text: `Imported: ${describe(summary)}.` });
+            setHasData(hasSavedData(localStorage));
         } catch (error) {
             const text = error instanceof Error ? error.message : "The import failed.";
             // QuotaExceededError when the browser's storage is full.
@@ -46,7 +53,19 @@ export default function SiteBackup() {
 
     return (
         <div className="site-backup">
-            <button type="button" className="site-backup-btn" onClick={exportAll}>
+            {reminder && (
+                <span
+                    className={`site-backup-reminder${reminder.overdue ? " is-overdue" : ""}`}
+                    title="Everything is saved only in this browser. Export all data now and then so it can't be lost."
+                >
+                    {reminder.overdue ? "⚠ " : ""}{reminder.text}
+                </span>
+            )}
+            <button
+                type="button"
+                className={`site-backup-btn${reminder?.overdue ? " is-due" : ""}`}
+                onClick={exportAll}
+            >
                 Export all data ↓
             </button>
             <button type="button" className="site-backup-btn" onClick={() => fileInput.current?.click()}>

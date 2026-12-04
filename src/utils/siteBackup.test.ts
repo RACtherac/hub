@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildBackup, parseBackup, restoreBackup, summarizeBackup, type KeyValueStore } from "./siteBackup";
+import { backupReminder, buildBackup, hasSavedData, LAST_BACKUP_KEY, parseBackup, restoreBackup, summarizeBackup, type KeyValueStore } from "./siteBackup";
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Map<string, string> } {
     const data = new Map(Object.entries(initial));
@@ -59,4 +59,30 @@ test("parseBackup rejects files that aren't hub backups", () => {
         () => parseBackup(JSON.stringify({ app: "oh-hub", version: 1, items: { k: { project: "x" } } })),
         /damaged/,
     );
+});
+
+test("the last-backup date is never exported or imported", () => {
+    const store = memoryStore({ [LAST_BACKUP_KEY]: "2026-01-01T00:00:00.000Z", "kanban-app-items": "[]" });
+    assert.deepEqual(Object.keys(buildBackup(store).items), ["kanban-app-items"]);
+
+    const backup = { app: "oh-hub" as const, version: 1, exportedAt: "", items: { [LAST_BACKUP_KEY]: { project: "Other", text: "old" } } };
+    const target = memoryStore({ [LAST_BACKUP_KEY]: "new" });
+    restoreBackup(backup, target);
+    assert.equal(target.data.get(LAST_BACKUP_KEY), "new");
+});
+
+test("hasSavedData ignores the last-backup date and empty values", () => {
+    assert.equal(hasSavedData(memoryStore({ [LAST_BACKUP_KEY]: "x", empty: "" })), false);
+    assert.equal(hasSavedData(memoryStore({ "kanban-app-items": "[]" })), true);
+});
+
+test("the backup reminder counts calendar days and asks again after two weeks", () => {
+    const now = new Date(2026, 11, 3, 9, 0);
+    assert.equal(backupReminder(null, false, now), undefined);
+    assert.deepEqual(backupReminder(null, true, now), { text: "Never backed up: your data lives only in this browser", overdue: true });
+    assert.deepEqual(backupReminder(new Date(2026, 11, 3, 8, 0).toISOString(), true, now), { text: "Last backup: today", overdue: false });
+    assert.deepEqual(backupReminder(new Date(2026, 11, 2, 23, 30).toISOString(), true, now), { text: "Last backup: yesterday", overdue: false });
+    assert.deepEqual(backupReminder(new Date(2026, 10, 20, 12, 0).toISOString(), true, now), { text: "Last backup: 13 days ago", overdue: false });
+    assert.deepEqual(backupReminder(new Date(2026, 10, 19, 12, 0).toISOString(), true, now), { text: "Last backup: 14 days ago", overdue: true });
+    assert.equal(backupReminder("not a date", true, now)?.overdue, true);
 });
