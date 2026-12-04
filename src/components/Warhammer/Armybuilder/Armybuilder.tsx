@@ -1,8 +1,15 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useWarhammerData } from "../../../hooks/useWarhammerData";
 import UnitCard from "../Unitcard/Unitcard";
 import CharacterCard from "../CharacterCard/CharacterCard";
+import { epicHeroKey } from "../../../data/warhammer/epicHeroes";
+import { datasheetOrdinals, datasheetPoints } from "../../../utils/armyPoints";
+import KeywordGlossary from "../KeywordGlossary/KeywordGlossary";
+import CustomImagesManager from "../CustomImages/CustomImagesManager";
+import { loadCustomImages, saveCustomImages, loadPaintedMinis, withCustomImage, type CustomImages, type PaintedMini } from "../../../utils/customImages";
+import { armyProgress, loadProgressRecords, progressBreakdown, type ArmyEntry } from "../../../utils/paintProgress";
+import { readSettings, writeSettings, DisplaySettingsContext, type BuilderSettings, type ListSort } from "../builderSettings";
 import type { UnitCategory, Faction, SuperFaction, Unit } from "../../../types/warhammer";
 
 interface ArmyUnit {
@@ -22,12 +29,17 @@ interface ArmyUnit {
   noteSlotSelections: Record<string, string[]>;
   noteCounts: Record<string, number>;
   transportedUnits: string[];
+  // Game tracking (only shown when the matching setting is on).
+  used?: boolean;
+  woundsLost?: number;
 }
 
 interface ArmyCharacter {
   id: number;
   characterId: string;
   wargear: string[];
+  used?: boolean;
+  woundsLost?: number;
 }
 
 interface ArmySave {
@@ -49,6 +61,104 @@ function readAllSaves(): ArmySave[] {
 
 function writeSaves(saves: ArmySave[]) {
   localStorage.setItem(SAVES_KEY, JSON.stringify(saves));
+}
+
+interface GameState {
+  round: number;
+  cp: number;
+  vp: number;
+  opponentVp: number;
+  pain: number;
+}
+
+const GAME_KEY = "army-builder-game";
+const NEW_GAME: GameState = { round: 1, cp: 0, vp: 0, opponentVp: 0, pain: 0 };
+
+function readGame(): GameState {
+  try { return { ...NEW_GAME, ...JSON.parse(localStorage.getItem(GAME_KEY) || "{}") }; }
+  catch { return NEW_GAME; }
+}
+
+function writeGame(game: GameState) {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(game)); } catch { /* storage unavailable */ }
+}
+
+/** Total wounds of a unit at a model count, or null if the datasheet has no usable Wounds value. */
+function unitTotalWounds(unit: Unit, modelCount: number): number | null {
+  if (unit.modelStats?.length) {
+    const leader = Number(unit.modelStats[0].stats.wounds);
+    const rest = Number(unit.modelStats[unit.modelStats.length - 1].stats.wounds);
+    if (Number.isNaN(leader) || Number.isNaN(rest)) return null;
+    return unit.modelStats.length > 1 ? leader + rest * Math.max(0, modelCount - 1) : leader * modelCount;
+  }
+  const w = Number(unit.stats?.wounds);
+  return Number.isNaN(w) || w <= 0 ? null : w * modelCount;
+}
+
+const stripBtn = {
+  background: "none", border: "1px solid var(--border-2)", color: "var(--text)",
+  fontFamily: "var(--font-mono)", fontSize: "11px", lineHeight: 1,
+  width: "20px", height: "20px", padding: 0, cursor: "pointer",
+} as const;
+
+/** Small "- value +" control used by the game trackers and wound counters. */
+function Stepper({ label, value, onChange, min = 0, max }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+  const clamp = (v: number) => Math.max(min, max === undefined ? v : Math.min(max, v));
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }} onClick={(e) => e.stopPropagation()}>
+      <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--text-dim)" }}>{label}</span>
+      <button style={stripBtn} aria-label={`Decrease ${label}`} onClick={() => onChange(clamp(value - 1))}>−</button>
+      <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", fontWeight: 700, color: "var(--accent)", minWidth: "22px", textAlign: "center" }}>{value}</span>
+      <button style={stripBtn} aria-label={`Increase ${label}`} onClick={() => onChange(clamp(value + 1))}>+</button>
+    </span>
+  );
+}
+
+/** Strip above a list card with the in-game trackers (used box, wounds left). */
+function CardStrip({ showUsed, used, onUsedChange, woundsTotal, woundsLost, onWoundsLostChange }: {
+  showUsed: boolean;
+  used: boolean;
+  onUsedChange: (used: boolean) => void;
+  woundsTotal: number | null;
+  woundsLost: number;
+  onWoundsLostChange: (lost: number) => void;
+}) {
+  const showWounds = woundsTotal !== null;
+  if (!showUsed && !showWounds) return null;
+  const woundsLeft = showWounds ? Math.max(0, woundsTotal - woundsLost) : 0;
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      style={{
+        display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap",
+        padding: "4px 10px",
+        border: `1px solid ${showUsed && used ? "var(--accent)" : "var(--border-2)"}`,
+        borderBottom: "none",
+        background: showUsed && used ? "rgba(232,197,71,0.12)" : "var(--surface)",
+        width: "fit-content",
+      }}
+    >
+      {showUsed && (
+        <label style={{
+          display: "flex", alignItems: "center", gap: "8px",
+          color: used ? "var(--accent)" : "var(--text-dim)",
+          fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.15em", textTransform: "uppercase",
+          cursor: "pointer", userSelect: "none",
+        }}>
+          <input type="checkbox" checked={used} onChange={(e) => onUsedChange(e.target.checked)} style={{ accentColor: "var(--accent)", cursor: "pointer", margin: 0 }} />
+          {used ? "Used" : "Not used"}
+        </label>
+      )}
+      {showWounds && (
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <Stepper label="Wounds left" value={woundsLeft} min={0} max={woundsTotal} onChange={(left) => onWoundsLostChange(woundsTotal - left)} />
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: woundsLeft === 0 ? "#e05252" : "var(--text-dim)" }}>
+            / {woundsTotal}{woundsLeft === 0 ? " · destroyed" : ""}
+          </span>
+        </span>
+      )}
+    </div>
+  );
 }
 
 function getSavesForFaction(faction: Faction): ArmySave[] {
@@ -93,7 +203,7 @@ const FACTION_LABELS: Record<Faction, string> = {
   "leagues-of-votann":  "Leagues of Votann",
 };
 
-const BASE_CATEGORIES: UnitCategory[] = ["battleline", "infantry", "mounted", "vehicle", "monster", "transport"];
+const BASE_CATEGORIES: UnitCategory[] = ["battleline", "infantry", "mounted", "vehicle", "monster", "transport", "summoned"];
 
 const CATEGORY_COLORS: Record<string, string> = {
   battleline: "#4a9eff",
@@ -102,6 +212,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   vehicle:    "#e87c4a",
   transport:  "#a47ce8",
   monster:    "#e84a4a",
+  summoned:   "#9bbf3a",
 };
 
 const s = {
@@ -114,10 +225,11 @@ const s = {
 
   header: {
     borderBottom: "1px solid var(--border-2)",
-    padding: "0 32px",
+    padding: "12px 32px",
     display: "flex",
-    alignItems: "stretch",
-    gap: 0,
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "12px 24px",
     background: "var(--surface)",
     position: "sticky" as const,
     top: 0,
@@ -128,9 +240,6 @@ const s = {
     display: "flex",
     alignItems: "center",
     gap: "12px",
-    padding: "16px 32px 16px 0",
-    borderRight: "1px solid var(--border-2)",
-    marginRight: "32px",
   } as React.CSSProperties,
 
   sigil: {
@@ -157,52 +266,57 @@ const s = {
     color: "var(--text)",
   } as React.CSSProperties,
 
-  navGroup: {
+  factionBadge: (color: string): React.CSSProperties => ({
     display: "flex",
-    alignItems: "stretch",
-    gap: 0,
-    flex: 1,
-  } as React.CSSProperties,
-
-  sfBtn: (open: boolean, hasFaction: boolean): React.CSSProperties => ({
-    background: open ? "var(--accent-dim)" : hasFaction ? "rgba(232,197,71,0.06)" : "none",
-    border: "none",
-    borderRight: "1px solid var(--border-2)",
-    borderBottom: open ? "2px solid var(--accent)" : "2px solid transparent",
-    color: hasFaction ? "var(--accent)" : open ? "var(--text)" : "var(--text-dim)",
+    alignItems: "center",
+    gap: "8px",
+    color,
     fontFamily: "var(--font-mono)",
     fontSize: "11px",
     fontWeight: 700,
     letterSpacing: "0.15em",
     textTransform: "uppercase",
-    padding: "0 24px",
-    cursor: "pointer",
-    transition: "all 0.15s",
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
     whiteSpace: "nowrap",
+    padding: "6px 12px",
+    border: `1px solid ${color}55`,
+    background: `${color}10`,
   }),
-
-  sfDropdown: {
-    position: "absolute" as const,
-    top: "calc(100% + 1px)",
-    left: 0,
-    background: "var(--surface)",
-    border: "1px solid var(--border-2)",
-    borderTop: "2px solid var(--accent)",
-    minWidth: "220px",
-    zIndex: 200,
-    boxShadow: "0 8px 32px rgba(0,0,0,0.7)",
-  } as React.CSSProperties,
 
   pointsDisplay: {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
-    padding: "16px 0 16px 32px",
-    borderLeft: "1px solid var(--border-2)",
+    flexWrap: "wrap",
+    gap: "12px 16px",
+  } as React.CSSProperties,
+
+  // Header buttons; wrap onto a new row instead of running off screen.
+  actions: {
+    display: "flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "6px",
     marginLeft: "auto",
+  } as React.CSSProperties,
+
+  actionBtn: {
+    background: "none",
+    border: "1px solid var(--border-2)",
+    borderRadius: "3px",
+    color: "var(--text-dim)",
+    fontFamily: "var(--font-mono)",
+    fontSize: "11px",
+    letterSpacing: "0.1em",
+    cursor: "pointer",
+    padding: "6px 12px",
+    whiteSpace: "nowrap",
+    transition: "all 0.2s",
+  } as React.CSSProperties,
+
+  actionDivider: {
+    width: "1px",
+    height: "20px",
+    background: "var(--border-2)",
+    margin: "0 4px",
   } as React.CSSProperties,
 
   pointsLabel: {
@@ -343,49 +457,165 @@ const s = {
 
 export default function ArmyBuilder() {
   const navigate = useNavigate();
-  const { units, characters, loading, error } = useWarhammerData();
+  const { units: baseUnits, characters: baseCharacters, loading, error } = useWarhammerData();
 
   const [armyUnits, setArmyUnits] = useState<ArmyUnit[]>([]);
   const [armyCharacters, setArmyCharacters] = useState<ArmyCharacter[]>([]);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<BuilderSettings>(readSettings);
+
+  // The player's own pictures: chosen per unit in Settings → Your images, or matched from the Paint Tracker.
+  const [customImages, setCustomImages] = useState<CustomImages>(loadCustomImages);
+  const [paintedMinis, setPaintedMinis] = useState<PaintedMini[]>(loadPaintedMinis);
+  const [imagesOpen, setImagesOpen] = useState(false);
+  const [progressRecords, setProgressRecords] = useState(loadProgressRecords);
+  useEffect(() => {
+    // Pick up photos added in the Paint Tracker (another tab, or before coming back here).
+    const refresh = () => { setPaintedMinis(loadPaintedMinis()); setProgressRecords(loadProgressRecords()); };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("storage", refresh); };
+  }, []);
+  const updateCustomImages = (next: CustomImages) => {
+    if (!saveCustomImages(next)) return false;
+    setCustomImages(next);
+    return true;
+  };
+  const knownFactions = useMemo(() => [...new Set(baseUnits.map((u) => u.faction))], [baseUnits]);
+  const units = useMemo(
+    () => settings.useCustomImages ? baseUnits.map((u) => withCustomImage(u, customImages, paintedMinis, settings.autoMatchPaintedMinis, knownFactions)) : baseUnits,
+    [baseUnits, customImages, paintedMinis, settings.useCustomImages, settings.autoMatchPaintedMinis, knownFactions],
+  );
+  const characters = useMemo(
+    () => settings.useCustomImages ? baseCharacters.map((c) => withCustomImage(c, customImages, paintedMinis, settings.autoMatchPaintedMinis, knownFactions)) : baseCharacters,
+    [baseCharacters, customImages, paintedMinis, settings.useCustomImages, settings.autoMatchPaintedMinis, knownFactions],
+  );
+  const [game, setGame] = useState<GameState>(readGame);
+  const updateGame = (changes: Partial<GameState>) => {
+    const next = { ...game, ...changes };
+    setGame(next);
+    writeGame(next);
+  };
+  const updateSettings = (changes: Partial<BuilderSettings>) => {
+    const next = { ...settings, ...changes };
+    setSettings(next);
+    writeSettings(next);
+  };
+  const [keywordsOpen, setKeywordsOpen] = useState(false);
+  const closeKeywords = useCallback(() => setKeywordsOpen(false), []);
   const [addingUnit, setAddingUnit] = useState(false);
   const [openCategory, setOpenCategory] = useState<UnitCategory | null>(null);
   const [unitSearch, setUnitSearch] = useState("");
   const [characterSearch, setCharacterSearch] = useState("");
   const [pointsLimit, setPointsLimit] = useState<number>(0);
   const [characterMenuOpen, setCharacterMenuOpen] = useState(false);
+  const [epicMenuOpen, setEpicMenuOpen] = useState(false);
   const [selectedFaction, setSelectedFaction] = useState<Faction>("space-marines");
-  const [openSuperFaction, setOpenSuperFaction] = useState<SuperFaction | null>(null);
   const [showStartScreen, setShowStartScreen] = useState(true);
-  const navRef = useRef<HTMLDivElement>(null);
   const importFileRef = useRef<HTMLInputElement>(null);
   const [saveFlash, setSaveFlash] = useState(false);
   const [saveTick, setSaveTick] = useState(0);
   const [armyName, setArmyName] = useState("Untitled Army");
   const factionSaves = useMemo(() => getSavesForFaction(selectedFaction), [selectedFaction, saveTick]);
 
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenSuperFaction(null);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
 
   const categories = BASE_CATEGORIES
     .filter((c) => c !== "mounted" || units.some((u) => u.category === "mounted" && u.faction === selectedFaction))
     .filter((c) => c !== "monster" || units.some((u) => u.category === "monster" && u.faction === selectedFaction))
+    .filter((c) => c !== "summoned"
+      || units.some((u) => u.category === "summoned" && u.faction === selectedFaction)
+      || characters.some((ch) => ch.summoned && ch.faction === selectedFaction))
     .filter((c) => selectedFaction !== "chaos-knights" || (c !== "battleline" && c !== "infantry"))
     .filter((c) => selectedFaction !== "tyranids" || c !== "vehicle");
 
+  // Epic Heroes get their own menu, so they're left out of Deploy and Characters.
   const getUnitsByCategory = (category: UnitCategory) =>
-    units.filter((u) => u.category === category && u.faction === selectedFaction);
+    units.filter((u) => u.category === category && u.faction === selectedFaction && !epicHeroKey(u.id));
 
-  const factionCharacters = characters.filter((c) => c.faction === selectedFaction);
+  // Summoned characters (e.g. Death Guard daemons) are listed in the Summoned tab instead.
+  const factionCharacters = characters.filter((c) => c.faction === selectedFaction && !epicHeroKey(c.id) && !c.summoned);
+
+  // A category tab's entries: its units, plus summoned characters in the Summoned tab.
+  const getCategoryEntries = (category: UnitCategory) => [
+    ...getUnitsByCategory(category).map((u) => ({
+      id: u.id, name: u.name, kind: "unit" as const,
+      points: datasheetPoints(u, (datasheetsInArmy.get(u.id) ?? 0) + 1, u.modelCountOptions?.[0]),
+    })),
+    ...(category === "summoned"
+      ? characters.filter((c) => c.faction === selectedFaction && c.summoned).map((c) => ({
+          id: c.id, name: c.name, kind: "character" as const,
+          points: datasheetPoints(c, (datasheetsInArmy.get(c.id) ?? 0) + 1),
+        }))
+      : []),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+
+  // Some Epic Heroes exist as both a character and a unit; prefer the character entry.
+  const factionEpicHeroes = [
+    ...characters.filter((c) => c.faction === selectedFaction && epicHeroKey(c.id) && !c.summoned).map((c) => ({ id: c.id, name: c.name, points: c.points, kind: "character" as const })),
+    ...units.filter((u) => u.faction === selectedFaction && epicHeroKey(u.id)).map((u) => ({ id: u.id, name: u.name, points: u.points, kind: "unit" as const })),
+  ]
+    .filter((h, i, arr) => arr.findIndex((x) => x.id === h.id) === i)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Epic Heroes: each can only be included once per army, whether deployed
+  // as a unit, added as a character, or attached to another unit.
+  const epicHeroCounts = (excludeUnitId?: number) => {
+    const counts = new Map<string, number>();
+    const bump = (id?: string) => {
+      const key = epicHeroKey(id);
+      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+    };
+    armyUnits.forEach((u) => {
+      if (u.id === excludeUnitId) return;
+      bump(u.unitId); bump(u.attachedCharacter); bump(u.attachedCharacter2); bump(u.attachedUnit);
+    });
+    armyCharacters.forEach((c) => bump(c.characterId));
+    return counts;
+  };
+  const epicHeroesInArmy = epicHeroCounts();
+  // With "Ignore list rules" on, limits only warn instead of blocking.
+  const isEpicHeroTaken = (id: string) => {
+    if (settings.ignoreListRules) return false;
+    const key = epicHeroKey(id);
+    return !!key && epicHeroesInArmy.has(key);
+  };
+  const duplicateEpicHeroes = [...epicHeroesInArmy.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([key]) => [...units, ...characters].find((x) => epicHeroKey(x.id) === key)?.name ?? key);
+
+  // Rule of Three: max 3 of any datasheet, or 6 for Battleline and Dedicated
+  // Transports. (Epic Heroes are limited to 1 by the check above.)
+  const datasheetLimit = (id: string) => {
+    const character = characters.find((c) => c.id === id && c.faction === selectedFaction);
+    if (character?.maxPerArmy) return character.maxPerArmy;
+    const unit = units.find((u) => u.id === id && u.faction === selectedFaction);
+    return unit && (unit.category === "battleline" || unit.category === "transport") ? 6 : 3;
+  };
+  const datasheetCounts = (excludeUnitId?: number) => {
+    const counts = new Map<string, number>();
+    const bump = (id?: string) => { if (id) counts.set(id, (counts.get(id) ?? 0) + 1); };
+    armyUnits.forEach((u) => {
+      if (u.id === excludeUnitId) return;
+      bump(u.unitId); bump(u.attachedCharacter); bump(u.attachedCharacter2); bump(u.attachedUnit);
+    });
+    armyCharacters.forEach((c) => bump(c.characterId));
+    return counts;
+  };
+  const datasheetsInArmy = datasheetCounts();
+  const fullDatasheets = (excludeUnitId?: number) =>
+    new Set([...datasheetCounts(excludeUnitId).entries()].filter(([id, n]) => n >= datasheetLimit(id)).map(([id]) => id));
+  const isDatasheetFull = (id: string) => !settings.ignoreListRules && (datasheetsInArmy.get(id) ?? 0) >= datasheetLimit(id);
+  const overLimitDatasheets = [...datasheetsInArmy.entries()]
+    .filter(([id, n]) => !epicHeroKey(id) && n > datasheetLimit(id))
+    .map(([id, n]) => `${[...units, ...characters].find((x) => x.id === id)?.name ?? id} (${n}/${datasheetLimit(id)})`);
+  const datasheetBadge = (id: string) => {
+    const n = datasheetsInArmy.get(id) ?? 0;
+    return n > 0 ? `${n}/${datasheetLimit(id)}` : null;
+  };
 
   const addUnit = (unitId: string) => {
+    if (isEpicHeroTaken(unitId) || isDatasheetFull(unitId)) return;
     const unit = units.find((u) => u.id === unitId && u.faction === selectedFaction);
     const defaultModelCount = unit?.modelCountOptions?.[0] ?? 5;
     setArmyUnits([
@@ -396,14 +626,27 @@ export default function ArmyBuilder() {
     setOpenCategory(null);
   };
 
+  const defaultCharacterWargear = (characterId?: string): string[] =>
+    (characterId && characters.find((c) => c.id === characterId && c.faction === selectedFaction)?.defaultSelectedWargear) || [];
+
   const addCharacter = (characterId: string) => {
-    setArmyCharacters([...armyCharacters, { id: Date.now(), characterId, wargear: [] }]);
+    if (isEpicHeroTaken(characterId) || isDatasheetFull(characterId)) return;
+    setArmyCharacters([...armyCharacters, { id: Date.now(), characterId, wargear: defaultCharacterWargear(characterId) }]);
     setCharacterMenuOpen(false);
     setCharacterSearch("");
   };
 
-  const removeUnit = (id: number) => setArmyUnits(armyUnits.filter((u) => u.id !== id));
-  const removeCharacter = (id: number) => setArmyCharacters(armyCharacters.filter((c) => c.id !== id));
+  const confirmRemoval = (name: string) => !settings.confirmRemove || window.confirm(`Remove ${name} from the army?`);
+  const removeUnit = (id: number) => {
+    const name = units.find((u) => u.id === armyUnits.find((a) => a.id === id)?.unitId)?.name ?? "this unit";
+    if (!confirmRemoval(name)) return;
+    setArmyUnits(armyUnits.filter((u) => u.id !== id));
+  };
+  const removeCharacter = (id: number) => {
+    const name = characters.find((c) => c.id === armyCharacters.find((a) => a.id === id)?.characterId)?.name ?? "this character";
+    if (!confirmRemoval(name)) return;
+    setArmyCharacters(armyCharacters.filter((c) => c.id !== id));
+  };
 
   const updateUnit = (id: number, updated: Partial<ArmyUnit>) =>
     setArmyUnits(armyUnits.map((u) => (u.id === id ? { ...u, ...updated } : u)));
@@ -411,10 +654,14 @@ export default function ArmyBuilder() {
   const updateCharacter = (id: number, updated: Partial<ArmyCharacter>) =>
     setArmyCharacters(armyCharacters.map((c) => (c.id === id ? { ...c, ...updated } : c)));
 
+  // Which copy of its datasheet each entry is, for "3rd+ unit costs more" pricing.
+  const ordinals = datasheetOrdinals({ armyUnits, armyCharacters });
+
   const calculateUnitPoints = (armyUnit: ArmyUnit) => {
     const unit = units.find((u) => u.id === armyUnit.unitId && u.faction === selectedFaction);
     if (!unit) return 0;
-    let total = unit.pointsByModelCount?.[armyUnit.modelCount] ?? unit.points ?? 0;
+    const nth = ordinals.units.get(armyUnit.id) ?? { unit: 1, character: 1, character2: 1, attachedUnit: 1 };
+    let total = datasheetPoints(unit, nth.unit, armyUnit.modelCount);
     armyUnit.wargear.forEach((w) => {
       const pts = unit.wargear.find((g) => g.id === w)?.points;
       if (pts) total += pts;
@@ -423,10 +670,17 @@ export default function ArmyBuilder() {
       const pts = unit.wargear.find((g) => g.id === id)?.points;
       if (pts && count > 0) total += pts * count;
     });
+    // Wargear picked through a note checkbox (e.g. an Impulsor's Orbital Comms Array)
+    (armyUnit.checkedNotes ?? []).forEach((noteId) => {
+      const weaponId = unit.notes?.find((n) => n.id === noteId)?.weaponId;
+      if (!weaponId || armyUnit.wargear.includes(weaponId)) return;
+      const pts = unit.wargear.find((g) => g.id === weaponId)?.points;
+      if (pts) total += pts;
+    });
     if (armyUnit.attachedCharacter) {
       const char = characters.find((c) => c.id === armyUnit.attachedCharacter);
       if (char) {
-        total += char.points;
+        total += datasheetPoints(char, nth.character);
         armyUnit.characterWargear.forEach((w) => {
           const pts = char.wargear?.find((g) => g.id === w)?.points;
           if (pts) total += pts;
@@ -436,7 +690,7 @@ export default function ArmyBuilder() {
     if (armyUnit.attachedCharacter2) {
       const char2 = characters.find((c) => c.id === armyUnit.attachedCharacter2);
       if (char2) {
-        total += char2.points;
+        total += datasheetPoints(char2, nth.character2);
         armyUnit.characterWargear2.forEach((w) => {
           const pts = char2.wargear?.find((g) => g.id === w)?.points;
           if (pts) total += pts;
@@ -446,7 +700,7 @@ export default function ArmyBuilder() {
     if (armyUnit.attachedUnit) {
       const attached = units.find((u) => u.id === armyUnit.attachedUnit);
       if (attached) {
-        total += attached.points ?? 0;
+        total += datasheetPoints({ points: attached.points, laterUnitsPoints: attached.laterUnitsPoints }, nth.attachedUnit);
         armyUnit.attachedUnitWargear.forEach((w) => {
           const pts = attached.wargear?.find((g) => g.id === w)?.points;
           if (pts) total += pts;
@@ -459,7 +713,7 @@ export default function ArmyBuilder() {
   const calculateCharacterPoints = (armyChar: ArmyCharacter) => {
     const char = characters.find((c) => c.id === armyChar.characterId);
     if (!char) return 0;
-    let total = char.points;
+    let total = datasheetPoints(char, ordinals.characters.get(armyChar.id) ?? 1);
     armyChar.wargear.forEach((w) => {
       const pts = char.wargear?.find((g) => g.id === w)?.points;
       if (pts) total += pts;
@@ -467,9 +721,37 @@ export default function ArmyBuilder() {
     return total;
   };
 
+  const unitCategoryOrder = (id: string) => {
+    const category = units.find((u) => u.id === id && u.faction === selectedFaction)?.category;
+    const i = category ? BASE_CATEGORIES.indexOf(category) : -1;
+    return i < 0 ? BASE_CATEGORIES.length : i;
+  };
+  const sortedArmyUnits = settings.listSort === "added" ? armyUnits : [...armyUnits].sort((a, b) =>
+    settings.listSort === "points"
+      ? calculateUnitPoints(b) - calculateUnitPoints(a)
+      : unitCategoryOrder(a.unitId) - unitCategoryOrder(b.unitId));
+  const sortedArmyCharacters = settings.listSort === "points"
+    ? [...armyCharacters].sort((a, b) => calculateCharacterPoints(b) - calculateCharacterPoints(a))
+    : armyCharacters;
+
   const totalPoints =
     armyUnits.reduce((sum, u) => sum + calculateUnitPoints(u), 0) +
     armyCharacters.reduce((sum, c) => sum + calculateCharacterPoints(c), 0);
+
+  // Painting progress: every unit, attached character and standalone character in the list.
+  const paintProgress = useMemo(() => {
+    const entries: ArmyEntry[] = [];
+    const addEntry = (item: { id: string; name: string; faction: string } | undefined, models: number) => {
+      if (item) entries.push({ id: item.id, name: item.name, faction: item.faction, models });
+    };
+    for (const u of armyUnits) {
+      addEntry(baseUnits.find((b) => b.id === u.unitId), u.modelCount);
+      addEntry(baseCharacters.find((c) => c.id === u.attachedCharacter), 1);
+      addEntry(baseCharacters.find((c) => c.id === u.attachedCharacter2), 1);
+    }
+    for (const c of armyCharacters) addEntry(baseCharacters.find((b) => b.id === c.characterId), 1);
+    return armyProgress(entries, progressRecords, customImages, knownFactions);
+  }, [armyUnits, armyCharacters, baseUnits, baseCharacters, progressRecords, customImages, knownFactions]);
 
   function saveArmy() {
     const all = readAllSaves();
@@ -488,6 +770,30 @@ export default function ArmyBuilder() {
     setSaveFlash(true);
     setSaveTick((t) => t + 1);
     setTimeout(() => setSaveFlash(false), 1500);
+  }
+
+  // The faction is fixed while building a list; to change it, go back to the
+  // main menu. Warn first if the current list has unsaved changes.
+  function backToMainMenu() {
+    const hasContent = armyUnits.length > 0 || armyCharacters.length > 0;
+    const saved = readAllSaves().find((save) => save.faction === selectedFaction && save.name === armyName);
+    const isSaved = !!saved
+      && JSON.stringify(saved.armyUnits) === JSON.stringify(armyUnits)
+      && JSON.stringify(saved.armyCharacters) === JSON.stringify(armyCharacters);
+    if (hasContent && !isSaved && !window.confirm("This list has unsaved changes. Leave without saving?")) return;
+    setAddingUnit(false);
+    setOpenCategory(null);
+    setCharacterMenuOpen(false);
+    setEpicMenuOpen(false);
+    setShowStartScreen(true);
+  }
+
+  function startNewArmy() {
+    setArmyUnits([]);
+    setArmyCharacters([]);
+    setPointsLimit(settings.defaultPointsLimit);
+    setArmyName("Untitled Army");
+    setShowStartScreen(false);
   }
 
   function deleteSave(id: string) {
@@ -554,6 +860,8 @@ export default function ArmyBuilder() {
     chaos:    "#cc4444",
     xenos:    "#44aacc",
   };
+  const selectedSuperFaction = (Object.keys(SUPERFACTIONS) as SuperFaction[]).find((sf) => SUPERFACTIONS[sf].includes(selectedFaction));
+  const factionColor = selectedSuperFaction ? SF_COLORS[selectedSuperFaction] : "var(--accent)";
 
   if (showStartScreen) return (
     <div style={{
@@ -579,6 +887,13 @@ export default function ArmyBuilder() {
       <div style={{ position:"absolute", top:32, right:32, width:60, height:60, pointerEvents:"none", zIndex:0, borderTop:"1px solid var(--border-2)", borderRight:"1px solid var(--border-2)" }} />
       <div style={{ position:"absolute", bottom:32, left:32, width:60, height:60, pointerEvents:"none", zIndex:0, borderBottom:"1px solid var(--border-2)", borderLeft:"1px solid var(--border-2)" }} />
       <div style={{ position:"absolute", bottom:32, right:32, width:60, height:60, pointerEvents:"none", zIndex:0, borderBottom:"1px solid var(--border-2)", borderRight:"1px solid var(--border-2)" }} />
+
+      <button
+        style={{ ...s.actionBtn, position: "absolute", top: 44, left: 44, zIndex: 2, background: "var(--surface)" }}
+        onClick={() => navigate("/")}
+      >
+        ← Hub
+      </button>
 
       <div style={{ zIndex: 1, width: "100%", maxWidth: "960px", padding: "40px 32px", textAlign: "center" }}>
 
@@ -734,7 +1049,7 @@ export default function ArmyBuilder() {
             }}
             onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.85"; }}
             onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
-            onClick={() => { setArmyName("Untitled Army"); setShowStartScreen(false); }}
+            onClick={startNewArmy}
           >
             New Army
           </button>
@@ -754,7 +1069,8 @@ export default function ArmyBuilder() {
   );
 
   return (
-    <div style={s.page} onClick={() => { setOpenCategory(null); setOpenSuperFaction(null); setCharacterMenuOpen(false); }}>
+    <DisplaySettingsContext.Provider value={{ compactCards: settings.compactCards, hideImages: settings.hideImages, keywordTooltips: settings.keywordTooltips }}>
+    <div style={s.page} onClick={() => { setOpenCategory(null); setCharacterMenuOpen(false); setEpicMenuOpen(false); }}>
 
       {/* HEADER */}
       <header style={s.header}>
@@ -766,80 +1082,11 @@ export default function ArmyBuilder() {
           </div>
         </div>
 
-        <nav style={s.navGroup} ref={navRef}>
-          {(Object.keys(SUPERFACTIONS) as SuperFaction[]).map((sf) => {
-            const isOpen = openSuperFaction === sf;
-            const hasFactionSelected = SUPERFACTIONS[sf].includes(selectedFaction);
-            return (
-              <div key={sf} style={{ position: "relative", display: "flex", alignItems: "stretch" }}>
-                <button
-                  style={s.sfBtn(isOpen, hasFactionSelected)}
-                  onClick={(e) => { e.stopPropagation(); setOpenSuperFaction(isOpen ? null : sf); }}
-                >
-                  {hasFactionSelected && (
-                    <span style={{ fontSize: "9px", opacity: 0.7 }}>
-                      {FACTION_LABELS[selectedFaction].toUpperCase()}
-                    </span>
-                  )}
-                  {!hasFactionSelected && SUPERFACTION_LABELS[sf]}
-                  <span style={{ fontSize: "8px", opacity: 0.6 }}>{isOpen ? "▲" : "▼"}</span>
-                </button>
-
-                {isOpen && (
-                  <div style={s.sfDropdown}>
-                    <div style={{
-                      padding: "8px 16px 6px",
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "9px",
-                      letterSpacing: "0.2em",
-                      color: "var(--accent)",
-                      textTransform: "uppercase",
-                      borderBottom: "1px solid var(--border)",
-                    }}>
-                      {SUPERFACTION_LABELS[sf]}
-                    </div>
-                    {SUPERFACTIONS[sf].map((faction) => {
-                      const active = selectedFaction === faction;
-                      return (
-                        <button
-                          key={faction}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                            width: "100%",
-                            padding: "10px 16px",
-                            background: active ? "var(--accent-dim)" : "none",
-                            border: "none",
-                            borderBottom: "1px solid var(--border)",
-                            color: active ? "var(--accent)" : "var(--text)",
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "11px",
-                            letterSpacing: "0.08em",
-                            textAlign: "left",
-                            cursor: "pointer",
-                            transition: "background 0.1s",
-                          }}
-                          onMouseEnter={(e) => { if (!active) (e.currentTarget.style.background = "rgba(255,255,255,0.04)"); }}
-                          onMouseLeave={(e) => { if (!active) (e.currentTarget.style.background = "none"); }}
-                          onClick={(e) => { e.stopPropagation(); setSelectedFaction(faction); setOpenSuperFaction(null); }}
-                        >
-                          <span style={{
-                            width: "5px", height: "5px", flexShrink: 0,
-                            background: active ? "var(--accent)" : "var(--border-2)",
-                            clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
-                            transition: "background 0.15s",
-                          }} />
-                          {FACTION_LABELS[faction]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
+        {/* Faction is picked on the main menu and fixed for the list */}
+        <div style={s.factionBadge(factionColor)} title="Faction is set when the list is created">
+          <span style={{ width: "6px", height: "6px", background: factionColor, clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)", flexShrink: 0 }} />
+          {FACTION_LABELS[selectedFaction]}
+        </div>
 
         <div style={s.pointsDisplay}>
           <input
@@ -883,7 +1130,22 @@ export default function ArmyBuilder() {
               <span style={{ fontSize: "12px", color: "var(--text-dim)" }}> pts</span>
             </div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+          {settings.showPaintProgress && paintProgress.units > 0 && (
+            <div
+              title={`${progressBreakdown(paintProgress.details)}\n\n${paintProgress.unitsDone} of ${paintProgress.units} units fully painted. Units use the Paint Tracker mini picked under Settings → Your images, or the mini named after them.`}
+              style={{ display: "flex", flexDirection: "column", gap: "3px" }}
+            >
+              <div style={s.pointsLabel}>Painted</div>
+              <div style={{ ...s.pointsValue, fontSize: "18px", color: paintProgress.painted >= paintProgress.models ? "var(--accent)" : "var(--text)" }}>
+                {paintProgress.painted}
+                <span style={{ fontSize: "12px", color: "var(--text-dim)", fontWeight: 400 }}> / {paintProgress.models}</span>
+              </div>
+              <div style={{ height: "3px", width: "80px", background: "var(--border-2)" }}>
+                <div style={{ height: "100%", width: `${Math.round((paintProgress.painted / paintProgress.models) * 100)}%`, background: "var(--accent)", transition: "width 0.3s" }} />
+              </div>
+            </div>
+          )}
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px", paddingRight: "8px" }}>
             <div style={{ ...s.pointsLabel }}>Limit</div>
             <input
               type="number"
@@ -906,28 +1168,21 @@ export default function ArmyBuilder() {
               }}
             />
           </div>
+        </div>
+
+        <div style={s.actions}>
           <button
             style={{
-              ...s.backBtn,
-              border: `1px solid ${saveFlash ? "var(--accent)" : "var(--border-2)"}`,
-              borderRadius: "3px",
-              padding: "6px 14px",
-              fontSize: "11px",
+              ...s.actionBtn,
+              borderColor: saveFlash ? "var(--accent)" : "var(--border-2)",
               color: saveFlash ? "var(--accent)" : "var(--text-dim)",
-              transition: "all 0.2s",
             }}
             onClick={(e) => { e.stopPropagation(); saveArmy(); }}
           >
             {saveFlash ? "SAVED ✓" : "Save"}
           </button>
           <button
-            style={{
-              ...s.backBtn,
-              border: "1px solid var(--border-2)",
-              borderRadius: "3px",
-              padding: "6px 14px",
-              fontSize: "11px",
-            }}
+            style={s.actionBtn}
             onClick={(e) => { e.stopPropagation(); exportArmy(); }}
           >
             Export
@@ -940,32 +1195,66 @@ export default function ArmyBuilder() {
             onChange={(e) => { const f = e.target.files?.[0]; if (f) importArmy(f); e.target.value = ""; }}
           />
           <button
-            style={{
-              ...s.backBtn,
-              border: "1px solid var(--border-2)",
-              borderRadius: "3px",
-              padding: "6px 14px",
-              fontSize: "11px",
-            }}
+            style={s.actionBtn}
             onClick={(e) => { e.stopPropagation(); importFileRef.current?.click(); }}
           >
             Import
           </button>
+          <span style={s.actionDivider} />
           <button
-            style={{
-              ...s.backBtn,
-              border: "1px solid var(--border-2)",
-              borderRadius: "3px",
-              padding: "6px 14px",
-              fontSize: "11px",
-            }}
+            style={s.actionBtn}
+            onClick={(e) => { e.stopPropagation(); setSettingsOpen(true); }}
+          >
+            Settings
+          </button>
+          <button
+            style={s.actionBtn}
+            onClick={(e) => { e.stopPropagation(); setKeywordsOpen(true); }}
+          >
+            Keywords
+          </button>
+          <button
+            style={s.actionBtn}
             onClick={(e) => { e.stopPropagation(); setInfoOpen(true); }}
           >
             Info
           </button>
-          <button style={s.backBtn} onClick={() => navigate("/")}>← HUB</button>
+          <span style={s.actionDivider} />
+          <button
+            style={{ ...s.actionBtn, color: "var(--text)" }}
+            onClick={(e) => { e.stopPropagation(); backToMainMenu(); }}
+          >
+            ← Main menu
+          </button>
         </div>
       </header>
+
+      {/* GAME TRACKERS */}
+      {settings.gameTrackers && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            display: "flex", alignItems: "center", gap: "24px", flexWrap: "wrap",
+            padding: "8px 24px",
+            borderBottom: "1px solid var(--border)",
+            background: "var(--surface)",
+          }}
+        >
+          <Stepper label="Round" value={game.round} min={1} max={5} onChange={(round) => updateGame({ round })} />
+          <Stepper label="CP" value={game.cp} onChange={(cp) => updateGame({ cp })} />
+          <Stepper label="Your VP" value={game.vp} onChange={(vp) => updateGame({ vp })} />
+          <Stepper label="Opponent VP" value={game.opponentVp} onChange={(opponentVp) => updateGame({ opponentVp })} />
+          {selectedFaction === "drukhari" && (
+            <Stepper label="Pain tokens" value={game.pain} onChange={(pain) => updateGame({ pain })} />
+          )}
+          <button
+            style={{ ...s.actionBtn, marginLeft: "auto" }}
+            onClick={() => updateGame(NEW_GAME)}
+          >
+            New game
+          </button>
+        </div>
+      )}
 
       {/* BODY */}
       <main style={s.body}>
@@ -975,7 +1264,7 @@ export default function ArmyBuilder() {
           <span style={s.toolbarLabel}>Deploy</span>
 
           {categories.map((category) => {
-            const available = getUnitsByCategory(category);
+            const available = getCategoryEntries(category);
             const isOpen = openCategory === category;
             return (
               <div key={category} style={{ position: "relative" }}>
@@ -1024,11 +1313,18 @@ export default function ArmyBuilder() {
                       </div>
                     ) : available
                         .filter((u) => u.name.toLowerCase().includes(unitSearch.toLowerCase()))
-                        .map((unit) => (
+                        .map((unit) => {
+                          const epicTaken = isEpicHeroTaken(unit.id);
+                          const taken = epicTaken || isDatasheetFull(unit.id);
+                          const badge = datasheetBadge(unit.id);
+                          return (
                           <button
-                            key={unit.id}
-                            style={s.dropdownItem}
+                            key={`${unit.kind}-${unit.id}`}
+                            disabled={taken}
+                            title={epicTaken ? "Epic Hero — already in this army" : taken ? `Rule of Three — max ${datasheetLimit(unit.id)} per army` : undefined}
+                            style={{ ...s.dropdownItem, ...(taken ? { opacity: 0.4, cursor: "not-allowed" } : {}) }}
                             onMouseEnter={(e) => {
+                              if (taken) return;
                               (e.target as HTMLElement).style.background = "var(--accent-dim)";
                               (e.target as HTMLElement).style.color = "var(--accent)";
                             }}
@@ -1036,23 +1332,116 @@ export default function ArmyBuilder() {
                               (e.target as HTMLElement).style.background = "none";
                               (e.target as HTMLElement).style.color = "var(--text)";
                             }}
-                            onClick={() => { addUnit(unit.id); setUnitSearch(""); }}
+                            onClick={() => {
+                              if (unit.kind === "character") addCharacter(unit.id);
+                              else addUnit(unit.id);
+                              setUnitSearch("");
+                            }}
                           >
-                            <span style={{ color: "var(--text-dim)", marginRight: "8px" }}>+</span>
+                            <span style={{ color: "var(--text-dim)", marginRight: "8px" }}>{unit.kind === "character" ? (epicHeroKey(unit.id) ? "★" : "◎") : "+"}</span>
                             {unit.name}
+                            {epicTaken
+                              ? <span style={{ marginLeft: "8px", fontSize: "9px", color: "var(--text-dim)" }}>IN ARMY</span>
+                              : badge && <span style={{ marginLeft: "8px", fontSize: "9px", color: taken ? "#e05555" : "var(--text-dim)" }}>{badge}</span>}
                             <span style={{ float: "right", color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
                               {unit.points}
                             </span>
                           </button>
-                        ))}
+                          );
+                        })}
                   </div>
                 )}
               </div>
             );
           })}
 
-          {/* Characters button */}
+          {/* Epic Heroes button */}
           <div style={{ position: "relative", marginLeft: "auto" }}>
+            <button
+              disabled={factionEpicHeroes.length === 0}
+              title={factionEpicHeroes.length === 0 ? "No Epic Heroes for this faction" : undefined}
+              style={{
+                background: epicMenuOpen ? "rgba(232,197,71,0.15)" : "none",
+                border: `1px solid ${epicMenuOpen ? "var(--accent)" : "var(--border-2)"}`,
+                color: epicMenuOpen ? "var(--accent)" : "var(--text)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                fontWeight: 700,
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+                padding: "8px 20px",
+                cursor: factionEpicHeroes.length === 0 ? "not-allowed" : "pointer",
+                opacity: factionEpicHeroes.length === 0 ? 0.5 : 1,
+                whiteSpace: "nowrap",
+                transition: "all 0.15s",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setEpicMenuOpen(!epicMenuOpen);
+                setCharacterMenuOpen(false);
+                setAddingUnit(false);
+                setOpenCategory(null);
+              }}
+            >
+              <span style={{ color: epicMenuOpen ? "var(--accent)" : "var(--text-dim)", fontSize: "10px" }}>★</span>
+              Epic Heroes
+              <span style={{ fontSize: "8px", opacity: 0.6 }}>{epicMenuOpen ? "▲" : "▼"}</span>
+            </button>
+
+            {epicMenuOpen && (
+              <div style={{ ...s.dropdown, minWidth: "280px" }} onClick={(e) => e.stopPropagation()}>
+                <div style={{
+                  padding: "8px 16px 6px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "9px",
+                  letterSpacing: "0.2em",
+                  color: "var(--accent)",
+                  textTransform: "uppercase",
+                  borderBottom: "1px solid var(--border)",
+                }}>
+                  {FACTION_LABELS[selectedFaction]} · max 1 of each
+                </div>
+                {factionEpicHeroes.map((hero) => {
+                  const taken = isEpicHeroTaken(hero.id);
+                  return (
+                    <button
+                      key={hero.id}
+                      disabled={taken}
+                      title={taken ? "Epic Hero — already in this army" : undefined}
+                      style={{ ...s.dropdownItem, ...(taken ? { opacity: 0.4, cursor: "not-allowed" } : {}) }}
+                      onMouseEnter={(e) => {
+                        if (taken) return;
+                        e.currentTarget.style.background = "var(--accent-dim)";
+                        e.currentTarget.style.color = "var(--accent)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "none";
+                        e.currentTarget.style.color = "var(--text)";
+                      }}
+                      onClick={() => {
+                        if (hero.kind === "character") addCharacter(hero.id);
+                        else addUnit(hero.id);
+                        setEpicMenuOpen(false);
+                      }}
+                    >
+                      <span style={{ color: "var(--text-dim)", marginRight: "8px" }}>★</span>
+                      {hero.name}
+                      {taken && <span style={{ marginLeft: "8px", fontSize: "9px", color: "var(--text-dim)" }}>IN ARMY</span>}
+                      <span style={{ float: "right", color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
+                        {hero.points}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Characters button */}
+          <div style={{ position: "relative" }}>
             <button
               style={{
                 background: characterMenuOpen ? "rgba(232,197,71,0.15)" : "none",
@@ -1074,6 +1463,7 @@ export default function ArmyBuilder() {
                 e.stopPropagation();
                 if (characterMenuOpen) setCharacterSearch("");
                 setCharacterMenuOpen(!characterMenuOpen);
+                setEpicMenuOpen(false);
                 setAddingUnit(false);
                 setOpenCategory(null);
               }}
@@ -1125,11 +1515,17 @@ export default function ArmyBuilder() {
                   <div style={{ ...s.dropdownItem, color: "var(--text-dim)", cursor: "default" }}>
                     No characters found
                   </div>
-                ) : factionCharacters.filter((c) => c.name.toLowerCase().includes(characterSearch.toLowerCase())).map((char) => (
+                ) : factionCharacters.filter((c) => c.name.toLowerCase().includes(characterSearch.toLowerCase())).map((char) => {
+                  const taken = isDatasheetFull(char.id);
+                  const badge = datasheetBadge(char.id);
+                  return (
                   <button
                     key={char.id}
-                    style={s.dropdownItem}
+                    disabled={taken}
+                    title={taken ? (char.maxPerArmy ? `Max ${char.maxPerArmy} per army` : "Rule of Three — max 3 per army") : undefined}
+                    style={{ ...s.dropdownItem, ...(taken ? { opacity: 0.4, cursor: "not-allowed" } : {}) }}
                     onMouseEnter={(e) => {
+                      if (taken) return;
                       (e.currentTarget.style.background = "var(--accent-dim)");
                       (e.currentTarget.style.color = "var(--accent)");
                     }}
@@ -1141,22 +1537,54 @@ export default function ArmyBuilder() {
                   >
                     <span style={{ color: "var(--text-dim)", marginRight: "8px" }}>◎</span>
                     {char.name}
+                    {badge && <span style={{ marginLeft: "8px", fontSize: "9px", color: taken ? "#e05555" : "var(--text-dim)" }}>{badge}</span>}
                     <span style={{ float: "right", color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
-                      {char.points}
+                      {datasheetPoints(char, (datasheetsInArmy.get(char.id) ?? 0) + 1)}
                     </span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
 
           <button
             style={s.addBtn(addingUnit)}
-            onClick={(e) => { e.stopPropagation(); setAddingUnit(!addingUnit); if (addingUnit) { setOpenCategory(null); setUnitSearch(""); } }}
+            onClick={(e) => { e.stopPropagation(); setEpicMenuOpen(false); setAddingUnit(!addingUnit); if (addingUnit) { setOpenCategory(null); setUnitSearch(""); } }}
           >
             {addingUnit ? "✕ Cancel" : "+ Add Unit"}
           </button>
         </div>
+
+        {/* EPIC HERO WARNING (e.g. an imported or older saved list) */}
+        {duplicateEpicHeroes.length > 0 && (
+          <div style={{
+            marginBottom: "16px",
+            padding: "10px 14px",
+            border: "1px solid #e05555",
+            background: "rgba(224,85,85,0.1)",
+            color: "#e05555",
+            fontFamily: "var(--font-mono)",
+            fontSize: "11px",
+            letterSpacing: "0.05em",
+          }}>
+            ⚠ Epic Heroes can only be included once per army: {duplicateEpicHeroes.join(", ")}
+          </div>
+        )}
+        {overLimitDatasheets.length > 0 && (
+          <div style={{
+            marginBottom: "16px",
+            padding: "10px 14px",
+            border: "1px solid #e05555",
+            background: "rgba(224,85,85,0.1)",
+            color: "#e05555",
+            fontFamily: "var(--font-mono)",
+            fontSize: "11px",
+            letterSpacing: "0.05em",
+          }}>
+            ⚠ Rule of Three — too many of: {overLimitDatasheets.join(", ")}
+          </div>
+        )}
 
         {/* CHARACTER LIST */}
         {armyCharacters.length > 0 && (
@@ -1180,18 +1608,29 @@ export default function ArmyBuilder() {
               <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
             </div>
             <div style={s.unitList}>
-              {armyCharacters.map((armyChar) => {
+              {sortedArmyCharacters.map((armyChar) => {
                 const char = characters.find((c) => c.id === armyChar.characterId);
                 if (!char) return null;
                 return (
-                  <CharacterCard
-                    key={armyChar.id}
-                    character={char}
-                    selectedWargear={armyChar.wargear}
-                    points={calculateCharacterPoints(armyChar)}
-                    onWargearChange={(gear) => updateCharacter(armyChar.id, { wargear: gear })}
-                    onRemove={() => removeCharacter(armyChar.id)}
-                  />
+                  <div key={armyChar.id}>
+                    <CardStrip
+                      showUsed={settings.trackUsedUnits}
+                      used={!!armyChar.used}
+                      onUsedChange={(used) => updateCharacter(armyChar.id, { used })}
+                      woundsTotal={settings.trackWounds ? (Number(char.stats?.wounds) > 0 ? Number(char.stats?.wounds) : null) : null}
+                      woundsLost={armyChar.woundsLost ?? 0}
+                      onWoundsLostChange={(woundsLost) => updateCharacter(armyChar.id, { woundsLost })}
+                    />
+                    <div style={settings.trackUsedUnits && armyChar.used ? { opacity: 0.45 } : undefined}>
+                      <CharacterCard
+                        character={char}
+                        selectedWargear={armyChar.wargear}
+                        points={calculateCharacterPoints(armyChar)}
+                        onWargearChange={(gear) => updateCharacter(armyChar.id, { wargear: gear })}
+                        onRemove={() => removeCharacter(armyChar.id)}
+                      />
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -1228,16 +1667,27 @@ export default function ArmyBuilder() {
                   <div>NO UNITS DEPLOYED</div>
                   <div style={{ marginTop: "8px", opacity: 0.6 }}>Press + ADD UNIT to begin mustering your forces</div>
                 </div>
-              ) : armyUnits.map((armyUnit) => {
+              ) : sortedArmyUnits.map((armyUnit) => {
                 const selectedUnit = units.find((u) => u.id === armyUnit.unitId && u.faction === selectedFaction);
                 if (!selectedUnit) return null;
 
                 return (
+                  <div key={armyUnit.id}>
+                  <CardStrip
+                    showUsed={settings.trackUsedUnits}
+                    used={!!armyUnit.used}
+                    onUsedChange={(used) => updateUnit(armyUnit.id, { used })}
+                    woundsTotal={settings.trackWounds ? unitTotalWounds(selectedUnit, armyUnit.modelCount) : null}
+                    woundsLost={armyUnit.woundsLost ?? 0}
+                    onWoundsLostChange={(woundsLost) => updateUnit(armyUnit.id, { woundsLost })}
+                  />
+                  <div style={settings.trackUsedUnits && armyUnit.used ? { opacity: 0.45 } : undefined}>
                   <UnitCard
-                    key={armyUnit.id}
                     unit={selectedUnit}
                     characters={characters}
                     allUnits={units}
+                    takenEpicHeroes={settings.ignoreListRules ? new Set() : new Set(epicHeroCounts(armyUnit.id).keys())}
+                    fullDatasheets={settings.ignoreListRules ? new Set() : fullDatasheets(armyUnit.id)}
                     modelCount={armyUnit.modelCount}
                     selectedWargear={armyUnit.wargear}
                     attachedCharacter={armyUnit.attachedCharacter}
@@ -1254,9 +1704,9 @@ export default function ArmyBuilder() {
                     points={calculateUnitPoints(armyUnit)}
                     onModelCountChange={(count) => updateUnit(armyUnit.id, { modelCount: count })}
                     onWargearChange={(gear) => updateUnit(armyUnit.id, { wargear: gear })}
-                    onCharacterChange={(char) => updateUnit(armyUnit.id, { attachedCharacter: char, characterWargear: [], attachedCharacter2: undefined, characterWargear2: [] })}
+                    onCharacterChange={(char) => updateUnit(armyUnit.id, { attachedCharacter: char, characterWargear: defaultCharacterWargear(char), attachedCharacter2: undefined, characterWargear2: [] })}
                     onCharacterWargearChange={(gear) => updateUnit(armyUnit.id, { characterWargear: gear })}
-                    onCharacter2Change={(char) => updateUnit(armyUnit.id, { attachedCharacter2: char, characterWargear2: [] })}
+                    onCharacter2Change={(char) => updateUnit(armyUnit.id, { attachedCharacter2: char, characterWargear2: defaultCharacterWargear(char) })}
                     onCharacterWargear2Change={(gear) => updateUnit(armyUnit.id, { characterWargear2: gear })}
                     onAttachedUnitChange={(unitId) => updateUnit(armyUnit.id, { attachedUnit: unitId, attachedUnitWargear: [] })}
                     onAttachedUnitWargearChange={(gear) => updateUnit(armyUnit.id, { attachedUnitWargear: gear })}
@@ -1270,6 +1720,8 @@ export default function ArmyBuilder() {
                     onTransportChange={(u) => updateUnit(armyUnit.id, { transportedUnits: u })}
                     onRemove={() => removeUnit(armyUnit.id)}
                   />
+                  </div>
+                  </div>
                 );
               })}
             </div>
@@ -1277,6 +1729,182 @@ export default function ArmyBuilder() {
         )}
 
       </main>
+
+      {/* KEYWORDS GLOSSARY */}
+      {keywordsOpen && <KeywordGlossary onClose={closeKeywords} />}
+
+      {/* SETTINGS MODAL */}
+      {settingsOpen && (
+        <div
+          style={{
+            position: "fixed", inset: 0, zIndex: 500,
+            background: "rgba(0,0,0,0.75)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            padding: "24px",
+          }}
+          onClick={() => setSettingsOpen(false)}
+        >
+          <div
+            style={{
+              background: "var(--surface)",
+              border: "1px solid var(--border-2)",
+              borderTop: "2px solid var(--accent)",
+              maxWidth: "520px",
+              width: "100%",
+              maxHeight: "85vh",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 16px 64px rgba(0,0,0,0.8)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 24px 14px", borderBottom: "1px solid var(--border)" }}>
+              <div style={s.titleMain}>Settings</div>
+              <button
+                style={{ background: "none", border: "none", color: "var(--text-dim)", cursor: "pointer", fontSize: "18px", lineHeight: 1, padding: "4px 8px" }}
+                onClick={() => setSettingsOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div style={{ overflowY: "auto", padding: "8px 24px 24px" }}>
+              {([
+                {
+                  heading: "// during a game",
+                  toggles: [
+                    { key: "gameTrackers", label: "Game trackers", text: "Shows a bar under the header with battle round, Command Points and Victory Points for you and your opponent. Drukhari armies also get a Pain token counter." },
+                    { key: "trackUsedUnits", label: "Track used units", text: "Adds a Used box to every unit and character in your list, so you can tick them off during a game. Used units are dimmed." },
+                    { key: "trackWounds", label: "Track wounds", text: "Adds a wounds-left counter to every unit and character, based on its Wounds and model count. Units without a stat line don't get one." },
+                  ],
+                },
+                {
+                  heading: "// list building",
+                  toggles: [
+                    { key: "ignoreListRules", label: "Ignore list rules (casual play)", text: "Rule of Three, Epic Hero and other per-army limits no longer block adding units. The warning still shows if you go over." },
+                    { key: "confirmRemove", label: "Confirm before removing", text: "Asks before a unit or character is removed from the army." },
+                  ],
+                },
+                {
+                  heading: "// display",
+                  toggles: [
+                    { key: "compactCards", label: "Compact cards", text: "Units and characters you add start collapsed, showing only the header. Click a card to open it." },
+                    { key: "hideImages", label: "Hide unit images", text: "Removes model images from the cards for a cleaner, faster list." },
+                    { key: "keywordTooltips", label: "Keyword tooltips", text: "Explains weapon and rule keywords when you hover them." },
+                  ],
+                },
+                {
+                  heading: "// your images",
+                  toggles: [
+                    { key: "useCustomImages", label: "Use my own images", text: "Shows your own pictures on the cards instead of the default art: photos of your painted minis from the Paint Tracker, or pictures you upload." },
+                    { key: "autoMatchPaintedMinis", label: "Match painted minis by name", text: "A Paint Tracker mini with a photo is used automatically for the unit it's named after, e.g. \"Intercessors\" for Intercessor Squad." },
+                    { key: "showPaintProgress", label: "Show painting progress", text: "Shows how many of the army's models are painted, from the model counts in the Paint Tracker. A unit uses the mini picked for it under Your images, or the mini named after it." },
+                  ],
+                },
+              ] as { heading: string; toggles: { key: keyof BuilderSettings; label: string; text: string }[] }[]).map((section) => (
+                <div key={section.heading} style={{ marginTop: "16px" }}>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.2em", color: "var(--accent)", textTransform: "uppercase", marginBottom: "10px" }}>
+                    {section.heading}
+                  </div>
+                  {section.toggles.map((t) => (
+                    <label key={t.key} style={{ display: "flex", gap: "12px", alignItems: "flex-start", cursor: "pointer", marginBottom: "12px" }}>
+                      <input
+                        type="checkbox"
+                        checked={settings[t.key] as boolean}
+                        onChange={(e) => updateSettings({ [t.key]: e.target.checked })}
+                        style={{ accentColor: "var(--accent)", marginTop: "2px", cursor: "pointer" }}
+                      />
+                      <div>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text)", letterSpacing: "0.05em" }}>{t.label}</div>
+                        <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-dim)", lineHeight: 1.6, marginTop: "2px" }}>{t.text}</div>
+                      </div>
+                    </label>
+                  ))}
+                  {section.heading === "// during a game" && (settings.trackUsedUnits || settings.trackWounds) && (
+                    <button
+                      style={{
+                        marginLeft: "26px", marginBottom: "4px",
+                        background: "none", border: "1px solid var(--border-2)", color: "var(--text-dim)",
+                        fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase",
+                        padding: "6px 14px", cursor: "pointer",
+                      }}
+                      onClick={() => {
+                        setArmyUnits(armyUnits.map((u) => ({ ...u, used: false, woundsLost: 0 })));
+                        setArmyCharacters(armyCharacters.map((c) => ({ ...c, used: false, woundsLost: 0 })));
+                      }}
+                    >
+                      Reset used and wounds
+                    </button>
+                  )}
+                  {section.heading === "// your images" && (
+                    <button
+                      style={{
+                        marginLeft: "26px", marginBottom: "4px",
+                        background: "none", border: "1px solid var(--accent)", color: "var(--accent)",
+                        fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase",
+                        padding: "6px 14px", cursor: "pointer",
+                      }}
+                      onClick={() => { setPaintedMinis(loadPaintedMinis()); setImagesOpen(true); }}
+                    >
+                      Choose images for {FACTION_LABELS[selectedFaction]}
+                    </button>
+                  )}
+                  {section.heading === "// list building" && (
+                    <>
+                      <label style={{ display: "flex", gap: "12px", alignItems: "center", marginBottom: "12px", marginLeft: "26px" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text)", letterSpacing: "0.05em" }}>Default points limit</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={250}
+                          value={settings.defaultPointsLimit || ""}
+                          placeholder="none"
+                          onChange={(e) => updateSettings({ defaultPointsLimit: Math.max(0, Number(e.target.value) || 0) })}
+                          style={{ width: "80px", background: "none", border: "1px solid var(--border-2)", color: "var(--text)", fontFamily: "var(--font-mono)", fontSize: "12px", padding: "3px 6px", outline: "none", textAlign: "center" }}
+                        />
+                      </label>
+                      <label style={{ display: "flex", gap: "12px", alignItems: "center", marginBottom: "4px", marginLeft: "26px" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text)", letterSpacing: "0.05em" }}>Sort list by</span>
+                        <select
+                          value={settings.listSort}
+                          onChange={(e) => updateSettings({ listSort: e.target.value as ListSort })}
+                          style={{ background: "var(--surface)", border: "1px solid var(--border-2)", color: "var(--text)", fontFamily: "var(--font-mono)", fontSize: "12px", padding: "3px 6px" }}
+                        >
+                          <option value="added">Order added</option>
+                          <option value="category">Category</option>
+                          <option value="points">Points (highest first)</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {imagesOpen && (
+        <CustomImagesManager
+          factionLabel={FACTION_LABELS[selectedFaction]}
+          entries={[
+            ...baseUnits.filter((u) => u.faction === selectedFaction).map((u) => ({ id: u.id, name: u.name, faction: u.faction, image: u.image, kind: "unit" as const })),
+            ...baseCharacters.filter((c) => c.faction === selectedFaction).map((c) => ({ id: c.id, name: c.name, faction: c.faction, image: c.image, kind: "character" as const })),
+          ]}
+          // Models each entry fields in the army (the first copy of a unit wins), for the model-count warning.
+          armyModels={new Map<string, number>([
+            ...armyCharacters.map((c) => [c.characterId, 1] as [string, number]),
+            ...armyUnits.flatMap((u) => [u.attachedCharacter, u.attachedCharacter2].filter((id): id is string => !!id).map((id) => [id, 1] as [string, number])),
+            ...[...armyUnits].reverse().map((u) => [u.unitId, u.modelCount] as [string, number]),
+          ])}
+          custom={customImages}
+          onChange={updateCustomImages}
+          minis={paintedMinis}
+          autoMatch={settings.autoMatchPaintedMinis}
+          knownFactions={knownFactions}
+          enabled={settings.useCustomImages}
+          onClose={() => setImagesOpen(false)}
+        />
+      )}
 
       {/* INFO MODAL */}
       {infoOpen && (
@@ -1294,15 +1922,17 @@ export default function ArmyBuilder() {
               background: "var(--surface)",
               border: "1px solid var(--border-2)",
               borderTop: "2px solid var(--accent)",
-              maxWidth: "560px",
+              maxWidth: "720px",
               width: "100%",
-              padding: "32px",
+              maxHeight: "85vh",
+              display: "flex",
+              flexDirection: "column",
               boxShadow: "0 16px 64px rgba(0,0,0,0.8)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal header */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "24px" }}>
+            {/* Modal header (stays put while the sections scroll) */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 28px 16px", borderBottom: "1px solid var(--border)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div style={s.sigil} />
                 <div>
@@ -1319,6 +1949,7 @@ export default function ArmyBuilder() {
             </div>
 
             {/* Sections */}
+            <div style={{ overflowY: "auto", padding: "20px 28px 24px" }}>
             {[
               {
                 label: "// about",
@@ -1326,11 +1957,15 @@ export default function ArmyBuilder() {
               },
               {
                 label: "// data",
-                content: `Unit and character data is served from a local Express API. The database covers all 22 factions with ${952} units and ${404} characters, including points costs, wargear options, model count variants, and special rules.`,
+                content: `Unit and character data is served from a local Express API. The database covers all 22 factions with ${units.length} units and ${characters.length} characters, including points costs, wargear options, model count variants, and special rules.`,
               },
               {
                 label: "// how to use",
-                content: "1. Pick a faction from the Imperium, Chaos, or Xenos menus.\n2. Click + Add Unit and select a category to browse available units.\n3. Use the Characters dropdown to attach named characters.\n4. Expand any card to configure wargear, model count, and attachments.\n5. Army strength is tracked live in the top-right corner.",
+                content: "1. Pick a faction on the main menu and press New Army (or resume a saved list).\n2. Click + Add Unit and select a category to browse available units.\n3. Use the Characters and Epic Heroes menus to add characters.\n4. Expand any card to configure wargear, model count, and attachments.\n5. Army strength is tracked live in the header. Use ← Main menu to start a list for another faction.",
+              },
+              {
+                label: "// list rules",
+                content: "Rule of Three: max 3 of each datasheet (6 for Battleline and Dedicated Transports).\nEpic Heroes: max 1 of each.\nHover any highlighted keyword to see what it does, or open Keywords for the full list.",
               },
               {
                 label: "// tech stack",
@@ -1338,7 +1973,7 @@ export default function ArmyBuilder() {
               },
               {
                 label: "// IP & disclaimer",
-                content: "Respectful usage of IP. Everything that makes this hobby great — from models to lore — is thanks to Games Workshop. I make every effort to credit IP ownership and take no credit for any creation except the models I have painted myself. Any other models shown are credited to their respective owners.\n\nThis project is not aiming to replace anything GW offers. It is a fun personal project built for portfolio purposes and as a complement to what GW provides. For official model information and datasheets, please refer to Games Workshop's official channels.",
+                content: "Respectful usage of IP. Everything that makes this hobby great — from models to lore — is thanks to Games Workshop. I make every effort to credit IP ownership and take no credit for any creation except the models I have painted myself. Any other models shown are credited to their respective owners.\n\nThis project is not aiming to replace anything GW offers. It is a fun personal project built for portfolio purposes and as a complement to what GW provides. I do not earn any money from this site: it has no ads, no paid features and no sponsorships. For official model information and datasheets, please refer to Games Workshop's official channels.",
               },
             ].map(({ label, content }) => (
               <div key={label} style={{ marginBottom: "20px" }}>
@@ -1384,10 +2019,12 @@ export default function ArmyBuilder() {
             >
               Close
             </button>
+            </div>
           </div>
         </div>
       )}
 
     </div>
+    </DisplaySettingsContext.Provider>
   );
 }

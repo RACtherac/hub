@@ -81,6 +81,8 @@ export default function UnitImage({
             bottom: "10px",
             zIndex: 3,
             ...(unit.id !== "deathshroud-terminators" && { objectFit: "contain" }),
+            // The player's own photos can be any shape: fit them inside the frame.
+            ...(unit.customImage && { height: "240px", objectFit: "contain", objectPosition: "bottom" }),
           }} />
         )}
       </div>
