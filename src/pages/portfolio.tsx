@@ -19,7 +19,7 @@ const projects = [
   { name: "The Log", description: "A personal blog — project updates, education notes, and hobby dispatches.", path: "/blog" },
   //  { name: "Dice Balance Tester", description: "Test the balance of a physical die by entering the counts of each face.", path: "/dice-balance-tester" },
   { name: "Project tree", description: "Visualise your project structure and dependencies.", path: "/project-tree" },
-  { name: "Family tree", description: "STILL IN PROGRESS: Visualise your family structure and relationships.", path: "/Familytree" },
+  { name: "Family tree", description: "STILL IN PROGRESS: Visualise your family structure and relationships.", path: "/family-tree" },
   { name: "Function Reference", description: "A developer index of every project's components and functions.", path: "/function-reference" },
   { name: "Roleplaying Sheets", description: "Manage party characters, stats, inventory, attacks, and notes for tabletop sessions.", path: "/roleplaying-sheets" },
   { name: "DM Screen", description: "Run encounters with initiative, HP and conditions, and map your story as connected cards.", path: "/dm-screen" },

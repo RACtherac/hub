@@ -87,7 +87,7 @@ export default function UnitCard({
     unit.wargear.filter(w => w.consumesNoteWargear?.wargearId === wargearId && gear.includes(w.id)).length;
 
   const handleWargearChange = (gear: string[]) => {
-    let newCounts = { ...wargearCounts };
+    const newCounts = { ...wargearCounts };
     let newNotes = [...checkedNotes];
 
     // For each wargear item with consumesNoteWargear, recalculate effective max
@@ -125,7 +125,7 @@ export default function UnitCard({
   const dedupWargearNames = (wargear: { id: string; name: string }[]) => {
     const seen = new Set<string>();
     return wargear.reduce<{ id: string; name: string }[]>((acc, w) => {
-      const base = w.name.replace(/ [–\-] (strike|sweep)$/i, '').trim();
+      const base = w.name.replace(/ [–-] (strike|sweep)$/i, '').trim();
       if (!seen.has(base)) {
         seen.add(base);
         acc.push({ id: w.id, name: base });

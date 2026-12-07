@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import "../components/styles/rotator.css";
 
-import cvImage1 from "../assets/portfolio/CvImage.png";
-import cvImage2 from "../assets/portfolio/CvImage2.png";
+import cvImage1 from "../assets/portfolio/CvImage.jpg";
+import cvImage2 from "../assets/portfolio/CvImage2.jpg";
 
 const images: string[] = [
   cvImage1,

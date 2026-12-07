@@ -166,8 +166,14 @@ const FamilyTree: React.FC = () => {
         }
     }, [lineStyle]);
 
-    const [treeDimensions, setTreeDimensions] =
-        useState({ width: 1200, height: 800 });
+    const treeDimensions = useMemo(() => {
+        const maxX = Math.max(1, ...Object.values(memberPositions).map(position => position.x));
+        const maxY = Math.max(1, ...Object.values(memberPositions).map(position => position.y));
+        return {
+            width: Math.max(1200, (maxX + 2) * GRID_STEP_X),
+            height: Math.max(800, (maxY + 2) * GRID_STEP_Y),
+        };
+    }, [memberPositions]);
 
     const treeRef = useRef<HTMLDivElement | null>(null);
     const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -243,11 +249,10 @@ const FamilyTree: React.FC = () => {
         return [...parents, ...children, ...spouses, ...exSpouses, ...siblings, ...cousins];
     }, [selected, tree]);
 
-    useEffect(() => {
-        if (selected && !displayedMembers.some(member => member.id === selected.id)) {
-            setSelected(null);
-        }
-    }, [displayedMembers, selected]);
+    // Deselect a person once the search hides them.
+    if (selected && !displayedMembers.some(member => member.id === selected.id)) {
+        setSelected(null);
+    }
 
     const handleDropOnTree = (event: React.DragEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -299,20 +304,6 @@ const FamilyTree: React.FC = () => {
     };
 
     useLayoutEffect(() => {
-        const maxX = Math.max(
-            1,
-            ...Object.values(memberPositions).map(position => position.x)
-        );
-        const maxY = Math.max(
-            1,
-            ...Object.values(memberPositions).map(position => position.y)
-        );
-
-        setTreeDimensions({
-            width: Math.max(1200, (maxX + 2) * GRID_STEP_X),
-            height: Math.max(800, (maxY + 2) * GRID_STEP_Y),
-        });
-
         // Lines are routed from each card's real size, which depends on what
         // is filled in, so measure the rendered cards.
         // Only visible people get a box (search hides some).
@@ -331,6 +322,8 @@ const FamilyTree: React.FC = () => {
             };
         });
 
+        // Set from the measured card sizes, which only exist after layout.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setConnections(buildConnectionPaths(tree.members, boxes, lineStyle));
     }, [tree, memberPositions, displayedMembers, lineStyle, cardSizeVersion]);
 
@@ -405,9 +398,9 @@ const FamilyTree: React.FC = () => {
     // UPDATE PERSON
     //==========================================================
 
-    const updateSelected = (
-        field: keyof FamilyMember,
-        value: any
+    const updateSelected = <K extends keyof FamilyMember>(
+        field: K,
+        value: FamilyMember[K]
     ) => {
 
         if (!selected)

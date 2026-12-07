@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   useDraggable,
   useDroppable,
@@ -36,9 +36,11 @@ export default function TreeNode({
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(node.title);
 
-  useEffect(() => {
+  // Start from the current title each time editing opens.
+  const startEditing = () => {
     setValue(node.title);
-  }, [node.title]);
+    setEditing(true);
+  };
 
   const {
     setNodeRef,
@@ -134,9 +136,7 @@ export default function TreeNode({
             onClick={() =>
               onSelect(node.id)
             }
-            onDoubleClick={() =>
-              setEditing(true)
-            }
+            onDoubleClick={startEditing}
           >
             {node.title}
           </span>
@@ -155,9 +155,7 @@ export default function TreeNode({
 
   <button
     title="Rename"
-    onClick={() =>
-      setEditing(true)
-    }
+    onClick={startEditing}
   >
     ✎
   </button>

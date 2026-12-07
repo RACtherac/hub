@@ -25,7 +25,8 @@ function SetupScreen({ onStart }: { onStart: (p1: EnergyType[], p2: EnergyType[]
     const setter = player === 1 ? setP1Picks : setP2Picks;
     setter((prev) => {
       const next = new Set(prev);
-      next.has(energy) ? next.delete(energy) : next.add(energy);
+      if (next.has(energy)) next.delete(energy);
+      else next.add(energy);
       return next;
     });
   }

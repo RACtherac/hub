@@ -24,7 +24,7 @@ export default function WargearSelector({ label = "Wargear", wargear, selected, 
     );
     const toRemove = selected.filter((id) => hiddenIds.has(id));
     if (toRemove.length > 0) onChange(selected.filter((id) => !hiddenIds.has(id)));
-  }, [modelCount]);
+  }, [modelCount, wargear, selected, onChange]);
 
   const getLinked = (id: string) => wargear.find((w) => w.id === id)?.linkedWargear ?? [];
 

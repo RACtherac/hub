@@ -52,6 +52,9 @@ interface ArmySave {
   totalPoints: number;
 }
 
+// Ids for units and characters added to the army. Called from click handlers.
+const newEntryId = () => Date.now();
+
 const SAVES_KEY = "army-builder-saves";
 
 function readAllSaves(): ArmySave[] {
@@ -517,6 +520,8 @@ export default function ArmyBuilder() {
   const [saveFlash, setSaveFlash] = useState(false);
   const [saveTick, setSaveTick] = useState(0);
   const [armyName, setArmyName] = useState("Untitled Army");
+  // saveTick is bumped after saving or deleting, so the saves are re-read from storage.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const factionSaves = useMemo(() => getSavesForFaction(selectedFaction), [selectedFaction, saveTick]);
 
 
@@ -620,7 +625,7 @@ export default function ArmyBuilder() {
     const defaultModelCount = unit?.modelCountOptions?.[0] ?? 5;
     setArmyUnits([
       ...armyUnits,
-      { id: Date.now(), unitId, modelCount: defaultModelCount, wargear: unit?.defaultSelectedWargear ?? [], wargearCounts: {}, characterWargear: [], characterWargear2: [], attachedUnit: undefined, attachedUnitWargear: [], checkedNotes: [], noteWeaponSelections: {}, noteSlotSelections: {}, noteCounts: {}, transportedUnits: [] },
+      { id: newEntryId(), unitId, modelCount: defaultModelCount, wargear: unit?.defaultSelectedWargear ?? [], wargearCounts: {}, characterWargear: [], characterWargear2: [], attachedUnit: undefined, attachedUnitWargear: [], checkedNotes: [], noteWeaponSelections: {}, noteSlotSelections: {}, noteCounts: {}, transportedUnits: [] },
     ]);
     setAddingUnit(false);
     setOpenCategory(null);
@@ -631,7 +636,7 @@ export default function ArmyBuilder() {
 
   const addCharacter = (characterId: string) => {
     if (isEpicHeroTaken(characterId) || isDatasheetFull(characterId)) return;
-    setArmyCharacters([...armyCharacters, { id: Date.now(), characterId, wargear: defaultCharacterWargear(characterId) }]);
+    setArmyCharacters([...armyCharacters, { id: newEntryId(), characterId, wargear: defaultCharacterWargear(characterId) }]);
     setCharacterMenuOpen(false);
     setCharacterSearch("");
   };

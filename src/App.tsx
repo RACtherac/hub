@@ -2,61 +2,61 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import Portfolio from "./pages/portfolio";
-import PokemonTCGTool from "./pages/pokemonTCGTool";
-import ArmyBuilder from "./pages/army-builder";
-import PaintTracker from "./pages/paint-tracker";
-import PaintInventory from "./pages/paint-inventory";
-import TodoApp from "./pages/todo-app";
-import PixelArt from "./pages/pixel-art";
-import TacticsGame from "./pages/tactics-game";
-import PasswordStrength from "./pages/password-strength";
-import RateLimiter from "./pages/rate-limiter";
-import Magazine from "./pages/magazine";
-import ProjectTree from "./pages/project-tree";
-import FunctionReference from "./pages/function-reference";
-import FamilyTree from "./pages/FamilyTree";
-import WarhammerToolkit from "./pages/warhammer-toolkit";
-import RoleplayingSheets from "./pages/roleplaying-sheets";
-import DmScreen from "./pages/dm-screen";
-import Tools from "./pages/tools";
+import PageLoading from "./pages/page-loading";
 
-// three.js is large, so the town builder downloads only when it's opened.
+// Every page but the home page is downloaded only when it's opened,
+// so the first visit doesn't load three.js, jsPDF and every tool at once.
+const PokemonTCGTool = lazy(() => import("./pages/pokemonTCGTool"));
+const ArmyBuilder = lazy(() => import("./pages/army-builder"));
+const PaintTracker = lazy(() => import("./pages/paint-tracker"));
+const PaintInventory = lazy(() => import("./pages/paint-inventory"));
+const TodoApp = lazy(() => import("./pages/todo-app"));
+const PixelArt = lazy(() => import("./pages/pixel-art"));
+const TacticsGame = lazy(() => import("./pages/tactics-game"));
+const PasswordStrength = lazy(() => import("./pages/password-strength"));
+const RateLimiter = lazy(() => import("./pages/rate-limiter"));
+const Magazine = lazy(() => import("./pages/magazine"));
+const ProjectTree = lazy(() => import("./pages/project-tree"));
+const FunctionReference = lazy(() => import("./pages/function-reference"));
+const FamilyTree = lazy(() => import("./pages/FamilyTree"));
+const WarhammerToolkit = lazy(() => import("./pages/warhammer-toolkit"));
+const RoleplayingSheets = lazy(() => import("./pages/roleplaying-sheets"));
+const DmScreen = lazy(() => import("./pages/dm-screen"));
+const Tools = lazy(() => import("./pages/tools"));
 const TownBuilder = lazy(() => import("./pages/town-builder"));
-
+const NotFound = lazy(() => import("./pages/not-found"));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Portfolio />} />
-        <Route path="/pokemon-tcg-tool" element={<PokemonTCGTool />} />
-        <Route path="/warhammer-army-builder" element={<ArmyBuilder />} />
-        <Route path="/paint-tracker" element={<PaintTracker />} />
-        <Route path="/paint-inventory" element={<PaintInventory />} />
-        <Route path="/todo-app" element={<TodoApp />} />
-        <Route path="/pixel-art" element={<PixelArt />} />
-        <Route path="/tactics-game" element={<TacticsGame />} />
-        <Route path="/password-strength" element={<PasswordStrength />} />
-        <Route path="/rate-limiter" element={<RateLimiter />} />
-        <Route path="/blog" element={<Magazine />} />
-        {/* The old dice tester now lives in the Warhammer Toolkit. */}
-        <Route path="/dice-balance-tester" element={<Navigate to="/warhammer-toolkit?tab=dice" replace />} />
-        <Route path="/project-tree" element={<ProjectTree />} />
-        <Route path="/Familytree" element={<FamilyTree />} />
-        <Route path="/warhammer-toolkit" element={<WarhammerToolkit />} />
-        <Route path="/function-reference" element={<FunctionReference />} />
-        <Route path="/roleplaying-sheets" element={<RoleplayingSheets />} />
-        <Route path="/dm-screen" element={<DmScreen />} />
-        <Route path="/tools" element={<Tools />} />
-        <Route
-          path="/town-builder"
-          element={
-            <Suspense fallback={<p style={{ padding: "2rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)" }}>Loading the town builder…</p>}>
-              <TownBuilder />
-            </Suspense>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<Portfolio />} />
+          <Route path="/pokemon-tcg-tool" element={<PokemonTCGTool />} />
+          <Route path="/warhammer-army-builder" element={<ArmyBuilder />} />
+          <Route path="/paint-tracker" element={<PaintTracker />} />
+          <Route path="/paint-inventory" element={<PaintInventory />} />
+          <Route path="/todo-app" element={<TodoApp />} />
+          <Route path="/pixel-art" element={<PixelArt />} />
+          <Route path="/tactics-game" element={<TacticsGame />} />
+          <Route path="/password-strength" element={<PasswordStrength />} />
+          <Route path="/rate-limiter" element={<RateLimiter />} />
+          <Route path="/blog" element={<Magazine />} />
+          {/* The old dice tester now lives in the Warhammer Toolkit. */}
+          <Route path="/dice-balance-tester" element={<Navigate to="/warhammer-toolkit?tab=dice" replace />} />
+          <Route path="/project-tree" element={<ProjectTree />} />
+          <Route path="/family-tree" element={<FamilyTree />} />
+          {/* Old address, kept so saved links and bookmarks still work. */}
+          <Route path="/Familytree" element={<Navigate to="/family-tree" replace />} />
+          <Route path="/warhammer-toolkit" element={<WarhammerToolkit />} />
+          <Route path="/function-reference" element={<FunctionReference />} />
+          <Route path="/roleplaying-sheets" element={<RoleplayingSheets />} />
+          <Route path="/dm-screen" element={<DmScreen />} />
+          <Route path="/tools" element={<Tools />} />
+          <Route path="/town-builder" element={<TownBuilder />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

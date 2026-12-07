@@ -64,10 +64,12 @@ function dmyToIso(dmy: string): string | null {
 
 function DeadlineInput({ value, onChange }: { value: string; onChange: (iso: string) => void }) {
   const [draft, setDraft] = useState(() => (value ? isoToDMY(value) : ""));
-
-  useEffect(() => {
+  // Re-sync the text when the deadline is changed from outside this input.
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setDraft(value ? isoToDMY(value) : "");
-  }, [value]);
+  }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const digits = e.target.value.replace(/\D/g, "").slice(0, 8);

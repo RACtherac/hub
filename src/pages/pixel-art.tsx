@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect, useEffectEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import "../components/styles/pixel-art.css";
 
@@ -196,16 +196,18 @@ export default function PixelArt() {
     link.click();
   }
 
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === "z") {
-        e.preventDefault();
-        undo();
-      }
+  // Always runs the latest undo, without re-adding the listener on every render.
+  const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "z") {
+      e.preventDefault();
+      undo();
     }
+  });
+
+  useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [undoStack]);
+  }, []);
 
   const pixelCount = grid.filter(c => c !== "").length;
   const cellPx = gridSize === 8 ? 48 : gridSize === 16 ? 28 : 14;

@@ -56,9 +56,9 @@ export default function PaintInventory() {
     const r = new FileReader();
     r.onload = (e) => {
       try {
-        const incomingRaw = JSON.parse(e.target?.result as string) as any;
-        const incoming = (incomingRaw as any[]).map((it) => ({ id: it.id ?? crypto.randomUUID(), brand: it.brand ?? "", color: it.color ?? "", category: it.category ?? "" }));
-        if (!Array.isArray(incoming)) throw new Error("bad");
+        const incomingRaw: unknown = JSON.parse(e.target?.result as string);
+        if (!Array.isArray(incomingRaw)) throw new Error("bad");
+        const incoming = (incomingRaw as Partial<Record<"id" | "brand" | "color" | "category", string>>[]).map((it) => ({ id: it.id ?? crypto.randomUUID(), brand: it.brand ?? "", color: it.color ?? "", category: it.category ?? "" }));
         const existing = loadInventory();
         const existingSet = new Set(existing.map((i) => `${i.brand}::${i.color}`));
         const merged = [...existing];

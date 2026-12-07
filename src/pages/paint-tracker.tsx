@@ -58,7 +58,7 @@ function loadRecords(): MiniatureRecord[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     // Migrate old records that have flat `paints` instead of `collections`
-    return raw.map((r: any) => {
+    return raw.map((r: MiniatureRecord & { paints?: PaintCollection["paints"] }) => {
       if (!r.collections && r.paints) {
         return {
           ...r,
@@ -260,7 +260,7 @@ function DetailView({
   <p class="recipe-label">// paint recipe</p>
   ${cols.length === 0 ? "<p>No paints recorded.</p>" : collectionsHTML}
   <p class="footer">Exported from Paint Tracker · ${new Date().toLocaleDateString()}</p>
-  <script>window.onload = () => { window.print(); }<\/script>
+  <script>window.onload = () => { window.print(); }</script>
 </body>
 </html>`;
 

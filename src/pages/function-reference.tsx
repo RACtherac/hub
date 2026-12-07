@@ -76,6 +76,12 @@ const PROJECTS: Project[] = [
         file: "src/utils/siteBackup.ts",
       },
       {
+        name: "NotFound()",
+        description: "404 page for any address that doesn't match a route, with a link back to the hub.",
+        detail: "Rendered by the catch-all '*' route in App.tsx. Shows the path that was asked for (from useLocation()) so a typo is easy to spot. Styled in not-found.css with the shared colour variables.",
+        file: "src/pages/not-found.tsx",
+      },
+      {
         name: "FunctionReference()",
         description: "This page: a searchable, filterable index of every project's components and functions, with component trees and improvement ideas.",
         detail: "PROJECTS is one hand-written array of Project objects, each with a route, a description, an optional component tree, improvements and FnEntry items (name, description, detail, file, props, state). The search box matches project labels and descriptions, and function names, descriptions, details and files, and shows only the matching functions and improvements unless the project itself matches. Tag buttons filter by project tag and the list can be sorted A → Z. The left nav scrolls to a section, and a scroll listener highlights the section nearest the top. Clicking a function card expands its detail, file, props and state; only one card is open at a time. 'Open project ↗' navigates to the project's route.",
@@ -623,7 +629,7 @@ const PROJECTS: Project[] = [
   id: "familytree WIP",
   label: "Family Tree WIP",
   tag: "tool",
-  route: "/Familytree",
+  route: "/family-tree",
   description:
     "Interactive family graph editor for mapping relatives, folders, and relationship links across generations.",
 
@@ -1738,7 +1744,7 @@ const PROJECTS: Project[] = [
       {
         name: "TownBuilder()",
         description: "Root page: palette, tools, stats and settings beside the 3D view, with undo/redo, saving, import/export and a picture download.",
-        detail: "Keeps the town and its undo history in one state object ({ past, present, future, strokeBase }) so every change is one pure update. A whole click-or-drag is one undo step: onStrokeStart remembers the town, onStrokeTile changes it per tile, and onStrokeEnd records it. New buildings face a road beside them (facingRoad()), otherwise the chosen direction. Keyboard: 1–9 pick pieces, R rotates the hovered piece or the placing direction, E toggles erase, G the grid, Delete removes, Ctrl+Z / Ctrl+Y undo and redo. The town is saved to localStorage under 'town-builder-v1'; a first visit gets createStarterTown(). The page is lazy-loaded in App.tsx, so three.js only downloads when it's opened.",
+        detail: "Keeps the town and its undo history in one state object ({ past, present, future, strokeBase }) so every change is one pure update. A whole click-or-drag is one undo step: onStrokeStart remembers the town, onStrokeTile changes it per tile, and onStrokeEnd records it. New buildings face a road beside them (facingRoad()), otherwise the chosen direction. Keyboard: 1–9 pick pieces, R rotates the hovered piece or the placing direction, E toggles erase, G the grid, Delete removes, Ctrl+Z / Ctrl+Y undo and redo. The town is saved to localStorage under 'town-builder-v1'; a first visit gets createStarterTown(). Like every page but the home page, it is lazy-loaded in App.tsx, so three.js only downloads when it's opened.",
         file: "src/pages/town-builder.tsx",
         state: ["history: History", "tool: Tool", "piece: PieceType", "placeRotation: Rotation", "hovered: [number, number] | null", "showGrid: boolean", "message: string"],
       },
