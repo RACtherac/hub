@@ -1,7 +1,7 @@
-import { Fragment, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 
 import { relativeTime } from "../../utils/devTools";
-import { buildLoreIndex, nameKey, splitLinks, type LoreRef } from "../../utils/dmLore";
+import type { LoreRef } from "../../utils/dmLore";
 import { formatDate } from "../../utils/dmCalendar";
 import {
     createSessionRecap,
@@ -18,6 +18,8 @@ import {
     type SessionRecap,
 } from "../../utils/dmScreen";
 import ConfirmButton from "./ConfirmButton";
+import LinkedBody from "./LinkedBody";
+import { linkedPreview as preview } from "../../utils/dmLore";
 import RecapDialog from "./RecapDialog";
 
 interface RecapManagerProps {
@@ -27,7 +29,6 @@ interface RecapManagerProps {
     onOpenLore: (ref: LoreRef) => void;
 }
 
-const preview = (body: string) => body.trim().split("\n")[0]?.replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g, (_, name, label) => label || name).slice(0, 80) ?? "";
 
 // "16 Nov 2026" for a YYYY-MM-DD date.
 const playedLabel = (iso: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -187,7 +188,7 @@ function RecapSheet({ recap, ordered, data, setData, onShowCard, onOpenLore }: R
                             {recap.updatedAt > 0 && <small className="dms-inspector-help">Edited {relativeTime(new Date(recap.updatedAt), new Date())}</small>}
                         </label>
                     ) : (
-                        <RecapReader recap={recap} data={data} onOpenLore={onOpenLore} />
+                        <LinkedBody text={recap.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to ✍ Write to start." />
                     )}
 
                     <nav className="dms-recap-pager" aria-label="Other sessions">
@@ -267,30 +268,5 @@ function RecapSheet({ recap, ordered, data, setData, onShowCard, onOpenLore }: R
 
             {boardRecapShown && linked && <RecapDialog recap={linked.recap} ended onClose={() => setBoardRecapShown(false)} />}
         </>
-    );
-}
-
-// The recap with [[links]] that open the page in the Lore tab.
-function RecapReader({ recap, data, onOpenLore }: { recap: SessionRecap; data: DmScreenData; onOpenLore: (ref: LoreRef) => void }) {
-    const index = useMemo(() => buildLoreIndex(data), [data]);
-    if (!recap.body.trim()) return <p className="dms-empty">Nothing written yet. Switch to ✍ Write to start.</p>;
-    return (
-        <div className="dms-recap-reader">
-            <p className="dms-lore-text">
-                {splitLinks(recap.body).map((chunk, i) => {
-                    if (chunk.type === "text") return <Fragment key={i}>{chunk.text}</Fragment>;
-                    const target = index.byName.get(nameKey(chunk.name));
-                    return target ? (
-                        <button key={i} type="button" className="dms-lore-link" title={`Open ${target.title} in Lore`} onClick={() => onOpenLore(target.ref)}>
-                            {chunk.label}
-                        </button>
-                    ) : (
-                        <span key={i} className="dms-lore-link missing" title={`No page called "${chunk.name}" yet`}>
-                            {chunk.label}
-                        </span>
-                    );
-                })}
-            </p>
-        </div>
     );
 }

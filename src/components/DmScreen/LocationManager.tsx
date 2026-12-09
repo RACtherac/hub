@@ -12,12 +12,15 @@ import {
     type DmScreenData,
     type Location,
 } from "../../utils/dmScreen";
+import type { LoreRef } from "../../utils/dmLore";
 import ConfirmButton from "./ConfirmButton";
+import { NoteLinks } from "./LinkedBody";
 
 interface LocationManagerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
     onShowCard: (boardId: string, nodeId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
 // The generated text fields, in the order they show on the sheet.
@@ -29,7 +32,7 @@ const FIELDS: { key: Exclude<LocationField, "name" | "kind">; label: string; pla
     { key: "danger", label: "Danger", placeholder: "What could go wrong here…", rows: 2 },
 ];
 
-export default function LocationManager({ data, setData, onShowCard }: LocationManagerProps) {
+export default function LocationManager({ data, setData, onShowCard, onOpenLore }: LocationManagerProps) {
     const [query, setQuery] = useState("");
     const location = data.locations.find((l) => l.id === data.activeLocationId) ?? data.locations[0];
     const shown = data.locations.filter((l) => locationMatches(l, query));
@@ -83,7 +86,7 @@ export default function LocationManager({ data, setData, onShowCard }: LocationM
             {/* ---------------- Selected location ---------------- */}
             <section className="dms-panel dms-encounter">
                 {location ? (
-                    <LocationSheet key={location.id} location={location} data={data} setData={setData} onShowCard={onShowCard} />
+                    <LocationSheet key={location.id} location={location} data={data} setData={setData} onShowCard={onShowCard} onOpenLore={onOpenLore} />
                 ) : (
                     <p className="dms-empty">
                         No locations yet. Write your own towns, taverns and dungeons, or generate one and change what you don't like.
@@ -99,7 +102,7 @@ interface LocationSheetProps extends LocationManagerProps {
     location: Location;
 }
 
-function LocationSheet({ location, setData, data, onShowCard }: LocationSheetProps) {
+function LocationSheet({ location, setData, data, onShowCard, onOpenLore }: LocationSheetProps) {
     const set = (fields: Partial<Location>) =>
         setData((current) => ({ ...current, locations: current.locations.map((l) => (l.id === location.id ? { ...l, ...fields } : l)) }));
     const roll = (field: LocationField) => set({ [field]: generateField(field, location.kind) });
@@ -185,6 +188,7 @@ function LocationSheet({ location, setData, data, onShowCard }: LocationSheetPro
                             onChange={(e) => set({ notes: e.target.value })}
                         />
                     </label>
+                    <NoteLinks text={location.notes} data={data} onOpenLore={onOpenLore} />
                 </div>
 
                 <div className="dms-npc-side">

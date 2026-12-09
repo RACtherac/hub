@@ -25,6 +25,8 @@ import {
 import AttackList from "./AttackList";
 import ConfirmButton from "./ConfirmButton";
 import ImageField from "./ImageField";
+import { NoteLinks } from "./LinkedBody";
+import type { LoreRef } from "../../utils/dmLore";
 
 interface NpcManagerProps {
     data: DmScreenData;
@@ -32,9 +34,10 @@ interface NpcManagerProps {
     onShowCard: (boardId: string, nodeId: string) => void;
     onOpenItem: (itemId: string) => void;
     onOpenQuest: (questId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
-export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOpenQuest }: NpcManagerProps) {
+export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore }: NpcManagerProps) {
     const [query, setQuery] = useState("");
     const npc = data.npcs.find((n) => n.id === data.activeNpcId) ?? data.npcs[0];
     const shown = data.npcs.filter((n) => npcMatches(n, query));
@@ -90,7 +93,7 @@ export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOp
             {/* ---------------- Selected NPC ---------------- */}
             <section className="dms-panel dms-encounter">
                 {npc ? (
-                    <NpcSheet key={npc.id} npc={npc} data={data} setData={setData} onShowCard={onShowCard} onOpenItem={onOpenItem} onOpenQuest={onOpenQuest} />
+                    <NpcSheet key={npc.id} npc={npc} data={data} setData={setData} onShowCard={onShowCard} onOpenItem={onOpenItem} onOpenQuest={onOpenQuest} onOpenLore={onOpenLore} />
                 ) : (
                     <p className="dms-empty">
                         No NPCs yet. Add the named characters worth a sheet: the innkeeper, the villain, the quest giver.
@@ -106,7 +109,7 @@ interface NpcSheetProps extends NpcManagerProps {
     npc: Npc;
 }
 
-function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest }: NpcSheetProps) {
+function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore }: NpcSheetProps) {
     const quests = npcQuests(data, npc.id);
     const [addedTo, setAddedTo] = useState("");
     const carrying = itemsHeldBy(data, npc.id);
@@ -230,6 +233,7 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest }: N
                             onChange={(e) => set({ notes: e.target.value })}
                         />
                     </label>
+                    <NoteLinks text={npc.notes} data={data} onOpenLore={onOpenLore} />
                 </div>
 
                 <div className="dms-npc-side">

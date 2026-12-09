@@ -18,7 +18,9 @@ import {
     type QuestStage,
     type QuestStageId,
 } from "../../utils/dmScreen";
+import type { LoreRef } from "../../utils/dmLore";
 import ConfirmButton from "./ConfirmButton";
+import { NoteLinks } from "./LinkedBody";
 
 interface QuestManagerProps {
     data: DmScreenData;
@@ -26,6 +28,7 @@ interface QuestManagerProps {
     onShowCard: (boardId: string, nodeId: string) => void;
     onOpenNpc: (npcId: string) => void;
     onOpenItem: (itemId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
 const questStatus = (quest: Quest) => {
@@ -33,7 +36,7 @@ const questStatus = (quest: Quest) => {
     return stage ? `${questStageInfo(stage).icon} ${questStageInfo(stage).label}` : "✓ Finished";
 };
 
-export default function QuestManager({ data, setData, onShowCard, onOpenNpc, onOpenItem }: QuestManagerProps) {
+export default function QuestManager({ data, setData, onShowCard, onOpenNpc, onOpenItem, onOpenLore }: QuestManagerProps) {
     const [query, setQuery] = useState("");
     const quest = data.quests.find((q) => q.id === data.activeQuestId) ?? data.quests[0];
     const shown = data.quests.filter((q) => questMatches(q, query));
@@ -89,6 +92,7 @@ export default function QuestManager({ data, setData, onShowCard, onOpenNpc, onO
                         onShowCard={onShowCard}
                         onOpenNpc={onOpenNpc}
                         onOpenItem={onOpenItem}
+                        onOpenLore={onOpenLore}
                     />
                 ) : (
                     <p className="dms-empty">
@@ -105,7 +109,7 @@ interface QuestSheetProps extends QuestManagerProps {
     quest: Quest;
 }
 
-function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem }: QuestSheetProps) {
+function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem, onOpenLore }: QuestSheetProps) {
     // Open on the stage the party is on.
     const [stageId, setStageId] = useState<QuestStageId>(currentQuestStage(quest) ?? "reward");
     const stage = quest.stages[stageId];
@@ -152,6 +156,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem }:
                     onChange={(e) => set({ summary: e.target.value })}
                 />
             </label>
+            <NoteLinks text={quest.summary} data={data} onOpenLore={onOpenLore} />
 
             {/* ---------------- The four stage cards, in order ---------------- */}
             <ol className="dms-quest-flow" aria-label="Quest stages">
@@ -212,6 +217,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem }:
                             onChange={(e) => setStage({ description: e.target.value })}
                         />
                     </label>
+                    <NoteLinks text={stage.description} data={data} onOpenLore={onOpenLore} />
 
                     <div className="dms-inspector-section">
                         <span className="dms-subtitle">NPCs in this stage</span>
@@ -286,6 +292,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem }:
                                             onChange={(e) => setDialog(dl.id, { text: e.target.value })}
                                         />
                                     </label>
+                                    <NoteLinks text={dl.text} data={data} onOpenLore={onOpenLore} />
                                     <div className="dms-quest-dialog-actions">
                                         <label className="dms-quest-said">
                                             <input type="checkbox" checked={dl.said} onChange={(e) => setDialog(dl.id, { said: e.target.checked })} />
@@ -323,6 +330,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem }:
                                     onChange={(e) => set({ reward: e.target.value })}
                                 />
                             </label>
+                            <NoteLinks text={quest.reward} data={data} onOpenLore={onOpenLore} />
                             {rewardItems.length > 0 && (
                                 <ul className="dms-quest-npcs">
                                     {rewardItems.map((item) => (

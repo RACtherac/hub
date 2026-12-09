@@ -23,11 +23,14 @@ import {
 import ConfirmButton from "./ConfirmButton";
 import HolderField from "./HolderField";
 import ImageField from "./ImageField";
+import { NoteLinks } from "./LinkedBody";
+import type { LoreRef } from "../../utils/dmLore";
 
 interface ItemManagerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
     onShowCard: (boardId: string, nodeId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
 type Filter = "all" | ItemHolderKind;
@@ -37,7 +40,7 @@ const FILTERS: { value: Filter; label: string }[] = [
     ...ITEM_HOLDERS.map((h) => ({ value: h.value, label: h.value === "npc" ? "NPCs" : h.value === "location" ? "Locations" : h.label })),
 ];
 
-export default function ItemManager({ data, setData, onShowCard }: ItemManagerProps) {
+export default function ItemManager({ data, setData, onShowCard, onOpenLore }: ItemManagerProps) {
     const [filter, setFilter] = useState<Filter>("all");
     const [query, setQuery] = useState("");
     const item = data.items.find((i) => i.id === data.activeItemId) ?? data.items[0];
@@ -110,7 +113,7 @@ export default function ItemManager({ data, setData, onShowCard }: ItemManagerPr
             {/* ---------------- Selected item ---------------- */}
             <section className="dms-panel dms-encounter">
                 {item ? (
-                    <ItemSheet key={item.id} item={item} data={data} setData={setData} onShowCard={onShowCard} />
+                    <ItemSheet key={item.id} item={item} data={data} setData={setData} onShowCard={onShowCard} onOpenLore={onOpenLore} />
                 ) : (
                     <p className="dms-empty">
                         No items yet. Add the loot worth tracking: magic items, quest items, treasure. Then set who has it
@@ -126,7 +129,7 @@ interface ItemSheetProps extends ItemManagerProps {
     item: Item;
 }
 
-function ItemSheet({ item, data, setData, onShowCard }: ItemSheetProps) {
+function ItemSheet({ item, data, setData, onShowCard, onOpenLore }: ItemSheetProps) {
     const set = (fields: Partial<Item>) =>
         setData((current) => ({ ...current, items: current.items.map((i) => (i.id === item.id ? { ...i, ...fields } : i)) }));
 
@@ -204,6 +207,7 @@ function ItemSheet({ item, data, setData, onShowCard }: ItemSheetProps) {
                             onChange={(e) => set({ description: e.target.value })}
                         />
                     </label>
+                    <NoteLinks text={item.description} data={data} onOpenLore={onOpenLore} />
                 </div>
 
                 <div className="dms-npc-side">

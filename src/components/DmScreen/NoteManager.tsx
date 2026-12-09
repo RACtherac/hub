@@ -15,19 +15,20 @@ import {
     type DmScreenData,
     type Note,
 } from "../../utils/dmScreen";
+import type { LoreRef } from "../../utils/dmLore";
 import ConfirmButton from "./ConfirmButton";
+import LinkedBody from "./LinkedBody";
+import { linkedPreview as preview } from "../../utils/dmLore";
 
 interface NoteManagerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
     onShowCard: (boardId: string, nodeId: string) => void;
     onOpenRecap: (recapId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
-// The first line of a note's body, for the list.
-const preview = (body: string) => body.trim().split("\n")[0]?.slice(0, 80) ?? "";
-
-export default function NoteManager({ data, setData, onShowCard, onOpenRecap }: NoteManagerProps) {
+export default function NoteManager({ data, setData, onShowCard, onOpenRecap, onOpenLore }: NoteManagerProps) {
     const [query, setQuery] = useState("");
     const note = data.notes.find((n) => n.id === data.activeNoteId) ?? sortedNotes(data.notes)[0];
     const shown = sortedNotes(data.notes).filter((n) => noteMatches(n, query));
@@ -76,7 +77,7 @@ export default function NoteManager({ data, setData, onShowCard, onOpenRecap }: 
             {/* ---------------- Selected note ---------------- */}
             <section className="dms-panel dms-encounter">
                 {note ? (
-                    <NoteSheet key={note.id} note={note} data={data} setData={setData} onShowCard={onShowCard} onOpenRecap={onOpenRecap} />
+                    <NoteSheet key={note.id} note={note} data={data} setData={setData} onShowCard={onShowCard} onOpenRecap={onOpenRecap} onOpenLore={onOpenLore} />
                 ) : (
                     <p className="dms-empty">
                         No notes yet. Keep lore, rumours and anything else worth remembering here (session write-ups have their own Session Recaps tab),
@@ -92,7 +93,8 @@ interface NoteSheetProps extends NoteManagerProps {
     note: Note;
 }
 
-function NoteSheet({ note, data, setData, onShowCard, onOpenRecap }: NoteSheetProps) {
+function NoteSheet({ note, data, setData, onShowCard, onOpenRecap, onOpenLore }: NoteSheetProps) {
+    const [mode, setMode] = useState<"write" | "read">(note.body.trim() ? "read" : "write");
     const set = (fields: Partial<Omit<Note, "id" | "updatedAt">>) => setData((current) => updateNote(current, note.id, fields));
     const cards = noteCards(data, note.id);
 
@@ -135,16 +137,31 @@ function NoteSheet({ note, data, setData, onShowCard, onOpenRecap }: NoteSheetPr
             </div>
 
             <div className="dms-npc-sheet">
-                <label className="dms-field dms-notes dms-note-body">
-                    <span>Note</span>
-                    <textarea
-                        rows={18}
-                        value={note.body}
-                        placeholder="Lore, rumours, a riddle's answer…"
-                        onChange={(e) => set({ body: e.target.value })}
-                    />
-                    {note.updatedAt > 0 && <small className="dms-inspector-help">Edited {relativeTime(new Date(note.updatedAt), new Date())}</small>}
-                </label>
+                <div className="dms-recap-main">
+                    <div className="dms-item-filters" role="group" aria-label="Write or read">
+                        <button type="button" className={mode === "write" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "write"} onClick={() => setMode("write")}>
+                            ✍ Write
+                        </button>
+                        <button type="button" className={mode === "read" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "read"} onClick={() => setMode("read")}>
+                            📖 Read
+                        </button>
+                    </div>
+
+                    {mode === "write" ? (
+                        <label className="dms-field dms-notes dms-note-body">
+                            <span>Note</span>
+                            <textarea
+                                rows={18}
+                                value={note.body}
+                                placeholder={"Lore, rumours, a riddle's answer…\n\nType [[Name]] to link an NPC, place, item, quest or another note."}
+                                onChange={(e) => set({ body: e.target.value })}
+                            />
+                            {note.updatedAt > 0 && <small className="dms-inspector-help">Edited {relativeTime(new Date(note.updatedAt), new Date())}</small>}
+                        </label>
+                    ) : (
+                        <LinkedBody text={note.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to ✍ Write to start." />
+                    )}
+                </div>
 
                 <div className="dms-npc-side">
                     <div className="dms-inspector-section">

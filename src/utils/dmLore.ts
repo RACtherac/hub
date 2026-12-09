@@ -328,3 +328,7 @@ export function searchLore(pages: readonly LorePage[], query: string): LorePage[
         .filter((x): x is { p: LorePage; score: number } => x !== null);
     return scored.sort((a, b) => a.score - b.score || a.p.title.localeCompare(b.p.title)).map((x) => x.p);
 }
+
+// The first line of a body for a list, with [[Name|label]] shown as plain text.
+export const linkedPreview = (body: string) =>
+    body.trim().split("\n")[0]?.replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g, (_, name, label) => label || name).slice(0, 80) ?? "";

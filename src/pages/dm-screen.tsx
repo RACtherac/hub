@@ -249,14 +249,14 @@ function DmScreen() {
             <main className="dms-content" role="tabpanel" id={`dms-panel-${tab}`} aria-labelledby={`dms-tab-${tab}`}>
                 {tab === "tracker" && <EncounterTracker data={data} setData={setData} onOpenNpc={openNpc} onOpenPlayer={openPlayer} onOpenMonster={openMonster} />}
                 {tab === "monsters" && <MonsterManager data={data} setData={setData} onRunEncounter={runEncounter} />}
-                {tab === "players" && <PlayerManager data={data} setData={setData} onOpenEncounter={runEncounter} />}
-                {tab === "npcs" && <NpcManager data={data} setData={setData} onShowCard={showCard} onOpenItem={openItem} onOpenQuest={openQuest} />}
+                {tab === "players" && <PlayerManager data={data} setData={setData} onOpenEncounter={runEncounter} onOpenLore={openLore} />}
+                {tab === "npcs" && <NpcManager data={data} setData={setData} onShowCard={showCard} onOpenItem={openItem} onOpenQuest={openQuest} onOpenLore={openLore} />}
                 {tab === "quests" && (
-                    <QuestManager data={data} setData={setData} onShowCard={showCard} onOpenNpc={openNpc} onOpenItem={openItem} />
+                    <QuestManager data={data} setData={setData} onShowCard={showCard} onOpenNpc={openNpc} onOpenItem={openItem} onOpenLore={openLore} />
                 )}
-                {tab === "items" && <ItemManager data={data} setData={setData} onShowCard={showCard} />}
-                {tab === "locations" && <LocationManager data={data} setData={setData} onShowCard={showCard} />}
-                {tab === "notes" && <NoteManager data={data} setData={setData} onShowCard={showCard} onOpenRecap={openRecap} />}
+                {tab === "items" && <ItemManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
+                {tab === "locations" && <LocationManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
+                {tab === "notes" && <NoteManager data={data} setData={setData} onShowCard={showCard} onOpenRecap={openRecap} onOpenLore={openLore} />}
                 {tab === "recaps" && <RecapManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
                 {tab === "lore" && <LoreWiki data={data} setData={setData} onEdit={openForEditing} onShowCard={showCard} />}
                 {tab === "calendar" && (

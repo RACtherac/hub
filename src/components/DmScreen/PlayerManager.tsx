@@ -16,18 +16,21 @@ import {
     type RestKind,
     type SharedPlayerFields,
 } from "../../utils/dmScreen";
+import type { LoreRef } from "../../utils/dmLore";
 import ConfirmButton from "./ConfirmButton";
 import DeathSaveTracker from "./DeathSaveTracker";
 import ImageField from "./ImageField";
+import { NoteLinks } from "./LinkedBody";
 import TrackerList from "./TrackerList";
 
 interface PlayerManagerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
     onOpenEncounter: (encounterId: string) => void;
+    onOpenLore: (ref: LoreRef) => void;
 }
 
-export default function PlayerManager({ data, setData, onOpenEncounter }: PlayerManagerProps) {
+export default function PlayerManager({ data, setData, onOpenEncounter, onOpenLore }: PlayerManagerProps) {
     const [query, setQuery] = useState("");
     const [rested, setRested] = useState("");
     const player = data.players.find((p) => p.id === data.activePlayerId) ?? data.players[0];
@@ -108,7 +111,7 @@ export default function PlayerManager({ data, setData, onOpenEncounter }: Player
             {/* ---------------- Selected player ---------------- */}
             <section className="dms-panel dms-encounter">
                 {player ? (
-                    <PlayerSheet key={player.id} player={player} data={data} setData={setData} onOpenEncounter={onOpenEncounter} />
+                    <PlayerSheet key={player.id} player={player} data={data} setData={setData} onOpenEncounter={onOpenEncounter} onOpenLore={onOpenLore} />
                 ) : (
                     <p className="dms-empty">
                         No players yet. Add a sheet for each character in the party, then add them to encounters from here
@@ -124,7 +127,7 @@ interface PlayerSheetProps extends PlayerManagerProps {
     player: Player;
 }
 
-function PlayerSheet({ player, data, setData, onOpenEncounter }: PlayerSheetProps) {
+function PlayerSheet({ player, data, setData, onOpenEncounter, onOpenLore }: PlayerSheetProps) {
     const [addedTo, setAddedTo] = useState("");
     const [recordOpen, setRecordOpen] = useState(false);
     const record = playerRecord(player);
@@ -262,6 +265,7 @@ function PlayerSheet({ player, data, setData, onOpenEncounter }: PlayerSheetProp
                             onChange={(e) => set({ notes: e.target.value })}
                         />
                     </label>
+                    <NoteLinks text={player.notes} data={data} onOpenLore={onOpenLore} />
                 </div>
 
                 <div className="dms-npc-side">
