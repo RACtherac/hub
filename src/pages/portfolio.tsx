@@ -127,6 +127,21 @@ export default function Portfolio() {
           <div className="experience-card">
             <div className="experience-header">
               <div>
+                <h3 className="experience-company">Park & Camping</h3>
+                <p className="experience-role">Caretaker</p>
+              </div>
+              <span className="experience-date">Multiple summers</span>
+            </div>
+            <ul className="experience-bullets">
+              <li>Maintained and cared for a park and camping site across multiple summer seasons</li>
+              <li>Developed strong teamwork skills working closely with colleagues in a hands-on environment</li>
+              <li>Took ownership and responsibility for assigned tasks and the quality of work delivered</li>
+            </ul>
+          </div>
+
+          <div className="experience-card">
+            <div className="experience-header">
+              <div>
                 <h3 className="experience-company">Visma Enterprise AB</h3>
                 <p className="experience-role">Developer Intern</p>
               </div>
@@ -142,15 +157,14 @@ export default function Portfolio() {
           <div className="experience-card">
             <div className="experience-header">
               <div>
-                <h3 className="experience-company">Park & Camping</h3>
-                <p className="experience-role">Caretaker</p>
+                <h3 className="experience-company">Visma Enterprise AB</h3>
+                <p className="experience-role">Project-based Developer</p>
               </div>
-              <span className="experience-date">Multiple summers</span>
+              <span className="experience-date">Project-based employment</span>
             </div>
             <ul className="experience-bullets">
-              <li>Maintained and cared for a park and camping site across multiple summer seasons</li>
-              <li>Developed strong teamwork skills working closely with colleagues in a hands-on environment</li>
-              <li>Took ownership and responsibility for assigned tasks and the quality of work delivered</li>
+              <li>3 months of project-based work</li>
+              <li>Helped start the creation of a new system</li>
             </ul>
           </div>
         </section>
