@@ -4,7 +4,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+    addRelative,
+    alignToNeighbours,
     connectParentChild,
+    connectRelation,
+    formatLifespan,
+    getFamilyBranches,
+    hasImpossibleDates,
+    nearestFreeCell,
+    relationBetween,
+    searchPeople,
     connectSiblings,
     connectSpouses,
     createFolder,
@@ -245,4 +254,114 @@ test("importJSON keeps valid line colours and drops anything else", () => {
 
     assert.equal(tree.members[0].lineColor, "#FF6B6B");
     assert.equal(tree.members[1].lineColor, undefined);
+});
+
+test("connectRelation keeps one link per pair, replacing the old one", () => {
+    const { tree, a, b } = cousinTree();
+    const asCousins = connectRelation(tree, a.id, b.id, "cousin").tree;
+    const a2 = asCousins.members.find(m => m.id === a.id)!;
+    const b2 = asCousins.members.find(m => m.id === b.id)!;
+
+    assert.equal(relationBetween(a2, b.id), "cousin");
+    assert.equal(relationBetween(b2, a.id), "cousin");
+    assert.ok(!a2.siblings.includes(b.id));
+    assert.ok(!b2.siblings.includes(a.id));
+});
+
+test("connectRelation refuses to make someone their own ancestor", () => {
+    const { tree, g1, a1 } = cousinTree();
+    const result = connectRelation(tree, g1.id, a1.id, "parent");
+
+    assert.ok(result.error);
+    assert.equal(result.tree, tree);
+    assert.ok(!result.tree.members.find(m => m.id === g1.id)!.parents.includes(a1.id));
+});
+
+test("connectRelation turns a spouse into a child cleanly", () => {
+    const { tree, g1, g2 } = cousinTree();
+    const next = connectRelation(tree, g1.id, g2.id, "child").tree;
+    const parent = next.members.find(m => m.id === g1.id)!;
+
+    assert.equal(relationBetween(parent, g2.id), "child");
+    assert.ok(!parent.spouses.includes(g2.id));
+});
+
+test("addRelative links a new child to both members of a couple", () => {
+    const { tree, g1, g2 } = cousinTree();
+    const { tree: next, person } = addRelative(tree, g1.id, "child");
+
+    assert.deepEqual([...person.parents].sort(), [g1.id, g2.id].sort());
+    assert.equal(person.lastName, g1.lastName);
+    assert.equal(next.members.length, tree.members.length + 1);
+});
+
+test("addRelative gives a new sibling the same parents", () => {
+    const { tree, a, g1 } = cousinTree();
+    const { person } = addRelative(tree, a.id, "sibling");
+
+    assert.ok(person.parents.includes(g1.id));
+    assert.ok(person.siblings.includes(a.id));
+});
+
+test("getFamilyBranches lists one entry per founding couple, not per in-law", () => {
+    const { tree, g1, g2, a1 } = cousinTree();
+    // A1 marries someone from outside the family.
+    const inLaw = person("Inlaw");
+    let next: FamilyTreeData = { ...tree, members: [...tree.members, inLaw] };
+    next = connectSpouses(next, a1.id, inLaw.id);
+
+    const branches = getFamilyBranches(next.members);
+
+    assert.equal(branches.length, 1);
+    assert.ok(branches[0].memberIds.includes(g1.id));
+    assert.ok(branches[0].memberIds.includes(g2.id));
+    assert.ok(branches[0].memberIds.includes(inLaw.id));
+    assert.equal(branches[0].memberIds.length, 7);
+});
+
+test("formatLifespan and hasImpossibleDates read ISO dates", () => {
+    const p = person("P");
+    assert.equal(formatLifespan(p), "");
+    p.birthDate = "1950-04-02";
+    assert.equal(formatLifespan(p), "b. 1950");
+    p.deathDate = "2020-01-01";
+    assert.equal(formatLifespan(p), "1950 – 2020");
+    assert.equal(hasImpossibleDates(p), false);
+    p.deathDate = "1940-01-01";
+    assert.equal(hasImpossibleDates(p), true);
+});
+
+test("nearestFreeCell never drops a card onto another one", () => {
+    const positions = { a: { x: 0, y: 0 }, b: { x: 1, y: 0 }, c: { x: 2, y: 0 } };
+
+    assert.deepEqual(nearestFreeCell(positions, { x: 5, y: 3 }, "c"), { x: 5, y: 3 });
+    assert.deepEqual(nearestFreeCell(positions, { x: 2, y: 0 }, "c"), { x: 2, y: 0 });
+    assert.deepEqual(nearestFreeCell(positions, { x: 1, y: 0 }, "c"), { x: 2, y: 0 });
+    assert.deepEqual(nearestFreeCell(positions, { x: -3, y: -1 }, "c"), { x: 0, y: 1 });
+});
+
+test("searchPeople ignores surrounding spaces and matches occupation", () => {
+    const { tree } = cousinTree();
+    tree.members[0].occupation = "Blacksmith";
+
+    assert.equal(searchPeople(tree.members, "  g1 ").length, 1);
+    assert.equal(searchPeople(tree.members, "smith").length, 1);
+    assert.equal(searchPeople(tree.members, "   ").length, tree.members.length);
+});
+
+test("freely placed cards still block the cell they mostly cover", () => {
+    const positions = { a: { x: 0.9, y: 0.1 } };
+    assert.notDeepEqual(nearestFreeCell(positions, { x: 1, y: 0 }, "b"), { x: 1, y: 0 });
+
+    const a = person("A");
+    const b = person("B");
+    const placed = fillMissingPositions([a, b], { [a.id]: { x: 0.2, y: -0.1 } });
+    assert.notDeepEqual(placed[b.id], { x: 0, y: 0 });
+});
+
+test("alignToNeighbours lines a dragged card up with the nearest row and column", () => {
+    const others = [{ x: 0, y: 0 }, { x: 240, y: 260 }, { x: 500, y: 5 }];
+
+    assert.deepEqual(alignToNeighbours({ x: 245, y: 8 }, others, 10), { x: 240, y: 5, guideX: 240, guideY: 5 });
+    assert.deepEqual(alignToNeighbours({ x: 100, y: 100 }, others, 10), { x: 100, y: 100, guideX: undefined, guideY: undefined });
 });

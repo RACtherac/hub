@@ -2,53 +2,78 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useNavigate } from "react-router-dom";
 import "../components/styles/FamilyTree.css";
 
-import type {
-    FamilyFolder,
-    FamilyMember,
-    FamilyTreeData,
-    GridPosition,
-} from "../types/FamilyTreeTypes";
-
+import type { FamilyMember, FamilyTreeData, GridPosition, RelationshipType } from "../types/FamilyTreeTypes";
 import {
     GRID_STEP_X,
     GRID_STEP_Y,
     addPerson,
-    connectCousins,
-    connectExSpouses,
-    connectParentChild,
-    connectSiblings,
-    connectSpouses,
+    addRelative,
+    alignToNeighbours,
+    clearRelationsBetween,
+    connectRelation,
     createAutoLayoutPositions,
     createPerson,
     createSampleTree,
     deletePerson,
-    disconnectRelationship,
     exportJSON,
     fillMissingPositions,
-    getBranchMembers,
-    getDerivedCousinIds,
+    getFamilyBranches,
     getFullName,
+    getStatistics,
+    hasSavedTree,
     importJSON,
     loadTree,
+    nearestFreeCell,
     saveTree,
     searchPeople,
-    sortPeople,
     updatePerson,
 } from "../utils/FamilyTreeUtils";
-import {
-    buildConnectionPaths,
-    type CardBox,
-    type ConnectionPath,
-    type LineStyle,
-} from "../utils/familyTreeLines";
+import { buildConnectionPaths, type CardBox, type ConnectionPath, type LineStyle } from "../utils/familyTreeLines";
+import Toolbar from "../components/FamilyTree/Toolbar";
+import Sidebar from "../components/FamilyTree/Sidebar";
+import PersonCard from "../components/FamilyTree/PersonCard";
+import PersonEditor from "../components/FamilyTree/PersonEditor";
 
-const LINE_COLOR_PRESETS = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#38d9a9", "#da77f2", "#f783ac"];
-
+const CARD_WIDTH = 180;
+const CARD_HEIGHT = 150;
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2;
+const ZOOM_STEP = 1.2;
 // Spacing of the dotted background grid at 100% zoom.
 const GRID_DOT_SPACING = 40;
+// Space left around the tree by "Fit everyone on screen".
+const FIT_PADDING = 48;
 
-// The line style is a per-browser preference, kept apart from the tree data.
+// How close (on screen) a dragged card has to come to another card's row or
+// column before it lines up with it.
+const ALIGN_THRESHOLD = 10;
+// Arrow keys move the selected cards this far; with Shift, further.
+const NUDGE = 4;
+const NUDGE_FAR = 24;
+
+// The line style and snapping are per-browser preferences, kept apart from the tree data.
 const LINE_STYLE_KEY = "family-tree-line-style";
+const SNAP_KEY = "family-tree-snap";
+
+type Point = { x: number; y: number };
+
+// What the pointer is doing on the canvas, like the DM Screen story board.
+type Drag =
+    | { kind: "pan"; startX: number; startY: number; offsetX: number; offsetY: number; moved: boolean }
+    // Cards move with the pointer; origins are where they started, in grid units.
+    // collapseTo: a click (no drag) on a card of a multi-selection picks just that card.
+    | { kind: "cards"; startX: number; startY: number; primaryId: string; origins: Record<string, GridPosition>; moved: boolean; collapseTo: string | null }
+    // Shift-drag on the background: a box that selects every card it touches.
+    | { kind: "marquee"; start: Point; additive: string[] };
+
+function loadSnapToGrid(): boolean {
+    try {
+        return localStorage.getItem(SNAP_KEY) === "on";
+    }
+    catch {
+        return false;
+    }
+}
 
 function loadLineStyle(): LineStyle {
     try {
@@ -59,17 +84,12 @@ function loadLineStyle(): LineStyle {
     }
 }
 
-type RelationItem = {
-    relation: string;
-    member: FamilyMember;
-    className: string;
-    derived?: boolean;
-};
+const clampZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 
+// The sample family is only for a first visit. Someone who has deleted
+// everybody gets an empty tree back, not the Smiths again.
 function loadInitialTree(): { tree: FamilyTreeData; positions: Record<string, GridPosition> } {
-    const loaded = loadTree();
-
-    if (loaded.members.length === 0) {
+    if (!hasSavedTree()) {
         const sample = createSampleTree();
         return {
             tree: { members: sample.members, folders: [] },
@@ -77,11 +97,15 @@ function loadInitialTree(): { tree: FamilyTreeData; positions: Record<string, Gr
         };
     }
 
+    const loaded = loadTree();
     return {
         tree: { members: loaded.members, folders: loaded.folders ?? [] },
         positions: fillMissingPositions(loaded.members, loaded.positions ?? {}),
     };
 }
+
+const isTyping = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 const FamilyTree: React.FC = () => {
     const navigate = useNavigate();
@@ -91,80 +115,50 @@ const FamilyTree: React.FC = () => {
     //==========================================================
 
     const [initial] = useState(loadInitialTree);
-
     const [tree, setTree] = useState<FamilyTreeData>(initial.tree);
-
-    const [selected, setSelected] =
-        useState<FamilyMember | null>(null);
-
-    const [search, setSearch] =
-        useState("");
-
-    const [activeBranchId, setActiveBranchId] =
-        useState<string | null>(null);
-
-    const [folderDraft, setFolderDraft] =
-        useState<{ id: string | null; name: string; memberIds: string[] }>({
-            id: null,
-            name: "",
-            memberIds: [],
-        });
-
-    const [expandedFolders, setExpandedFolders] =
-        useState<Record<string, boolean>>({});
-
-    const customFolders = useMemo(() => tree.folders ?? [], [tree.folders]);
-
-    const [zoom, setZoom] =
-        useState(1);
-
-    const [viewOffset, setViewOffset] =
-        useState({ x: 0, y: 0 });
-
-    const [memberPositions, setMemberPositions] =
-        useState<Record<string, GridPosition>>(initial.positions);
-
-    const [draggedMemberId, setDraggedMemberId] =
-        useState<string | null>(null);
-    const [dragOverFolderId, setDragOverFolderId] =
-        useState<string | null>(null);
-
-    const [relationTarget, setRelationTarget] =
-        useState("");
-
-    const CARD_WIDTH = 180;
-    const CARD_HEIGHT = 200;
-
-
-    const [relationType, setRelationType] =
-        useState<"parent" | "child" | "spouse" | "sibling" | "cousin" | "ex-spouse">(
-            "parent"
-        );
-
-    const [relationEditor, setRelationEditor] =
-        useState<{ memberId: string; relation: string } | null>(null);
-
-    const [relationReplacementTarget, setRelationReplacementTarget] =
-        useState("");
-
-    const [connections, setConnections] =
-        useState<ConnectionPath[]>([]);
-
-    const [lineStyle, setLineStyle] =
-        useState<LineStyle>(loadLineStyle);
-
+    const [memberPositions, setMemberPositions] = useState<Record<string, GridPosition>>(initial.positions);
+    // The selected person is looked up from the tree, so it's never out of date.
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    // More cards picked with Ctrl/Shift-click or a selection box; they move with the selected one.
+    const [extraIds, setExtraIds] = useState<string[]>([]);
+    const [search, setSearch] = useState("");
+    // A family (from the sidebar) or group whose people are highlighted.
+    const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+    const [zoom, setZoom] = useState(1);
+    const [viewOffset, setViewOffset] = useState({ x: 24, y: 24 });
+    const [snapToGrid, setSnapToGrid] = useState(loadSnapToGrid);
+    // The cards being dragged right now, the alignment guides and the selection box.
+    const [movingIds, setMovingIds] = useState<string[]>([]);
+    const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
+    const [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
+    // The sidebar group under a dragged card.
+    const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
+    const [lineStyle, setLineStyle] = useState<LineStyle>(loadLineStyle);
+    const [connections, setConnections] = useState<ConnectionPath[]>([]);
     // Bumped when a rendered card changes size, so the lines are re-routed.
-    const [cardSizeVersion, setCardSizeVersion] =
-        useState(0);
+    const [cardSizeVersion, setCardSizeVersion] = useState(0);
+    const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
+    const [panning, setPanning] = useState(false);
 
-    useEffect(() => {
-        try {
-            localStorage.setItem(LINE_STYLE_KEY, lineStyle);
-        }
-        catch {
-            // Storage can be unavailable (private mode); the choice just isn't remembered.
-        }
-    }, [lineStyle]);
+    const viewportRef = useRef<HTMLDivElement | null>(null);
+    const treeRef = useRef<HTMLDivElement | null>(null);
+    const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const importRef = useRef<HTMLInputElement | null>(null);
+    const dragRef = useRef<Drag | null>(null);
+
+    const folders = useMemo(() => tree.folders ?? [], [tree.folders]);
+    const selected = tree.members.find(member => member.id === selectedId) ?? null;
+    const pickedIds = useMemo(() => (selectedId ? [selectedId, ...extraIds] : extraIds), [selectedId, extraIds]);
+    const pickedSet = useMemo(() => new Set(pickedIds), [pickedIds]);
+    const stats = useMemo(() => getStatistics(tree.members), [tree.members]);
+    const branches = useMemo(() => getFamilyBranches(tree.members), [tree.members]);
+    const displayedMembers = useMemo(() => searchPeople(tree.members, search), [tree.members, search]);
+
+    const highlightedIds = useMemo(() => {
+        if (!activeGroupId) return null;
+        const group = branches.find(b => b.id === activeGroupId) ?? folders.find(f => f.id === activeGroupId);
+        return group ? new Set(group.memberIds) : null;
+    }, [activeGroupId, branches, folders]);
 
     const treeDimensions = useMemo(() => {
         const maxX = Math.max(1, ...Object.values(memberPositions).map(position => position.x));
@@ -175,138 +169,46 @@ const FamilyTree: React.FC = () => {
         };
     }, [memberPositions]);
 
-    const treeRef = useRef<HTMLDivElement | null>(null);
-    const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-    //==========================================================
-    // LOAD TREE
-    //==========================================================
-
-    // Loaded while creating state (see loadInitialTree) rather than in an
-    // effect, so the save effect can never write an empty tree over the
-    // saved one before it has been read.
-
     //==========================================================
     // SAVE
     //==========================================================
 
     useEffect(() => {
-
         saveTree({ ...tree, positions: memberPositions });
-
     }, [tree, memberPositions]);
 
+    useEffect(() => {
+        try {
+            localStorage.setItem(LINE_STYLE_KEY, lineStyle);
+        }
+        catch {
+            // Storage can be unavailable (private mode); the choice just isn't remembered.
+        }
+    }, [lineStyle]);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(SNAP_KEY, snapToGrid ? "on" : "off");
+        }
+        catch {
+            // Not remembered, like the line style.
+        }
+    }, [snapToGrid]);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = window.setTimeout(() => setToast(null), 3500);
+        return () => window.clearTimeout(timer);
+    }, [toast]);
+
     //==========================================================
-    // SEARCH
+    // LINES
     //==========================================================
-
-    const branchRoots = useMemo(() => {
-        return tree.members.filter(member => member.parents.length === 0);
-    }, [tree.members]);
-
-    const displayedMembers = useMemo(() => {
-        const sourceMembers = tree.members;
-
-        if (search.trim() === "") return sourceMembers;
-        return searchPeople(sourceMembers, search);
-    }, [tree.members, search]);
-
-    const selectedRelations = useMemo<RelationItem[]>(() => {
-        if (!selected) return [];
-
-        const parents = tree.members
-            .filter(member => selected.parents.includes(member.id))
-            .map(member => ({ relation: "Parent", member, className: "relation--parent" }));
-
-        const children = tree.members
-            .filter(child => child.parents.includes(selected.id))
-            .map(member => ({ relation: "Child", member, className: "relation--parent" }));
-
-        const spouses = tree.members
-            .filter(member => selected.spouses.includes(member.id))
-            .map(member => ({ relation: "Spouse", member, className: "relation--spouse" }));
-
-        const exSpouses = tree.members
-            .filter(member => selected.exSpouses.includes(member.id))
-            .map(member => ({ relation: "Ex-Spouse", member, className: "relation--ex-spouse" }));
-
-        const siblings = tree.members
-            .filter(member => selected.siblings.includes(member.id))
-            .map(member => ({ relation: "Sibling", member, className: "relation--sibling" }));
-
-        // Cousins through linked parents can't be removed here, only by
-        // changing the parent or sibling links they come from.
-        const derivedCousinIds = getDerivedCousinIds(tree.members, selected);
-        const cousins = tree.members
-            .filter(member => selected.cousins.includes(member.id) || derivedCousinIds.includes(member.id))
-            .map(member => ({
-                relation: "Cousin",
-                member,
-                className: "relation--cousin",
-                derived: !selected.cousins.includes(member.id),
-            }));
-
-        return [...parents, ...children, ...spouses, ...exSpouses, ...siblings, ...cousins];
-    }, [selected, tree]);
-
-    // Deselect a person once the search hides them.
-    if (selected && !displayedMembers.some(member => member.id === selected.id)) {
-        setSelected(null);
-    }
-
-    const handleDropOnTree = (event: React.DragEvent<HTMLDivElement>) => {
-        event.preventDefault();
-        if (!draggedMemberId || !treeRef.current) return;
-
-        const rect = treeRef.current.getBoundingClientRect();
-        const scaledX = (event.clientX - rect.left) / zoom;
-        const scaledY = (event.clientY - rect.top) / zoom;
-        const x = Math.round(scaledX / GRID_STEP_X);
-        const y = Math.round(scaledY / GRID_STEP_Y);
-
-        setMemberPositions(prev => {
-            const hasPrev = Object.keys(prev).length > 0;
-            const base = hasPrev ? prev : createAutoLayoutPositions(tree.members);
-            return {
-                ...base,
-                [draggedMemberId]: { x, y },
-            };
-        });
-        setDraggedMemberId(null);
-    };
-
-    const handleDropOnFolder = (folderId: string, event: React.DragEvent<HTMLDivElement | HTMLButtonElement>) => {
-        event.preventDefault();
-        if (!draggedMemberId) return;
-
-        setTree(current => {
-            const targetFolder = (current.folders ?? []).find(folder => folder.id === folderId);
-            if (!targetFolder) return current;
-
-            const memberIds = targetFolder.memberIds.includes(draggedMemberId)
-                ? targetFolder.memberIds
-                : [...targetFolder.memberIds, draggedMemberId];
-
-            return {
-                ...current,
-                folders: (current.folders ?? []).map(folder => {
-                    if (folder.id !== folderId) return folder;
-                    return {
-                        ...folder,
-                        memberIds,
-                    };
-                }),
-            };
-        });
-
-        setDraggedMemberId(null);
-        setDragOverFolderId(null);
-    };
 
     useLayoutEffect(() => {
         // Lines are routed from each card's real size, which depends on what
-        // is filled in, so measure the rendered cards.
-        // Only visible people get a box (search hides some).
+        // is filled in, so measure the rendered cards. Only visible people
+        // get a box (search hides some).
         const boxes: Record<string, CardBox> = {};
 
         displayedMembers.forEach(member => {
@@ -341,1029 +243,718 @@ const FamilyTree: React.FC = () => {
     }, [displayedMembers]);
 
     //==========================================================
-    // ADD PERSON
+    // VIEW: zoom, pan, fit, center
     //==========================================================
 
-    const handleAddPerson = () => {
-
-        const person = createPerson();
-
-        person.firstName = "New";
-        person.lastName = "Person";
-
-        // Only the new person gets a spot; everyone else stays where they are.
-        // A full re-layout only happens on Reset View.
-        const updated = addPerson(tree, person);
-        setTree(updated);
-        setMemberPositions(prev => fillMissingPositions(updated.members, prev));
-        setSelected(person);
-
+    // Zooms keeping the point (x, y) of the viewport still; the middle by default.
+    const zoomTo = (nextZoom: number, x?: number, y?: number) => {
+        const viewport = viewportRef.current;
+        const clamped = clampZoom(nextZoom);
+        const px = x ?? (viewport ? viewport.clientWidth / 2 : 0);
+        const py = y ?? (viewport ? viewport.clientHeight / 2 : 0);
+        setViewOffset(offset => ({
+            x: px - (px - offset.x) * (clamped / zoom),
+            y: py - (py - offset.y) * (clamped / zoom),
+        }));
+        setZoom(clamped);
     };
 
-    //==========================================================
-    // DELETE PERSON
-    //==========================================================
-
-    const handleDelete = (
-        id: string
-    ) => {
-
-        if (
-            !window.confirm(
-                "Delete this person?"
-            )
-        )
-            return;
-
-        const updated =
-            deletePerson(
-                tree,
-                id
-            );
-
-        setTree(updated);
-        setMemberPositions(prev => fillMissingPositions(updated.members, prev));
-
-        if (
-            selected?.id === id
-        ) {
-
-            setSelected(null);
-
-        }
-
-    };
-
-    //==========================================================
-    // UPDATE PERSON
-    //==========================================================
-
-    const updateSelected = <K extends keyof FamilyMember>(
-        field: K,
-        value: FamilyMember[K]
-    ) => {
-
-        if (!selected)
-            return;
-
-        const updated = {
-
-            ...selected,
-
-            [field]: value,
-
-        };
-
-        setSelected(updated);
-
-        setTree(
-            updatePerson(
-                tree,
-                updated
-            )
-        );
-
-    };
-
-    const handleConnect = () => {
-        if (!selected || !relationTarget) return;
-        if (relationTarget === selected.id) return;
-
-        let updatedTree = tree;
-
-        if (relationType === "parent") {
-            updatedTree = connectParentChild(
-                tree,
-                relationTarget,
-                selected.id
-            );
-        }
-
-        if (relationType === "child") {
-            updatedTree = connectParentChild(
-                tree,
-                selected.id,
-                relationTarget
-            );
-        }
-
-        if (relationType === "spouse") {
-            updatedTree = connectSpouses(
-                tree,
-                selected.id,
-                relationTarget
-            );
-        }
-
-        if (relationType === "ex-spouse") {
-            updatedTree = connectExSpouses(
-                tree,
-                selected.id,
-                relationTarget
-            );
-        }
-
-        if (relationType === "sibling") {
-            updatedTree = connectSiblings(
-                tree,
-                selected.id,
-                relationTarget
-            );
-        }
-
-        if (relationType === "cousin") {
-            updatedTree = connectCousins(
-                tree,
-                selected.id,
-                relationTarget
-            );
-        }
-
-        setTree(updatedTree);
-        setSelected(
-            updatedTree.members.find(
-                member => member.id === selected.id
-            ) || selected
-        );
-    };
-
-    const handleRemoveConnection = (item: RelationItem) => {
-        if (!selected) return;
-
-        const relationTypeMap: Record<string, "parent" | "child" | "spouse" | "ex-spouse" | "sibling" | "cousin"> = {
-            Parent: "parent",
-            Child: "child",
-            Spouse: "spouse",
-            "Ex-Spouse": "ex-spouse",
-            Sibling: "sibling",
-            Cousin: "cousin",
-        };
-
-        const normalizedType = relationTypeMap[item.relation];
-        if (!normalizedType) return;
-
-        const updatedTree = disconnectRelationship(
-            tree,
-            selected.id,
-            item.member.id,
-            normalizedType
-        );
-
-        setTree(updatedTree);
-        setSelected(updatedTree.members.find(member => member.id === selected.id) || selected);
-        setRelationEditor(null);
-        setRelationReplacementTarget("");
-    };
-
-    const handleStartConnectionChange = (item: RelationItem) => {
-        setRelationEditor({ memberId: item.member.id, relation: item.relation });
-        setRelationReplacementTarget("");
-    };
-
-    const handleSaveConnectionChange = (item: RelationItem) => {
-        if (!selected || !relationReplacementTarget || relationReplacementTarget === item.member.id) return;
-
-        const relationTypeMap: Record<string, "parent" | "child" | "spouse" | "ex-spouse" | "sibling" | "cousin"> = {
-            Parent: "parent",
-            Child: "child",
-            Spouse: "spouse",
-            "Ex-Spouse": "ex-spouse",
-            Sibling: "sibling",
-            Cousin: "cousin",
-        };
-
-        const normalizedType = relationTypeMap[item.relation];
-        if (!normalizedType) return;
-
-        let updatedTree = disconnectRelationship(tree, selected.id, item.member.id, normalizedType);
-
-        if (normalizedType === "parent") {
-            updatedTree = connectParentChild(updatedTree, relationReplacementTarget, selected.id);
-        }
-        else if (normalizedType === "child") {
-            updatedTree = connectParentChild(updatedTree, selected.id, relationReplacementTarget);
-        }
-        else if (normalizedType === "spouse") {
-            updatedTree = connectSpouses(updatedTree, selected.id, relationReplacementTarget);
-        }
-        else if (normalizedType === "ex-spouse") {
-            updatedTree = connectExSpouses(updatedTree, selected.id, relationReplacementTarget);
-        }
-        else if (normalizedType === "sibling") {
-            updatedTree = connectSiblings(updatedTree, selected.id, relationReplacementTarget);
-        }
-        else if (normalizedType === "cousin") {
-            updatedTree = connectCousins(updatedTree, selected.id, relationReplacementTarget);
-        }
-
-        setTree(updatedTree);
-        setSelected(updatedTree.members.find(member => member.id === selected.id) || selected);
-        setRelationEditor(null);
-        setRelationReplacementTarget("");
-    };
-
-    //==========================================================
-    // EXPORT
-    //==========================================================
-
-    const handleExport = () => {
-
-        const json =
-            exportJSON({ ...tree, positions: memberPositions });
-
-        const blob =
-            new Blob(
-                [json],
-                {
-                    type:
-                        "application/json",
-                }
-            );
-
-        const url =
-            URL.createObjectURL(
-                blob
-            );
-
-        const a =
-            document.createElement(
-                "a"
-            );
-
-        a.href = url;
-        a.download =
-            "family-tree.json";
-
-        a.click();
-
-        URL.revokeObjectURL(
-            url
-        );
-
-    };
-
-    //==========================================================
-    // IMPORT
-    //==========================================================
-
-    const handleImport = (
-        e: React.ChangeEvent<HTMLInputElement>
-    ) => {
-
-        const file =
-            e.target.files?.[0];
-
-        if (!file)
-            return;
-
-        const reader =
-            new FileReader();
-
-        reader.onload = () => {
-
-            try {
-
-                const imported =
-                    importJSON(
-                        reader.result as string
-                    );
-
-                setTree({ members: imported.members, folders: imported.folders ?? [] });
-                setMemberPositions(fillMissingPositions(imported.members, imported.positions ?? {}));
-                setZoom(1);
-                setViewOffset({ x: 0, y: 0 });
-                setSelected(null);
-
-            }
-            catch {
-
-                alert(
-                    "That file isn't a valid family tree export."
-                );
-
-            }
-
-        };
-
-        reader.readAsText(file);
-
-    };
-
-    //==========================================================
-    // TOOLBAR
-    //==========================================================
-
-    const handleResetView = () => {
-        setZoom(1);
-        setViewOffset({ x: 0, y: 0 });
-        setMemberPositions(createAutoLayoutPositions(tree.members));
-        setSearch("");
-        setActiveBranchId(null);
-        setSelected(null);
-        setRelationTarget("");
-        setRelationEditor(null);
-        setRelationReplacementTarget("");
-    };
-
-    const handleFitToView = () => {
-        if (!treeRef.current) return;
-
-        const containerWidth = treeRef.current.clientWidth;
-        const containerHeight = treeRef.current.clientHeight;
-        const neededWidth = Math.max(1200, (Math.max(1, ...Object.values(memberPositions).map(position => position.x)) + 2) * GRID_STEP_X);
-        const neededHeight = Math.max(800, (Math.max(1, ...Object.values(memberPositions).map(position => position.y)) + 2) * GRID_STEP_Y);
-        const widthRatio = containerWidth / neededWidth;
-        const heightRatio = containerHeight / neededHeight;
-        const nextZoom = Math.min(1, Math.max(0.3, Math.min(widthRatio, heightRatio)));
+    const fitToView = (members: FamilyMember[] = displayedMembers) => {
+        const viewport = viewportRef.current;
+        const cells = members.map(m => memberPositions[m.id]).filter((p): p is GridPosition => !!p);
+        if (!viewport || cells.length === 0) return;
+
+        const left = Math.min(...cells.map(p => p.x)) * GRID_STEP_X;
+        const top = Math.min(...cells.map(p => p.y)) * GRID_STEP_Y;
+        const right = Math.max(...cells.map(p => p.x)) * GRID_STEP_X + CARD_WIDTH;
+        const bottom = Math.max(...cells.map(p => p.y)) * GRID_STEP_Y + CARD_HEIGHT;
+
+        const nextZoom = clampZoom(Math.min(
+            (viewport.clientWidth - FIT_PADDING * 2) / (right - left),
+            (viewport.clientHeight - FIT_PADDING * 2) / (bottom - top),
+            1.25,
+        ));
 
         setZoom(nextZoom);
-        setViewOffset({ x: 0, y: 0 });
-    };
-
-    const handleCenterSelected = () => {
-        if (!selected || !treeRef.current) return;
-
-        const selectedPosition = memberPositions[selected.id] ?? { x: 0, y: 0 };
-        const containerWidth = treeRef.current.clientWidth;
-        const containerHeight = treeRef.current.clientHeight;
-        const scaledCenterX = (selectedPosition.x * GRID_STEP_X + CARD_WIDTH / 2) * zoom;
-        const scaledCenterY = (selectedPosition.y * GRID_STEP_Y + CARD_HEIGHT / 2) * zoom;
-
         setViewOffset({
-            x: containerWidth / 2 - scaledCenterX,
-            y: containerHeight / 2 - scaledCenterY,
+            x: viewport.clientWidth / 2 - ((left + right) / 2) * nextZoom,
+            y: viewport.clientHeight / 2 - ((top + bottom) / 2) * nextZoom,
         });
     };
 
-    const handleCreateFolder = () => {
-        const trimmedName = folderDraft.name.trim();
-        if (!trimmedName || folderDraft.memberIds.length === 0) {
-            alert("Give the folder a name and choose at least one member.");
+    const centerOn = (id: string | null) => {
+        const viewport = viewportRef.current;
+        const position = id ? memberPositions[id] : undefined;
+        if (!viewport || !position) return;
+
+        setViewOffset({
+            x: viewport.clientWidth / 2 - (position.x * GRID_STEP_X + CARD_WIDTH / 2) * zoom,
+            y: viewport.clientHeight / 2 - (position.y * GRID_STEP_Y + CARD_HEIGHT / 2) * zoom,
+        });
+    };
+
+    // Ctrl/⌘ + wheel zooms at the cursor; a plain wheel or trackpad pans.
+    // Added by hand because React's wheel listener is passive and can't stop the page scrolling.
+    useEffect(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+
+        const handleWheel = (event: WheelEvent) => {
+            event.preventDefault();
+            if (event.ctrlKey || event.metaKey) {
+                const rect = viewport.getBoundingClientRect();
+                const factor = Math.exp(-event.deltaY * 0.0015);
+                const px = event.clientX - rect.left;
+                const py = event.clientY - rect.top;
+                setZoom(current => {
+                    const next = clampZoom(current * factor);
+                    setViewOffset(offset => ({
+                        x: px - (px - offset.x) * (next / current),
+                        y: py - (py - offset.y) * (next / current),
+                    }));
+                    return next;
+                });
+            }
+            else {
+                setViewOffset(offset => ({ x: offset.x - event.deltaX, y: offset.y - event.deltaY }));
+            }
+        };
+
+        viewport.addEventListener("wheel", handleWheel, { passive: false });
+        return () => viewport.removeEventListener("wheel", handleWheel);
+    }, []);
+
+    //==========================================================
+    // DRAGGING: pan, move cards, box-select (like the story board)
+    //==========================================================
+
+    const selectOnly = (id: string | null) => {
+        setSelectedId(id);
+        setExtraIds([]);
+    };
+
+    // A point on screen, in tree px at 100% zoom.
+    const toWorld = (clientX: number, clientY: number): Point => {
+        const rect = viewportRef.current?.getBoundingClientRect();
+        return {
+            x: (clientX - (rect?.left ?? 0) - viewOffset.x) / zoom,
+            y: (clientY - (rect?.top ?? 0) - viewOffset.y) / zoom,
+        };
+    };
+
+    const cardHeight = (id: string) =>
+        (cardRefs.current[id]?.firstElementChild as HTMLElement | null | undefined)?.offsetHeight || CARD_HEIGHT;
+
+    // Positions are kept in grid units; freely placed cards just aren't whole numbers.
+    const toGrid = (point: Point): GridPosition => ({
+        x: Math.round((point.x / GRID_STEP_X) * 1000) / 1000,
+        y: Math.round((point.y / GRID_STEP_Y) * 1000) / 1000,
+    });
+
+    const folderUnder = (clientX: number, clientY: number) =>
+        (document.elementFromPoint(clientX, clientY)?.closest("[data-folder-id]") as HTMLElement | null)?.dataset.folderId ?? null;
+
+    // The canvas captures the pointer for every drag, so moves keep arriving
+    // when the pointer leaves a card or the canvas (to drop on a group).
+    const beginDrag = (event: React.PointerEvent, drag: Drag) => {
+        dragRef.current = drag;
+        viewportRef.current?.setPointerCapture(event.pointerId);
+    };
+
+    const handleBackgroundPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0 || (event.target as HTMLElement).closest(".ft-card-wrap, .ft-overlay")) return;
+        if (event.shiftKey) {
+            const point = toWorld(event.clientX, event.clientY);
+            setMarquee({ a: point, b: point });
+            beginDrag(event, { kind: "marquee", start: point, additive: pickedIds });
+        }
+        else {
+            beginDrag(event, { kind: "pan", startX: event.clientX, startY: event.clientY, offsetX: viewOffset.x, offsetY: viewOffset.y, moved: false });
+        }
+    };
+
+    const handleCardPointerDown = (event: React.PointerEvent<HTMLDivElement>, id: string) => {
+        if (event.button !== 0) return;
+        event.stopPropagation();
+
+        let moving: string[];
+        let collapseTo: string | null = null;
+        if (event.ctrlKey || event.metaKey || event.shiftKey) {
+            if (pickedSet.has(id)) {
+                // Ctrl/Shift-click on a picked card takes it out of the selection.
+                const rest = pickedIds.filter(other => other !== id);
+                setSelectedId(rest[0] ?? null);
+                setExtraIds(rest.slice(1));
+                return;
+            }
+            setSelectedId(id);
+            setExtraIds(pickedIds);
+            moving = [...pickedIds, id];
+        }
+        else if (pickedSet.has(id) && pickedIds.length > 1) {
+            // Grabbing one card of a selection drags them all; it becomes the one shown in the editor.
+            setSelectedId(id);
+            setExtraIds(pickedIds.filter(other => other !== id));
+            moving = pickedIds;
+            collapseTo = id;
+        }
+        else {
+            selectOnly(id);
+            moving = [id];
+        }
+
+        const origins: Record<string, GridPosition> = {};
+        moving.forEach(movingId => {
+            origins[movingId] = memberPositions[movingId] ?? { x: 0, y: 0 };
+        });
+        beginDrag(event, { kind: "cards", startX: event.clientX, startY: event.clientY, primaryId: id, origins, moved: false, collapseTo });
+    };
+
+    const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+
+        if (drag.kind === "pan") {
+            const dx = event.clientX - drag.startX;
+            const dy = event.clientY - drag.startY;
+            if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 3) {
+                drag.moved = true;
+                setPanning(true);
+            }
+            setViewOffset({ x: drag.offsetX + dx, y: drag.offsetY + dy });
             return;
         }
 
-        const nextFolder: FamilyFolder = {
-            id: folderDraft.id ?? crypto.randomUUID(),
-            name: trimmedName,
-            memberIds: [...new Set(folderDraft.memberIds)],
-        };
+        if (drag.kind === "marquee") {
+            setMarquee({ a: drag.start, b: toWorld(event.clientX, event.clientY) });
+            return;
+        }
 
-        setTree(current => ({
-            ...current,
-            folders: current.folders?.some(folder => folder.id === nextFolder.id)
-                ? (current.folders ?? []).map(folder => folder.id === nextFolder.id ? nextFolder : folder)
-                : [...(current.folders ?? []), nextFolder],
-        }));
+        let dx = (event.clientX - drag.startX) / zoom;
+        let dy = (event.clientY - drag.startY) / zoom;
+        if (!drag.moved) {
+            if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) <= 3) return;
+            drag.moved = true;
+            setMovingIds(Object.keys(drag.origins));
+        }
 
-        setExpandedFolders(current => ({
-            ...current,
-            [nextFolder.id]: true,
-        }));
+        // The grabbed card decides the snapping; the others keep their distance to it.
+        const origin = drag.origins[drag.primaryId];
+        const from = { x: origin.x * GRID_STEP_X, y: origin.y * GRID_STEP_Y };
+        if (snapToGrid) {
+            dx = Math.round((from.x + dx) / GRID_STEP_X) * GRID_STEP_X - from.x;
+            dy = Math.round((from.y + dy) / GRID_STEP_Y) * GRID_STEP_Y - from.y;
+            setGuides({});
+        }
+        else if (!event.altKey) {
+            const others = displayedMembers
+                .filter(member => !(member.id in drag.origins) && memberPositions[member.id])
+                .map(member => ({ x: memberPositions[member.id].x * GRID_STEP_X, y: memberPositions[member.id].y * GRID_STEP_Y }));
+            const aligned = alignToNeighbours({ x: from.x + dx, y: from.y + dy }, others, ALIGN_THRESHOLD / zoom);
+            dx = aligned.x - from.x;
+            dy = aligned.y - from.y;
+            setGuides({ x: aligned.guideX, y: aligned.guideY });
+        }
+        else {
+            setGuides({});
+        }
 
-        setFolderDraft({ id: null, name: "", memberIds: [] });
-        setActiveBranchId(nextFolder.id);
+        setMemberPositions(prev => {
+            const next = { ...prev };
+            Object.entries(drag.origins).forEach(([id, cell]) => {
+                next[id] = toGrid({ x: cell.x * GRID_STEP_X + dx, y: cell.y * GRID_STEP_Y + dy });
+            });
+            return next;
+        });
+        setDragOverFolderId(folderUnder(event.clientX, event.clientY));
     };
 
-    const handleEditFolder = (folder: FamilyFolder) => {
-        setFolderDraft({
-            id: folder.id,
-            name: folder.name,
-            memberIds: [...folder.memberIds],
-        });
-        setExpandedFolders(current => ({
+    const addToFolder = (folderId: string, ids: string[]) => {
+        const folder = folders.find(f => f.id === folderId);
+        if (!folder) return;
+        const added = ids.filter(id => !folder.memberIds.includes(id));
+        if (added.length === 0) {
+            setToast({ text: `${ids.length === 1 ? "Already" : "They're all already"} in “${folder.name}”.` });
+            return;
+        }
+        setTree(current => ({
             ...current,
-            [folder.id]: true,
+            folders: (current.folders ?? []).map(f => (f.id === folderId ? { ...f, memberIds: [...f.memberIds, ...added] } : f)),
         }));
-        setActiveBranchId(folder.id);
+        const first = tree.members.find(m => m.id === added[0]);
+        setToast({
+            text: added.length === 1
+                ? `${first ? getFullName(first) || "Unnamed" : "Added"} added to “${folder.name}”.`
+                : `${added.length} people added to “${folder.name}”.`,
+        });
+    };
+
+    const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        dragRef.current = null;
+        if (viewportRef.current?.hasPointerCapture(event.pointerId)) viewportRef.current.releasePointerCapture(event.pointerId);
+        setPanning(false);
+        setGuides({});
+        setMovingIds([]);
+        setDragOverFolderId(null);
+        if (!drag) return;
+
+        if (drag.kind === "pan") {
+            // A click on the empty background (no drag) clears the selection.
+            if (!drag.moved) selectOnly(null);
+            return;
+        }
+
+        if (drag.kind === "marquee") {
+            setMarquee(null);
+            const end = toWorld(event.clientX, event.clientY);
+            const left = Math.min(drag.start.x, end.x);
+            const right = Math.max(drag.start.x, end.x);
+            const top = Math.min(drag.start.y, end.y);
+            const bottom = Math.max(drag.start.y, end.y);
+            const hits = displayedMembers
+                .filter(member => {
+                    const cell = memberPositions[member.id];
+                    if (!cell) return false;
+                    const x = cell.x * GRID_STEP_X;
+                    const y = cell.y * GRID_STEP_Y;
+                    return x < right && x + CARD_WIDTH > left && y < bottom && y + cardHeight(member.id) > top;
+                })
+                .map(member => member.id);
+            const all = [...drag.additive, ...hits.filter(id => !drag.additive.includes(id))];
+            const primary = selectedId && all.includes(selectedId) ? selectedId : all[0] ?? null;
+            setSelectedId(primary);
+            setExtraIds(all.filter(id => id !== primary));
+            return;
+        }
+
+        if (!drag.moved) {
+            if (drag.collapseTo) selectOnly(drag.collapseTo);
+            return;
+        }
+
+        const folderId = folderUnder(event.clientX, event.clientY);
+        if (folderId) {
+            // Dropped on a sidebar group: they join it, and the cards go back where they were.
+            setMemberPositions(prev => ({ ...prev, ...drag.origins }));
+            addToFolder(folderId, Object.keys(drag.origins));
+            return;
+        }
+
+        if (snapToGrid) {
+            // Snapped cards never share a cell.
+            setMemberPositions(prev => {
+                const next = { ...prev };
+                Object.keys(drag.origins).forEach(id => {
+                    next[id] = nearestFreeCell(next, { x: Math.round(next[id].x), y: Math.round(next[id].y) }, id);
+                });
+                return next;
+            });
+        }
+    };
+
+    const nudgePicked = (dx: number, dy: number) => {
+        setMemberPositions(prev => {
+            const next = { ...prev };
+            pickedIds.forEach(id => {
+                const cell = prev[id];
+                if (cell) next[id] = toGrid({ x: cell.x * GRID_STEP_X + dx, y: cell.y * GRID_STEP_Y + dy });
+            });
+            return next;
+        });
+    };
+
+    //==========================================================
+    // PEOPLE
+    //==========================================================
+
+    // Adds people and gives only them a spot; everyone else stays where they are.
+    const commitTree = (next: FamilyTreeData) => {
+        setTree(next);
+        setMemberPositions(prev => fillMissingPositions(next.members, prev));
+    };
+
+    // The grid cell in the middle of what's on screen right now.
+    const viewCenterCell = (): GridPosition => {
+        const viewport = viewportRef.current;
+        const width = viewport?.clientWidth ?? 800;
+        const height = viewport?.clientHeight ?? 600;
+        return {
+            x: Math.max(0, Math.round(((width / 2 - viewOffset.x) / zoom - CARD_WIDTH / 2) / GRID_STEP_X)),
+            y: Math.max(0, Math.round(((height / 2 - viewOffset.y) / zoom - CARD_HEIGHT / 2) / GRID_STEP_Y)),
+        };
+    };
+
+    // Puts a new card on the nearest free cell to `wanted` instead of after everyone else.
+    const commitTreeWithNewCard = (next: FamilyTreeData, id: string, wanted: GridPosition) => {
+        setTree(next);
+        setMemberPositions(current => {
+            // No room above the top row: move everyone down one row to make some.
+            const shift = wanted.y < 0;
+            const prev = shift
+                ? Object.fromEntries(Object.entries(current).map(([key, p]) => [key, { x: p.x, y: p.y + 1 }]))
+                : current;
+            const spot = shift ? { x: wanted.x, y: 0 } : wanted;
+            const placed = { ...prev, [id]: nearestFreeCell(prev, spot, id) };
+            return fillMissingPositions(next.members, placed);
+        });
+    };
+
+    const handleAddPerson = () => {
+        const person = createPerson();
+        person.firstName = "New";
+        person.lastName = "Person";
+        commitTreeWithNewCard(addPerson(tree, person), person.id, viewCenterCell());
+        selectOnly(person.id);
+        setSearch("");
+    };
+
+    const handleAddRelative = (type: RelationshipType) => {
+        if (!selected) return;
+        const { tree: next, person } = addRelative(tree, selected.id, type);
+        const from = memberPositions[selected.id];
+        if (from) {
+            // Parents go above, children below, everyone else beside.
+            const dy = type === "parent" ? -1 : type === "child" ? 1 : 0;
+            const dx = dy === 0 ? 1 : 0;
+            commitTreeWithNewCard(next, person.id, {
+                x: Math.max(0, Math.round(from.x) + dx),
+                y: Math.round(from.y) + dy,
+            });
+        } else {
+            commitTree(next);
+        }
+        selectOnly(person.id);
+        setSearch("");
+        setToast({ text: `New ${type === "ex-spouse" ? "ex-spouse" : type} added. Fill in their name on the right.` });
+    };
+
+    const handleDelete = () => {
+        if (!selected) return;
+        const name = getFullName(selected) || "this person";
+        if (!window.confirm(`Delete ${name}? Their links to other people are removed too.`)) return;
+
+        const next = deletePerson(tree, selected.id);
+        setTree(next);
+        setMemberPositions(prev => fillMissingPositions(next.members, prev));
+        selectOnly(null);
+        setToast({ text: `${name} deleted.` });
+    };
+
+    const updateSelected = <K extends keyof FamilyMember>(field: K, value: FamilyMember[K]) => {
+        if (!selected) return;
+        setTree(current => updatePerson(current, { ...selected, [field]: value }));
+    };
+
+    // Tries saving with the new photo first: if the browser's storage is full the
+    // photo is refused with a message, instead of the whole tree silently not saving.
+    const handlePhoto = (image: string | undefined) => {
+        if (!selected) return;
+        const next = updatePerson(tree, { ...selected, image });
+        if (image && !saveTree({ ...next, positions: memberPositions })) {
+            setToast({ text: "There's no room left in this browser's storage for that photo. Try a smaller one, or remove other photos.", error: true });
+            return;
+        }
+        setTree(next);
+        setToast({ text: image ? "Photo added." : "Photo removed." });
+    };
+
+    const handleConnect = (targetId: string, type: RelationshipType) => {
+        if (!selected) return "Pick someone first.";
+        const result = connectRelation(tree, selected.id, targetId, type);
+        if (result.error) return result.error;
+        setTree(result.tree);
+        return null;
+    };
+
+    const handleDisconnect = (targetId: string) => {
+        if (!selected) return;
+        setTree(clearRelationsBetween(tree, selected.id, targetId));
+    };
+
+    const selectAndCenter = (id: string) => {
+        selectOnly(id);
+        centerOn(id);
+    };
+
+    //==========================================================
+    // GROUPS
+    //==========================================================
+
+    const handleSaveFolder = (draft: { id: string | null; name: string; memberIds: string[] }) => {
+        const name = draft.name.trim();
+        if (!name) return "Give the group a name.";
+
+        const folder = { id: draft.id ?? crypto.randomUUID(), name, memberIds: [...new Set(draft.memberIds)] };
+        setTree(current => ({
+            ...current,
+            folders: (current.folders ?? []).some(f => f.id === folder.id)
+                ? (current.folders ?? []).map(f => (f.id === folder.id ? folder : f))
+                : [...(current.folders ?? []), folder],
+        }));
+        setActiveGroupId(folder.id);
+        return null;
     };
 
     const handleDeleteFolder = (folderId: string) => {
-        setTree(current => ({
-            ...current,
-            folders: (current.folders ?? []).filter(folder => folder.id !== folderId),
-        }));
+        setTree(current => ({ ...current, folders: (current.folders ?? []).filter(f => f.id !== folderId) }));
+        if (activeGroupId === folderId) setActiveGroupId(null);
+    };
 
-        setExpandedFolders(current => {
-            const next = { ...current };
-            delete next[folderId];
-            return next;
+    //==========================================================
+    // FILE
+    //==========================================================
+
+    const handleExport = () => {
+        const blob = new Blob([exportJSON({ ...tree, positions: memberPositions })], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `family-tree-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const handleImportFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const input = event.target;
+        const file = input.files?.[0];
+        // Cleared so picking the same file again still triggers a change.
+        input.value = "";
+        if (!file) return;
+
+        file.text().then(text => {
+            let imported: FamilyTreeData;
+            try {
+                imported = importJSON(text);
+            }
+            catch {
+                setToast({ text: "That file isn't a family tree export.", error: true });
+                return;
+            }
+
+            if (tree.members.length > 0
+                && !window.confirm(`Replace your ${tree.members.length} people with the ${imported.members.length} in “${file.name}”? Export first if you want to keep them.`)) {
+                return;
+            }
+
+            const positions = fillMissingPositions(imported.members, imported.positions ?? {});
+            setTree({ members: imported.members, folders: imported.folders ?? [] });
+            setMemberPositions(positions);
+            selectOnly(null);
+            setActiveGroupId(null);
+            setSearch("");
+            setToast({ text: `Imported ${imported.members.length} people.` });
+            // Fit once the new cards are on screen.
+            window.requestAnimationFrame(() => fitToView(imported.members));
         });
-
-        if (activeBranchId === folderId) {
-            setActiveBranchId(null);
-        }
-
-        if (folderDraft.id === folderId) {
-            setFolderDraft({ id: null, name: "", memberIds: [] });
-        }
     };
 
-    const renderToolbar = () => (
-        <div className="ft-toolbar">
-            <button onClick={handleAddPerson}>➕ Add Person</button>
-            <button onClick={handleExport}>📤 Export</button>
-            <label className="ft-import">
-                📥 Import
-                <input hidden type="file" accept=".json" onChange={handleImport} />
-            </label>
-            <button onClick={() => setZoom(z => z + 0.1)}>＋</button>
-            <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))}>－</button>
-            <button onClick={handleFitToView}>🧭 Fit</button>
-            <button onClick={handleCenterSelected}>🎯 Center</button>
-            <button
-                onClick={() => setLineStyle(style => (style === "curved" ? "classic" : "curved"))}
-                title="Switch between curved lines and classic straight lines"
-            >
-                {lineStyle === "curved" ? "〰️ Curved lines" : "📐 Classic lines"}
-            </button>
-            <button onClick={() => setActiveBranchId(null)}>🗂️ All Branches</button>
-            <button className="ft-toolbar-reset" onClick={handleResetView}>↺ Reset View</button>
-        </div>
-    );
-
-    //==========================================================
-    // SIDEBAR
-    //==========================================================
-
-    const renderSidebar = () => (
-        <div className="ft-sidebar">
-            <input
-                className="ft-search"
-                placeholder="Search..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-            />
-
-            <div className="ft-branch-panel">
-                <div className="ft-family-mode-row">
-                    <button
-                        type="button"
-                        className={activeBranchId === null ? "ft-family-mode-button active" : "ft-family-mode-button"}
-                        onClick={() => setActiveBranchId(null)}
-                    >
-                        All People
-                    </button>
-                    <div className="ft-family-mode-divider">/</div>
-                    <span className="ft-family-mode-label">Family Groups</span>
-                </div>
-                <p className="ft-family-mode-help">Groups are just buckets for organizing families — everyone still stays in the main tree.</p>
-
-                <div className="ft-folder-editor">
-                    <input
-                        className="ft-folder-name"
-                        value={folderDraft.name}
-                        onChange={event => setFolderDraft(current => ({ ...current, name: event.target.value }))}
-                        placeholder="Folder name"
-                    />
-
-                    <select
-                        className="ft-folder-member-select"
-                        value=""
-                        onChange={event => {
-                            const selectedId = event.target.value;
-                            if (!selectedId) return;
-                            setFolderDraft(current => ({
-                                ...current,
-                                memberIds: current.memberIds.includes(selectedId)
-                                    ? current.memberIds
-                                    : [...current.memberIds, selectedId],
-                            }));
-                            event.target.value = "";
-                        }}
-                    >
-                        <option value="">Add member</option>
-                        {tree.members.map(member => (
-                            <option key={member.id} value={member.id}>
-                                {getFullName(member)}
-                            </option>
-                        ))}
-                    </select>
-
-                    <div className="ft-folder-member-pills">
-                        {folderDraft.memberIds.length === 0 ? (
-                            <span className="ft-folder-empty">No members selected</span>
-                        ) : (
-                            tree.members
-                                .filter(member => folderDraft.memberIds.includes(member.id))
-                                .map(member => (
-                                    <button
-                                        type="button"
-                                        key={member.id}
-                                        className="ft-folder-pill"
-                                        onClick={() => setFolderDraft(current => ({
-                                            ...current,
-                                            memberIds: current.memberIds.filter(id => id !== member.id),
-                                        }))}
-                                    >
-                                        {getFullName(member)} ×
-                                    </button>
-                                ))
-                        )}
-                    </div>
-
-                    <div className="ft-folder-actions">
-                        <button type="button" className="ft-folder-save" onClick={handleCreateFolder}>
-                            {folderDraft.id ? "Save Folder" : "Create Folder"}
-                        </button>
-                        {folderDraft.id && (
-                            <button type="button" className="ft-folder-cancel" onClick={() => setFolderDraft({ id: null, name: "", memberIds: [] })}>
-                                Clear
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                {branchRoots.length === 0 && customFolders.length === 0 ? (
-                    <p className="ft-empty-branches">No family roots yet.</p>
-                ) : (
-                    [...branchRoots.map(root => ({
-                        id: root.id,
-                        label: getFullName(root),
-                        count: getBranchMembers(tree.members, root.id).length,
-                        type: "root" as const,
-                    })), ...customFolders.map(folder => ({
-                        id: folder.id,
-                        label: folder.name,
-                        count: folder.memberIds.length,
-                        type: "folder" as const,
-                        folder,
-                    }))].map(item => {
-                        const isActive = activeBranchId === item.id;
-                        const isExpanded = item.type === "folder" ? expandedFolders[item.id] ?? true : true;
-
-                        return (
-                            <div
-                                key={item.id}
-                                className={isActive ? "ft-branch-wrap active" : "ft-branch-wrap"}
-                                onDragOver={item.type === "folder" ? event => {
-                                    event.preventDefault();
-                                    setDragOverFolderId(item.id);
-                                } : undefined}
-                                onDragLeave={item.type === "folder" ? () => setDragOverFolderId(current => current === item.id ? null : current) : undefined}
-                                onDrop={item.type === "folder" ? event => handleDropOnFolder(item.id, event) : undefined}
-                            >
-                                <div className="ft-branch-main-row">
-                                    <button
-                                        type="button"
-                                        className={isActive ? "ft-branch active" : "ft-branch"}
-                                        onClick={() => setActiveBranchId(isActive ? null : item.id)}
-                                        title={item.type === "folder" ? "Select this folder to manage it; the main tree still shows all people." : "Select this branch to manage it; the main tree still shows all people."}
-                                        onDragOver={item.type === "folder" ? event => { event.preventDefault(); } : undefined}
-                                        onDrop={item.type === "folder" ? event => handleDropOnFolder(item.id, event) : undefined}
-                                    >
-                                        <span className="ft-branch-icon">{item.type === "folder" ? "📁" : "🌳"}</span>
-                                        <span className="ft-branch-label">{item.label}</span>
-                                        <span className="ft-branch-count">{item.count}</span>
-                                    </button>
-
-                                    {item.type === "folder" && (
-                                        <button
-                                            type="button"
-                                            className="ft-folder-toggle"
-                                            onClick={() => setExpandedFolders(current => ({
-                                                ...current,
-                                                [item.id]: !(current[item.id] ?? true),
-                                            }))}
-                                            aria-label={isExpanded ? "Collapse folder" : "Expand folder"}
-                                        >
-                                            {isExpanded ? "▾" : "▸"}
-                                        </button>
-                                    )}
-                                </div>
-
-                                {item.type === "folder" && isExpanded && (
-                                    <div
-                                        className={dragOverFolderId === item.id ? "ft-folder-member-list drag-over" : "ft-folder-member-list"}
-                                        onDragOver={event => {
-                                            event.preventDefault();
-                                            setDragOverFolderId(item.id);
-                                        }}
-                                        onDragLeave={() => setDragOverFolderId(current => current === item.id ? null : current)}
-                                        onDrop={event => handleDropOnFolder(item.id, event)}
-                                    >
-                                        {item.folder.memberIds.length === 0 ? (
-                                            <span className="ft-folder-empty">No members</span>
-                                        ) : (
-                                            item.folder.memberIds.map(memberId => {
-                                                const member = tree.members.find(entry => entry.id === memberId);
-                                                if (!member) return null;
-
-                                                return (
-                                                    <button
-                                                        key={member.id}
-                                                        type="button"
-                                                        className="ft-folder-member-item"
-                                                        onClick={() => setSelected(member)}
-                                                    >
-                                                        {getFullName(member)}
-                                                    </button>
-                                                );
-                                            })
-                                        )}
-                                    </div>
-                                )}
-
-                                {item.type === "folder" && (
-                                    <div className="ft-branch-row-actions">
-                                        <button type="button" onClick={() => {
-                                            const folder = customFolders.find(entry => entry.id === item.id);
-                                            if (folder) handleEditFolder(folder);
-                                        }}>Edit</button>
-                                        <button type="button" onClick={() => setSelected(null)}>View All</button>
-                                        <button type="button" className="danger" onClick={() => handleDeleteFolder(item.id)}>Delete</button>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })
-                )}
-            </div>
-
-            <h3>Members ({displayedMembers.length})</h3>
-            <div className="ft-member-list">
-                {sortPeople(displayedMembers).map(member => (
-                    <div
-                        key={member.id}
-                        className={selected?.id === member.id ? "ft-member active" : "ft-member"}
-                        onClick={() => setSelected(member)}
-                        title={`${getFullName(member)}${member.deathDate ? " (Deceased)" : ""}`}
-                    >
-                        {getFullName(member)}
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-
-    //==========================================================
-    // PERSON CARD
-    //==========================================================
-
-    const renderPersonCard = (person: FamilyMember) => {
-        const isDeceased = person.deathDate && person.deathDate !== "";
-        return (
-            <div
-                className={`ft-card ${isDeceased ? "deceased" : ""}`}
-                key={person.id}
-                onClick={() => setSelected(person)}
-                style={{
-                    opacity: isDeceased ? 0.7 : 1,
-                    borderTop: person.lineColor ? `4px solid ${person.lineColor}` : undefined,
-                }}
-            >
-                <div className="ft-photo">
-                    {person.image ? <img src={person.image} alt={getFullName(person)} /> : "👤"}
-                </div>
-                <div className="ft-info">
-                    <strong>{getFullName(person)}</strong>
-                    {person.birthDate && <span>{person.birthDate}</span>}
-                    {person.occupation && <span style={{ fontSize: "0.75rem", color: "#666" }}>{person.occupation}</span>}
-                </div>
-            </div>
-        );
+    const handleAutoArrange = () => {
+        if (!window.confirm("Auto-arrange moves every card to a fresh layout, including ones you placed by hand. Continue?")) return;
+        setMemberPositions(createAutoLayoutPositions(tree.members));
+        window.requestAnimationFrame(() => fitToView(tree.members));
     };
 
     //==========================================================
-    // TREE VIEW
+    // KEYBOARD
+    //==========================================================
+
+    useEffect(() => {
+        const handleKey = (event: KeyboardEvent) => {
+            if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+            const step = event.shiftKey ? NUDGE_FAR : NUDGE;
+            if (event.key === "Escape") selectOnly(null);
+            else if (event.key === "ArrowLeft" && pickedIds.length > 0) nudgePicked(-step, 0);
+            else if (event.key === "ArrowRight" && pickedIds.length > 0) nudgePicked(step, 0);
+            else if (event.key === "ArrowUp" && pickedIds.length > 0) nudgePicked(0, -step);
+            else if (event.key === "ArrowDown" && pickedIds.length > 0) nudgePicked(0, step);
+            else if (event.key === "f" || event.key === "F") fitToView();
+            else if ((event.key === "c" || event.key === "C") && selectedId) centerOn(selectedId);
+            else if (event.key === "+" || event.key === "=") zoomTo(zoom * ZOOM_STEP);
+            else if (event.key === "-") zoomTo(zoom / ZOOM_STEP);
+            else return;
+            event.preventDefault();
+        };
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    });
+
+    //==========================================================
+    // RENDER
     //==========================================================
 
     const gridSize = GRID_DOT_SPACING * zoom;
 
-    const renderTree = () => (
-        <div
-            className="ft-tree-container"
-            style={{
-                backgroundSize: `${gridSize}px ${gridSize}px, auto`,
-                backgroundPosition: `${viewOffset.x}px ${viewOffset.y}px, 0 0`,
-            }}
-        >
-            <div
-                className="ft-tree"
-                ref={treeRef}
-                style={{ transform: `translate(${viewOffset.x}px, ${viewOffset.y}px) scale(${zoom})` }}
-                onDragOver={event => event.preventDefault()}
-                onDrop={handleDropOnTree}
-            >
-                <svg
-                    className="ft-relations-svg"
-                    viewBox={`0 0 ${treeDimensions.width} ${treeDimensions.height}`}
-                    width={treeDimensions.width}
-                    height={treeDimensions.height}
-                    preserveAspectRatio="xMinYMin meet"
-                >
-                    <defs>
-                        {/* Takes the colour of the line it ends. */}
-                        <marker id="ft-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                            <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
-                        </marker>
-                    </defs>
-                    {connections.map(connection => (
-                        <path
-                            key={connection.id}
-                            d={connection.d}
-                            className={`ft-connection ft-connection--${connection.type}`}
-                            style={connection.color ? { stroke: connection.color } : undefined}
-                            markerEnd={connection.arrow ? "url(#ft-arrow)" : undefined}
-                        />
-                    ))}
-                </svg>
-                {displayedMembers.map(person => {
-                    const position = memberPositions[person.id] ?? { x: 0, y: 0 };
-
-                    return (
-                        <div
-                            key={person.id}
-                            className="ft-card-wrap"
-                            style={{
-                                position: "absolute",
-                                left: `${position.x * GRID_STEP_X}px`,
-                                top: `${position.y * GRID_STEP_Y}px`,
-                                cursor: "grab",
-                                zIndex: 2,
-                            }}
-                            ref={node => {
-                                cardRefs.current[person.id] = node;
-                            }}
-                            draggable
-                            onDragStart={event => {
-                                event.dataTransfer.effectAllowed = "move";
-                                event.dataTransfer.setData("text/plain", person.id);
-                                setDraggedMemberId(person.id);
-                            }}
-                            onDragEnd={() => setDraggedMemberId(null)}
-                            onClick={() => setSelected(person)}
-                        >
-                            {renderPersonCard(person)}
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-
-    //==========================================================
-    // EDITOR
-    //==========================================================
-
-    const renderEditor = () => {
-        if (!selected) {
-            return (
-                <div className="ft-editor">
-                    <h2>No Selection</h2>
-                    <p>Select someone from the tree.</p>
-                </div>
-            );
-        }
-
-        return (
-            <div className="ft-editor">
-                <h2>Edit Person</h2>
-                <label>
-                    First Name
-                    <input
-                        value={selected.firstName}
-                        onChange={e => updateSelected("firstName", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Last Name
-                    <input
-                        value={selected.lastName}
-                        onChange={e => updateSelected("lastName", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Gender
-                    <select
-                        value={selected.gender}
-                        onChange={e => updateSelected("gender", e.target.value as "male" | "female" | "other")}
-                        style={{ padding: "0.6rem", border: "1px solid #ddd", borderRadius: "6px" }}
-                    >
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                        <option value="other">Other</option>
-                    </select>
-                </label>
-                <label>
-                    Birth Date
-                    <input
-                        type="date"
-                        value={selected.birthDate || ""}
-                        onChange={e => updateSelected("birthDate", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Death Date
-                    <input
-                        type="date"
-                        value={selected.deathDate || ""}
-                        onChange={e => updateSelected("deathDate", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Occupation
-                    <input
-                        value={selected.occupation || ""}
-                        onChange={e => updateSelected("occupation", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Email
-                    <input
-                        type="email"
-                        value={selected.email || ""}
-                        onChange={e => updateSelected("email", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Phone
-                    <input
-                        type="tel"
-                        value={selected.phone || ""}
-                        onChange={e => updateSelected("phone", e.target.value)}
-                    />
-                </label>
-                <label>
-                    Notes
-                    <textarea
-                        rows={4}
-                        value={selected.notes || ""}
-                        onChange={e => updateSelected("notes", e.target.value)}
-                    />
-                </label>
-                {selected.parents.length > 0 && (
-                    <div className="ft-line-color">
-                        <p className="ft-connection-label">Line from parents</p>
-                        <div className="ft-line-color-swatches">
-                            {LINE_COLOR_PRESETS.map(color => (
-                                <button
-                                    key={color}
-                                    type="button"
-                                    className={selected.lineColor === color ? "ft-line-color-swatch active" : "ft-line-color-swatch"}
-                                    style={{ background: color }}
-                                    onClick={() => updateSelected("lineColor", color)}
-                                    aria-label={`Use ${color}`}
-                                    title={color}
-                                />
-                            ))}
-                            <input
-                                type="color"
-                                className="ft-line-color-custom"
-                                value={selected.lineColor ?? "#4faaff"}
-                                onChange={e => updateSelected("lineColor", e.target.value)}
-                                title="Pick any colour"
-                            />
-                        </div>
-                        <div className="ft-line-color-footer">
-                            <span>{selected.lineColor ? selected.lineColor : "Default (shared blue line)"}</span>
-                            {selected.lineColor && (
-                                <button
-                                    type="button"
-                                    className="ft-relation-action-button"
-                                    onClick={() => updateSelected("lineColor", undefined)}
-                                >
-                                    Reset
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                )}
-                <div className="ft-connection-panel">
-                    <p className="ft-connection-label">Connect selected member</p>
-                    <div className="ft-connection-controls">
-                        <select
-                            value={relationType}
-                            onChange={e => setRelationType(e.target.value as "parent" | "child" | "spouse" | "sibling" | "cousin" | "ex-spouse")}
-                        >
-                            <option value="parent">Add Parent</option>
-                            <option value="child">Add Child</option>
-                            <option value="spouse">Add Spouse</option>
-                            <option value="ex-spouse">Add Ex-Spouse</option>
-                            <option value="sibling">Add Sibling</option>
-                            <option value="cousin">Add Cousin</option>
-                        </select>
-                        <select
-                            value={relationTarget}
-                            onChange={e => setRelationTarget(e.target.value)}
-                        >
-                            <option value="">Choose member</option>
-                            {tree.members
-                                .filter(member => member.id !== selected.id)
-                                .map(member => (
-                                    <option key={member.id} value={member.id}>
-                                        {getFullName(member)}
-                                    </option>
-                                ))}
-                        </select>
-                        <button type="button" className="ft-connect-button" onClick={handleConnect}>
-                            Connect
-                        </button>
-                    </div>
-                </div>
-                <div className="ft-relation-list">
-                    <h3>Connections</h3>
-                    {selectedRelations.length === 0 ? (
-                        <p className="ft-no-relations">No connections yet.</p>
-                    ) : (
-                        <ul>
-                            {selectedRelations.map(item => {
-                                const isEditing = relationEditor?.memberId === item.member.id && relationEditor?.relation === item.relation;
-
-                                return (
-                                    <li key={`${item.member.id}-${item.relation}`} className={item.className}>
-                                        <div className="ft-relation-main">
-                                            <span className="ft-relation-label">{item.relation}</span>
-                                            <span>{getFullName(item.member)}</span>
-                                        </div>
-                                        {item.derived ? (
-                                            <div className="ft-relation-actions" title="Comes from the parent and sibling links">
-                                                <span className="ft-no-relations">via parents</span>
-                                            </div>
-                                        ) : (
-                                            <div className="ft-relation-actions">
-                                                <button
-                                                    type="button"
-                                                    className="ft-relation-action-button"
-                                                    onClick={() => handleStartConnectionChange(item)}
-                                                >
-                                                    Change
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="ft-relation-action-button ft-relation-action-button--danger"
-                                                    onClick={() => handleRemoveConnection(item)}
-                                                >
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        )}
-                                        {isEditing && selected && (
-                                            <div className="ft-relation-edit">
-                                                <select
-                                                    value={relationReplacementTarget}
-                                                    onChange={e => setRelationReplacementTarget(e.target.value)}
-                                                >
-                                                    <option value="">Choose replacement</option>
-                                                    {tree.members
-                                                        .filter(member => member.id !== selected.id && member.id !== item.member.id)
-                                                        .map(member => (
-                                                            <option key={member.id} value={member.id}>
-                                                                {getFullName(member)}
-                                                            </option>
-                                                        ))}
-                                                </select>
-                                                <div className="ft-relation-edit-actions">
-                                                    <button
-                                                        type="button"
-                                                        className="ft-relation-action-button"
-                                                        onClick={() => handleSaveConnectionChange(item)}
-                                                    >
-                                                        Save
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="ft-relation-action-button"
-                                                        onClick={() => { setRelationEditor(null); setRelationReplacementTarget(""); }}
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    )}
-                </div>
-                <button className="delete-button" onClick={() => handleDelete(selected.id)}>
-                    Delete Person
-                </button>
-            </div>
-        );
-    };
-
-    //==========================================================
-    // RETURN
-    //==========================================================
+    // Line ids are built from the ids of the people they join (familyTreeLines),
+    // so a line stays bright when everyone it touches is highlighted.
+    const isLineDimmed = (lineId: string) =>
+        !!highlightedIds && tree.members.some(member => lineId.includes(member.id) && !highlightedIds.has(member.id));
 
     return (
         <div className="family-tree-page">
             <header className="ft-topbar">
-                <button
-                    className="ft-topbar-back"
-                    onClick={() => navigate("/")}
-                >
+                <button className="ft-topbar-back" onClick={() => navigate("/")}>
                     ← OH<span>/</span>Hub
                 </button>
-
                 <span className="ft-topbar-title">Family Tree</span>
             </header>
-            {renderToolbar()}
+
+            <Toolbar
+                stats={stats}
+                zoom={zoom}
+                lineStyle={lineStyle}
+                canCenter={!!selected}
+                snapToGrid={snapToGrid}
+                onSnapToGrid={setSnapToGrid}
+                onAddPerson={handleAddPerson}
+                onExport={handleExport}
+                onImport={() => importRef.current?.click()}
+                onAutoArrange={handleAutoArrange}
+                onZoomIn={() => zoomTo(zoom * ZOOM_STEP)}
+                onZoomOut={() => zoomTo(zoom / ZOOM_STEP)}
+                onZoomReset={() => zoomTo(1)}
+                onFit={() => fitToView()}
+                onCenter={() => centerOn(selectedId)}
+                onLineStyle={setLineStyle}
+            />
+            <input ref={importRef} hidden type="file" accept=".json,application/json" onChange={handleImportFile} />
+
             <div className="ft-layout">
-                {renderSidebar()}
-                {renderTree()}
-                {renderEditor()}
+                <Sidebar
+                    members={tree.members}
+                    displayedMembers={displayedMembers}
+                    search={search}
+                    onSearch={setSearch}
+                    branches={branches}
+                    folders={folders}
+                    activeGroupId={highlightedIds ? activeGroupId : null}
+                    onActiveGroup={setActiveGroupId}
+                    selectedId={selectedId}
+                    onSelect={selectAndCenter}
+                    onSaveFolder={handleSaveFolder}
+                    onDeleteFolder={handleDeleteFolder}
+                    dragOverFolderId={dragOverFolderId}
+                />
+
+                <div
+                    className={panning ? "ft-tree-container panning" : "ft-tree-container"}
+                    ref={viewportRef}
+                    style={{
+                        backgroundSize: `${gridSize}px ${gridSize}px, auto`,
+                        backgroundPosition: `${viewOffset.x}px ${viewOffset.y}px, 0 0`,
+                    }}
+                    onPointerDown={handleBackgroundPointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerUp}
+                >
+                    <div
+                        className="ft-tree"
+                        ref={treeRef}
+                        style={{
+                            width: treeDimensions.width,
+                            height: treeDimensions.height,
+                            transform: `translate(${viewOffset.x}px, ${viewOffset.y}px) scale(${zoom})`,
+                        }}
+                    >
+                        <svg
+                            className="ft-relations-svg"
+                            viewBox={`0 0 ${treeDimensions.width} ${treeDimensions.height}`}
+                            width={treeDimensions.width}
+                            height={treeDimensions.height}
+                        >
+                            <defs>
+                                {/* Takes the colour of the line it ends. */}
+                                <marker id="ft-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
+                                </marker>
+                            </defs>
+                            {connections.map(connection => (
+                                <path
+                                    key={connection.id}
+                                    d={connection.d}
+                                    className={`ft-connection ft-connection--${connection.type}${isLineDimmed(connection.id) ? " dimmed" : ""}`}
+                                    style={connection.color ? { stroke: connection.color } : undefined}
+                                    markerEnd={connection.arrow ? "url(#ft-arrow)" : undefined}
+                                />
+                            ))}
+                        </svg>
+
+                        {displayedMembers.map(person => {
+                            const position = memberPositions[person.id] ?? { x: 0, y: 0 };
+                            return (
+                                <div
+                                    key={person.id}
+                                    className={movingIds.includes(person.id) ? "ft-card-wrap dragging" : "ft-card-wrap"}
+                                    style={{ left: position.x * GRID_STEP_X, top: position.y * GRID_STEP_Y }}
+                                    ref={node => {
+                                        cardRefs.current[person.id] = node;
+                                    }}
+                                    onPointerDown={event => handleCardPointerDown(event, person.id)}
+                                >
+                                    <PersonCard
+                                        person={person}
+                                        selected={pickedSet.has(person.id)}
+                                        dimmed={!!highlightedIds && !highlightedIds.has(person.id)}
+                                    />
+                                </div>
+                            );
+                        })}
+
+                        {guides.y !== undefined && <div className="ft-guide ft-guide--row" style={{ top: guides.y }} />}
+                        {guides.x !== undefined && <div className="ft-guide ft-guide--column" style={{ left: guides.x }} />}
+                        {marquee && (
+                            <div
+                                className="ft-marquee"
+                                style={{
+                                    left: Math.min(marquee.a.x, marquee.b.x),
+                                    top: Math.min(marquee.a.y, marquee.b.y),
+                                    width: Math.abs(marquee.b.x - marquee.a.x),
+                                    height: Math.abs(marquee.b.y - marquee.a.y),
+                                }}
+                            />
+                        )}
+                    </div>
+
+                    {pickedIds.length > 1 && (
+                        <div className="ft-overlay ft-selection-bar">
+                            <span>{pickedIds.length} selected. Drag any of them to move them together, or use the arrow keys.</span>
+                            <button type="button" className="ft-small-button" onClick={() => selectOnly(null)}>Clear</button>
+                        </div>
+                    )}
+
+                    {tree.members.length === 0 && (
+                        <div className="ft-overlay ft-canvas-empty">
+                            <h2>Your tree is empty</h2>
+                            <p>Start with yourself, then add parents, children and partners from the panel on the right.</p>
+                            <button type="button" className="ft-primary-button" onClick={handleAddPerson}>＋ Add the first person</button>
+                        </div>
+                    )}
+                    {tree.members.length > 0 && displayedMembers.length === 0 && (
+                        <div className="ft-overlay ft-canvas-empty">
+                            <p>Nobody matches “{search.trim()}”.</p>
+                            <button type="button" className="ft-small-button" onClick={() => setSearch("")}>Clear search</button>
+                        </div>
+                    )}
+
+                    {toast && (
+                        <div className={toast.error ? "ft-toast error" : "ft-toast"} role="status">{toast.text}</div>
+                    )}
+                </div>
+
+                <PersonEditor
+                    person={selected}
+                    members={tree.members}
+                    onChange={updateSelected}
+                    onPhoto={handlePhoto}
+                    onConnect={handleConnect}
+                    onDisconnect={handleDisconnect}
+                    onAddRelative={handleAddRelative}
+                    onSelect={selectAndCenter}
+                    onCenter={() => centerOn(selectedId)}
+                    onDelete={handleDelete}
+                    onClose={() => selectOnly(null)}
+                />
             </div>
         </div>
     );

@@ -6,6 +6,7 @@ import type {
     FamilyTreeData,
     FamilyStatistics,
     GridPosition,
+    RelationshipType,
 } from "../types/FamilyTreeTypes";
 
 // =====================================
@@ -419,6 +420,265 @@ export function getDerivedCousinIds(
 }
 
 // =====================================
+// One relationship per pair
+// =====================================
+
+export const RELATIONSHIP_TYPES: { value: RelationshipType; label: string }[] = [
+    { value: "parent", label: "Parent" },
+    { value: "child", label: "Child" },
+    { value: "spouse", label: "Spouse" },
+    { value: "ex-spouse", label: "Ex-spouse" },
+    { value: "sibling", label: "Sibling" },
+    { value: "cousin", label: "Cousin" },
+];
+
+// How `other` is related to `member` ("parent" means other is member's
+// parent), or null when they aren't directly linked.
+export function relationBetween(member: FamilyMember, otherId: string): RelationshipType | null {
+    if (member.parents.includes(otherId)) return "parent";
+    if (member.children.includes(otherId)) return "child";
+    if (member.spouses.includes(otherId)) return "spouse";
+    if (member.exSpouses.includes(otherId)) return "ex-spouse";
+    if (member.siblings.includes(otherId)) return "sibling";
+    if (member.cousins.includes(otherId)) return "cousin";
+    return null;
+}
+
+// Every id below someone: children, grandchildren and so on.
+export function getDescendantIds(members: FamilyMember[], id: string): Set<string> {
+    const byId = new Map(members.map((m) => [m.id, m]));
+    const found = new Set<string>();
+    const queue = [id];
+    while (queue.length > 0) {
+        const current = byId.get(queue.shift()!);
+        current?.children.forEach((childId) => {
+            if (!found.has(childId)) {
+                found.add(childId);
+                queue.push(childId);
+            }
+        });
+    }
+    return found;
+}
+
+// Removes every direct link between two people, in both directions.
+export function clearRelationsBetween(tree: FamilyTreeData, firstId: string, secondId: string): FamilyTreeData {
+    const strip = (member: FamilyMember, otherId: string): FamilyMember => {
+        if (!RELATION_KEYS.some((key) => member[key].includes(otherId))) return member;
+        const cleaned = { ...member };
+        RELATION_KEYS.forEach((key) => {
+            cleaned[key] = member[key].filter((id) => id !== otherId);
+        });
+        return cleaned;
+    };
+
+    return {
+        ...tree,
+        members: tree.members.map((member) =>
+            member.id === firstId ? strip(member, secondId)
+                : member.id === secondId ? strip(member, firstId)
+                    : member
+        ),
+    };
+}
+
+export type ConnectResult = { tree: FamilyTreeData; error?: string };
+
+// Links `targetId` to `memberId` as their `type` ("parent" makes the target
+// the member's parent). Two people only ever have one link, so any old one
+// is replaced. Refuses links that would make someone their own ancestor.
+export function connectRelation(
+    tree: FamilyTreeData,
+    memberId: string,
+    targetId: string,
+    type: RelationshipType
+): ConnectResult {
+    if (memberId === targetId) return { tree, error: "Someone can't be related to themselves." };
+
+    const member = tree.members.find((m) => m.id === memberId);
+    const target = tree.members.find((m) => m.id === targetId);
+    if (!member || !target) return { tree, error: "That person isn't in the tree any more." };
+
+    const cleared = clearRelationsBetween(tree, memberId, targetId);
+
+    if (type === "parent" || type === "child") {
+        const parentId = type === "parent" ? targetId : memberId;
+        const childId = type === "parent" ? memberId : targetId;
+        if (getDescendantIds(cleared.members, childId).has(parentId)) {
+            const parent = cleared.members.find((m) => m.id === parentId)!;
+            const child = cleared.members.find((m) => m.id === childId)!;
+            return {
+                tree,
+                error: `${getFullName(parent) || "They"} is already a descendant of ${getFullName(child) || "this person"}, so can't be their parent.`,
+            };
+        }
+        return { tree: connectParentChild(cleared, parentId, childId) };
+    }
+
+    switch (type) {
+        case "spouse": return { tree: connectSpouses(cleared, memberId, targetId) };
+        case "ex-spouse": return { tree: connectExSpouses(cleared, memberId, targetId) };
+        case "sibling": return { tree: connectSiblings(cleared, memberId, targetId) };
+        default: return { tree: connectCousins(cleared, memberId, targetId) };
+    }
+}
+
+// Makes a new person and links them to `memberId` as their `type`. A new
+// child also gets the member's current spouse as a parent, and a new sibling
+// gets the member's parents.
+export function addRelative(
+    tree: FamilyTreeData,
+    memberId: string,
+    type: RelationshipType
+): { tree: FamilyTreeData; person: FamilyMember } {
+    const member = tree.members.find((m) => m.id === memberId);
+    const person = createPerson();
+    person.firstName = "New";
+    person.lastName = member?.lastName ?? "";
+
+    let next = addPerson(tree, person);
+    next = connectRelation(next, memberId, person.id, type).tree;
+
+    if (member && type === "child" && member.spouses.length === 1) {
+        next = connectParentChild(next, member.spouses[0], person.id);
+    }
+    if (member && type === "sibling") {
+        member.parents.forEach((parentId) => {
+            next = connectParentChild(next, parentId, person.id);
+        });
+    }
+
+    return { tree: next, person: next.members.find((m) => m.id === person.id)! };
+}
+
+// =====================================
+// Families (sidebar)
+// =====================================
+
+export interface FamilyBranch {
+    // The first root's id, so it stays the same while people are added.
+    id: string;
+    label: string;
+    // The root couple, everyone descended from them, and their spouses.
+    memberIds: string[];
+}
+
+// One entry per founding couple: people with no parents in the tree who have
+// children. Someone who married into a family isn't a family of their own.
+export function getFamilyBranches(members: FamilyMember[]): FamilyBranch[] {
+    const byId = new Map(members.map((m) => [m.id, m]));
+    const used = new Set<string>();
+    const branches: FamilyBranch[] = [];
+
+    sortPeople(members).forEach((member) => {
+        if (used.has(member.id) || member.parents.length > 0 || member.children.length === 0) return;
+
+        const roots = [member, ...member.spouses
+            .map((id) => byId.get(id))
+            .filter((spouse): spouse is FamilyMember => !!spouse && spouse.parents.length === 0)];
+        roots.forEach((root) => used.add(root.id));
+
+        const ids = new Set(roots.map((root) => root.id));
+        roots.forEach((root) => getDescendantIds(members, root.id).forEach((id) => ids.add(id)));
+        [...ids].forEach((id) => byId.get(id)?.spouses.forEach((spouseId) => ids.add(spouseId)));
+
+        const lastNames = [...new Set(roots.map((root) => root.lastName).filter(Boolean))];
+        const label = roots.length > 1 && lastNames.length === 1
+            ? `${roots.map((root) => root.firstName || "?").join(" & ")} ${lastNames[0]}`
+            : roots.map((root) => getFullName(root) || "Unnamed").join(" & ");
+
+        branches.push({ id: member.id, label, memberIds: members.filter((m) => ids.has(m.id)).map((m) => m.id) });
+    });
+
+    return branches;
+}
+
+// =====================================
+// Dates
+// =====================================
+
+const yearOf = (date?: string) => (date && /^\d{4}/.test(date) ? date.slice(0, 4) : "");
+
+// "1950 – 2020", "b. 1950", "d. 2020", or "".
+export function formatLifespan(member: FamilyMember): string {
+    const born = yearOf(member.birthDate);
+    const died = yearOf(member.deathDate);
+    if (born && died) return `${born} – ${died}`;
+    if (born) return `b. ${born}`;
+    if (died) return `d. ${died}`;
+    return "";
+}
+
+// ISO dates compare as strings, so this works for "YYYY-MM-DD".
+export function hasImpossibleDates(member: FamilyMember): boolean {
+    return !!member.birthDate && !!member.deathDate && member.deathDate < member.birthDate;
+}
+
+// =====================================
+// Grid
+// =====================================
+
+// The free cell nearest to `wanted`, ignoring `movingId`'s own cell, so a
+// dropped card never lands on top of another one.
+export function nearestFreeCell(
+    positions: Record<string, GridPosition>,
+    wanted: GridPosition,
+    movingId: string
+): GridPosition {
+    const taken = new Set(
+        Object.entries(positions)
+            .filter(([id]) => id !== movingId)
+            .map(([, p]) => `${Math.round(p.x)},${Math.round(p.y)}`)
+    );
+    const start = { x: Math.max(0, wanted.x), y: Math.max(0, wanted.y) };
+    if (!taken.has(`${start.x},${start.y}`)) return start;
+
+    for (let ring = 1; ring < 200; ring++) {
+        const candidates: GridPosition[] = [];
+        for (let dx = -ring; dx <= ring; dx++) {
+            for (let dy = -ring; dy <= ring; dy++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+                const cell = { x: start.x + dx, y: start.y + dy };
+                if (cell.x >= 0 && cell.y >= 0 && !taken.has(`${cell.x},${cell.y}`)) candidates.push(cell);
+            }
+        }
+        if (candidates.length > 0) {
+            // Prefer staying on the same row, then the closest cell.
+            candidates.sort((a, b) =>
+                (Math.abs(a.y - start.y) - Math.abs(b.y - start.y))
+                || (Math.abs(a.x - start.x) - Math.abs(b.x - start.x))
+            );
+            return candidates[0];
+        }
+    }
+    return start;
+}
+
+// While a card is dragged freely, pulls it onto the row (top edge) or column
+// (left edge) of the nearest card within `threshold` px, like the guides in a
+// drawing app. Cards on exactly the same row get straight marriage lines.
+// Points are top-left corners in px; the guides say where it lined up.
+export function alignToNeighbours(
+    point: { x: number; y: number },
+    others: { x: number; y: number }[],
+    threshold: number
+): { x: number; y: number; guideX?: number; guideY?: number } {
+    let bestX: number | undefined;
+    let bestY: number | undefined;
+
+    others.forEach((other) => {
+        if (Math.abs(other.x - point.x) <= threshold && (bestX === undefined || Math.abs(other.x - point.x) < Math.abs(bestX - point.x))) {
+            bestX = other.x;
+        }
+        if (Math.abs(other.y - point.y) <= threshold && (bestY === undefined || Math.abs(other.y - point.y) < Math.abs(bestY - point.y))) {
+            bestY = other.y;
+        }
+    });
+
+    return { x: bestX ?? point.x, y: bestY ?? point.y, guideX: bestX, guideY: bestY };
+}
+
+// =====================================
 // Search
 // =====================================
 
@@ -426,10 +686,12 @@ export function searchPeople(
     members: FamilyMember[],
     text: string
 ): FamilyMember[] {
-    const search = text.toLowerCase();
+    const search = text.trim().toLowerCase();
+    if (!search) return members;
 
     return members.filter((person) =>
-        getFullName(person).toLowerCase().includes(search)
+        [getFullName(person), person.occupation ?? "", yearOf(person.birthDate)]
+            .some((value) => value.toLowerCase().includes(search))
     );
 }
 
@@ -632,7 +894,8 @@ export function fillMissingPositions(
     if (missing.length === 0) return positions;
 
     const auto = createAutoLayoutPositions(members);
-    const taken = new Set(Object.values(positions).map((p) => `${p.x},${p.y}`));
+    // Freely dragged cards sit between cells; each counts as the cell it mostly covers.
+    const taken = new Set(Object.values(positions).map((p) => `${Math.round(p.x)},${Math.round(p.y)}`));
 
     missing.forEach((m) => {
         const position = { ...(auto[m.id] ?? { x: 0, y: 0 }) };
@@ -825,17 +1088,31 @@ export function importJSON(json: string): FamilyTreeData {
 
 const STORAGE_KEY = "family-tree-data";
 
-export function saveTree(tree: FamilyTreeData) {
-    if (typeof window === "undefined") return;
+// Returns false when the browser refused (usually storage full), so the page can say so.
+export function saveTree(tree: FamilyTreeData): boolean {
+    if (typeof window === "undefined") return false;
 
     try {
         localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify(tree)
         );
+        return true;
     }
     catch {
-        // Ignore storage errors so the tree remains usable in the browser.
+        // Keep the tree usable in the browser even if it can't be saved.
+        return false;
+    }
+}
+
+// False on a first visit, so the sample family is only shown then, not
+// again after someone deletes everybody.
+export function hasSavedTree(): boolean {
+    try {
+        return typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY) !== null;
+    }
+    catch {
+        return false;
     }
 }
 

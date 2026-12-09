@@ -626,106 +626,133 @@ const PROJECTS: Project[] = [
   ]
 },
 {
-  id: "familytree WIP",
-  label: "Family Tree WIP",
+  id: "familytree",
+  label: "Family Tree",
   tag: "tool",
   route: "/family-tree",
   description:
-    "Interactive family graph editor for mapping relatives, folders, and relationship links across generations.",
+    "Family tree editor: drag cards on a pannable, zoomable canvas, link relatives, group people and highlight whole families.",
 
   tree: {
     name: "FamilyTree()",
     children: [
-      { name: "FamilyMemberCard()" },
-      { name: "FolderPanel()" },
-      { name: "RelationEditor()" },
-      { name: "ConnectionLayer()" },
+      { name: "Toolbar()", children: [{ name: "Menu()" }] },
+      { name: "Sidebar()", children: [{ name: "Menu()" }] },
+      { name: "PersonCard()" },
+      { name: "PersonEditor()", children: [{ name: "Menu()" }] },
     ],
   },
 
   improvements: [
-    "Fix the lines that connect family members",
-    "Add profile photos and thumbnail avatars for each family member.",
-    "Support drag-and-drop reordering between folders and branches.",
-    "Add a printable PDF export for the current family view.",
-    "Improve relationship validation and conflict warnings when links become inconsistent.",
-    "Add import/export for .ged or CSV family data files.",
+    "Crop or reposition a photo after uploading it, instead of always centring it.",
+    "Undo and redo for edits, moves and deletes.",
+    "A printable PDF or PNG export of the current view.",
+    "Import and export GEDCOM (.ged) files so trees can move to and from other genealogy apps.",
+    "Ask before deleting with an in-page dialog instead of window.confirm.",
   ],
 
   functions: [
     {
       name: "FamilyTree()",
-      description:
-        "Main page component managing the family graph, selected member, folders, filtering, and relationship editing.",
-
-      detail:
-        "Acts as the root state container for the full family tree. It loads or creates a tree when the page mounts, saves changes back to localStorage, tracks the selected member, active branch focus, and zoomed canvas view, and draws connection lines between related family members. It also controls the search bar, folder filtering, and relationship editor for adding or replacing links such as parent/child, spouse, sibling, and cousin ties.",
-
+      description: "Page component: holds the tree, card positions, selection, search, highlighted family or group, and the pannable, zoomable canvas.",
+      detail: "Loads the saved tree while creating state (the Smith sample only on a first visit, so deleting everyone doesn't bring it back) and saves it with positions on every change. The selected person is stored as an id and looked up in the tree, so the editor never shows stale data. The canvas is panned by dragging the background or with the wheel, and zoomed with Ctrl/⌘ + wheel around the cursor (a non-passive listener) or the toolbar; zoomTo() keeps a point still, fitToView() frames everyone shown, centerOn() centres one card. Cards are dragged freely with pointer events, like the DM Screen story board: the canvas captures the pointer, cards follow it live, and positions are stored in grid units that don't have to be whole numbers. While dragging, alignToNeighbours() pulls the card onto a nearby card's row or column and dashed guides show it (hold Alt to place it exactly). With View → Snap to grid on, cards jump between cells instead and nearestFreeCell() stops two sharing one. New cards also go through nearestFreeCell(): Add person puts one in the middle of the screen (viewCenterCell()), and Add relative puts it next to the selected person (parents above, children below, others beside), moving everyone down a row when a parent is added to the top row. Ctrl/Shift-click adds cards to a selection and Shift-drag on the background draws a box; grabbing any picked card moves them all, and the arrow keys nudge them (Shift for bigger steps). Dropping cards on a sidebar group (found under the pointer by its data-folder-id) adds them to it and puts the cards back. Lines are re-measured from the rendered cards in a layout effect and when a ResizeObserver sees a card change size. Picking a family or group dims everyone outside it, and any line touching them. Keyboard: F fits, C centres the selected person, + and − zoom, arrows nudge, Escape clears the selection. Import asks before replacing a non-empty tree and resets the file input so the same file can be picked again; messages show in a toast. handlePhoto() tries saving the tree with a new photo before applying it, so a full localStorage refuses that photo with a message instead of the whole tree silently not saving.",
       file: "src/pages/FamilyTree.tsx",
-
       state: [
         "tree: FamilyTreeData",
-        "selected: FamilyMember | null",
+        "memberPositions: Record<string, GridPosition>",
+        "selectedId: string | null",
+        "extraIds: string[]",
+        "snapToGrid: boolean",
         "search: string",
-        "activeBranchId: string | null",
+        "activeGroupId: string | null",
         "zoom: number",
         "viewOffset: { x: number; y: number }",
+        "lineStyle: LineStyle",
       ],
     },
-
     {
-      name: "createPerson()",
-      description:
-        "Creates a new family member record with default fields and empty relationship arrays.",
-
-      detail:
-        "Initialises a member object with the required id, names, dates, notes, and relationship arrays. Used when adding a person to the tree or generating the sample family dataset. The helper keeps relationship data consistent so later connection utilities can safely add parent, child, sibling, spouse, and cousin references.",
-
+      name: "Toolbar()",
+      description: "Add person, the File and View dropdowns, a −/100%/+ zoom control and the people / generations count.",
+      detail: "File holds Export as JSON and Import JSON…. View holds Fit everyone on screen, Center on selected (disabled with nobody selected), Actual size, the curved or classic line choice and Free placement or Snap to grid (each shown with a tick), and Auto-arrange everyone, which asks first because it moves hand-placed cards.",
+      file: "src/components/FamilyTree/Toolbar.tsx",
+    },
+    {
+      name: "Menu()",
+      description: "Reusable dropdown: a button that opens a list of actions, headings and dividers.",
+      detail: "Entries can have an icon, a hint, a tick (checked), be disabled or marked as dangerous. Closes when an entry is picked, on a click outside or on Escape. Used by the toolbar, the sidebar's group actions and the editor's Add relative and ⋯ menus.",
+      file: "src/components/FamilyTree/Menu.tsx",
+    },
+    {
+      name: "Sidebar()",
+      description: "Search plus collapsible Families, Groups and People sections.",
+      detail: "Families come from getFamilyBranches() and Groups are the saved folders; clicking either highlights its people on the tree. Each group has a ⋯ menu (Edit, Highlight, Delete with a confirm) and lights up when cards dragged from the tree are over it. The New group form needs only a name; people can be picked from a dropdown or dropped in later. The People list shows lifespans, and picking someone selects and centres them.",
+      file: "src/components/FamilyTree/Sidebar.tsx",
+    },
+    {
+      name: "PersonCard()",
+      description: "One card on the tree: initials or photo, name, gender, lifespan and occupation.",
+      detail: "The top border is blue, pink or gold by gender, or the person's line colour. Deceased people get a ✝ and a greyed photo; the selected card gets a gold ring and cards outside the highlighted family or group are dimmed.",
+      file: "src/components/FamilyTree/PersonCard.tsx",
+    },
+    {
+      name: "PersonEditor()",
+      description: "Right-hand panel for the selected person, in collapsible sections: Details, Relationships, Line from parents, Contact & notes.",
+      detail: "Details starts with the photo: click the box or Upload photo, or drop an image on it, and it's shrunk by resizeImageToDataUrl() and shown on the card; Change and Remove replace or clear it. The header has an Add relative menu (a new parent, child, spouse, ex-spouse, sibling or cousin, already linked) and a ⋯ menu (Center, Close, Delete). Each relationship row has the person's name (click to open them), a dropdown that changes the kind of link in place, and × to remove it; cousins worked out through parents are listed read-only. The Link row connects someone already in the tree and shows connectRelation()'s error or a confirmation. Warns when the death date is before the birth date.",
+      file: "src/components/FamilyTree/PersonEditor.tsx",
+    },
+    {
+      name: "connectRelation()",
+      description: "Links two people as parent, child, spouse, ex-spouse, sibling or cousin, keeping one link per pair.",
+      detail: "Clears any existing link between the two first (clearRelationsBetween()), so someone can't be a sibling and a cousin, or a parent and a spouse, at once. A parent or child link is refused with a readable error when the would-be parent is already a descendant of the child (getDescendantIds()), so nobody becomes their own ancestor. Returns { tree, error? }; on an error the tree is unchanged.",
       file: "src/utils/FamilyTreeUtils.ts",
     },
-
     {
-      name: "connectParentChild()",
-      description:
-        "Links a parent to a child and updates both sides of the relationship graph.",
-
-      detail:
-        "Adds a bidirectional parent/child connection between two members while preserving deduplication and consistent array state. This is the foundation of the generated family model and is used by the relationship editor when creating or replacing connections in the tree.",
-
+      name: "addRelative()",
+      description: "Creates a new person already linked to someone, for the editor's Add relative menu.",
+      detail: "The new person is called 'New' with the member's last name. A new child also gets the member's only spouse as a second parent, and a new sibling gets the member's parents. The page places the card next to that person: parents above, children below, others beside (moving everyone down a row if there's no room above). Add person puts the card in the middle of the screen.",
       file: "src/utils/FamilyTreeUtils.ts",
     },
-
     {
-      name: "connectSpouses()",
-      description:
-        "Creates or updates a spouse link between two members of the tree.",
-
-      detail:
-        "Ensures spouse relationships are stored symmetrically on both records. It can be used when creating a new couple or when updating a relationship after editing. The utility also keeps the broader tree logic consistent with sibling and parent generation flows.",
-
+      name: "getFamilyBranches()",
+      description: "Lists one family per founding couple for the sidebar.",
+      detail: "A founder has no parents in the tree and at least one child; their spouses without parents join them, so 'Jane & John Smith' is one entry and an in-law isn't a family of their own. Each family holds the founders, all their descendants and those descendants' spouses.",
       file: "src/utils/FamilyTreeUtils.ts",
     },
-
     {
-      name: "saveTree()",
-      description:
-        "Persists the current family model into localStorage for reloading later.",
-
-      detail:
-        "Serializes the current family tree and writes it to localStorage under a fixed key so the app keeps the user's relationships between sessions. It is called whenever the tree state changes, allowing the page to restore the exact structure after a refresh.",
-
+      name: "alignToNeighbours()",
+      description: "Pulls a freely dragged card onto the row or column of the nearest card within a few pixels.",
+      detail: "Compares top edges for rows and left edges for columns and picks the closest within the threshold (10 screen px, divided by the zoom). Returns the adjusted point and where the guides go. Lining cards up on exactly the same row keeps marriage lines straight, since familyTreeLines only treats cards less than 1px apart as one row.",
       file: "src/utils/FamilyTreeUtils.ts",
     },
-
+    {
+      name: "nearestFreeCell()",
+      description: "The free grid cell closest to where a card was dropped.",
+      detail: "Used when Snap to grid is on and for new people. Freely placed cards count as the cell they mostly cover. Ignores the moving card's own cell, keeps cells at x, y ≥ 0, and searches outward in rings, preferring the same row.",
+      file: "src/utils/FamilyTreeUtils.ts",
+    },
     {
       name: "searchPeople()",
-      description:
-        "Filters the visible family members by a search term across names, notes, and metadata.",
-
-      detail:
-        "Performs a lightweight text search across the current branch or folder view. It checks the member's display name, custom notes, family role, and general metadata to quickly narrow the view while the user is browsing a large tree.",
-
+      description: "Filters people by name, occupation or birth year.",
+      detail: "Case-insensitive and ignores surrounding spaces; an empty search returns everyone.",
       file: "src/utils/FamilyTreeUtils.ts",
+    },
+    {
+      name: "formatLifespan() / hasImpossibleDates()",
+      description: "'1950 – 2020', 'b. 1950' or 'd. 2020' from ISO dates, and whether death comes before birth.",
+      detail: "Only the year is shown on cards and in lists. ISO dates compare as strings, so hasImpossibleDates() is a plain string comparison.",
+      file: "src/utils/FamilyTreeUtils.ts",
+    },
+    {
+      name: "saveTree() / loadTree() / hasSavedTree()",
+      description: "Keep the tree, groups and positions in localStorage under 'family-tree-data'.",
+      detail: "loadTree() runs the saved data through normalizeTree(), the same check used for imports. hasSavedTree() tells a first visit apart from a tree that was emptied on purpose. saveTree() returns false when the browser refuses (usually because storage is full).",
+      file: "src/utils/FamilyTreeUtils.ts",
+    },
+    {
+      name: "resizeImageToDataUrl()",
+      description: "Shrinks an uploaded picture to a small JPEG data URL so profile photos fit in localStorage.",
+      detail: "Loads the file through an object URL, scales it so the longest side is at most 400px (never enlarging), draws it on a canvas over a dark background (JPEG has no transparency) and exports at quality 0.82, roughly 20–60 KB. Rejects non-image files and unreadable images with a readable error, and always frees the object URL.",
+      file: "src/utils/imageResize.ts",
     },
     {
       name: "buildConnectionPaths()",
