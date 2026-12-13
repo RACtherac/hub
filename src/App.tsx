@@ -22,6 +22,8 @@ const FamilyTree = lazy(() => import("./pages/FamilyTree"));
 const WarhammerToolkit = lazy(() => import("./pages/warhammer-toolkit"));
 const RoleplayingSheets = lazy(() => import("./pages/roleplaying-sheets"));
 const DmScreen = lazy(() => import("./pages/dm-screen"));
+const Campaigns = lazy(() => import("./pages/campaigns"));
+const WorldBuilder = lazy(() => import("./pages/world-builder"));
 const Tools = lazy(() => import("./pages/tools"));
 const TownBuilder = lazy(() => import("./pages/town-builder"));
 const NotFound = lazy(() => import("./pages/not-found"));
@@ -51,7 +53,9 @@ export default function App() {
           <Route path="/warhammer-toolkit" element={<WarhammerToolkit />} />
           <Route path="/function-reference" element={<FunctionReference />} />
           <Route path="/roleplaying-sheets" element={<RoleplayingSheets />} />
+          <Route path="/campaigns" element={<Campaigns />} />
           <Route path="/dm-screen" element={<DmScreen />} />
+          <Route path="/world-builder" element={<WorldBuilder />} />
           <Route path="/tools" element={<Tools />} />
           <Route path="/town-builder" element={<TownBuilder />} />
           <Route path="*" element={<NotFound />} />

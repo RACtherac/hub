@@ -22,7 +22,8 @@ const projects = [
   { name: "Family tree", description: "STILL IN PROGRESS: Visualise your family structure and relationships.", path: "/family-tree" },
   { name: "Function Reference", description: "A developer index of every project's components and functions.", path: "/function-reference" },
   { name: "Roleplaying Sheets", description: "Manage party characters, stats, inventory, attacks, and notes for tabletop sessions.", path: "/roleplaying-sheets" },
-  { name: "DM Screen", description: "Run encounters with initiative, HP and conditions, and map your story as connected cards.", path: "/dm-screen" },
+  { name: "DM Screen", description: "Pick a campaign, then run encounters with initiative, HP and conditions, and map your story as connected cards.", path: "/campaigns" },
+  { name: "World Builder", description: "Build the world a campaign is set in, and share it between campaigns.", path: "/world-builder" },
   { name: "Town Builder", description: "EARLY VERSION: Build a little 3D town with roads, houses, shops, parks and water.", path: "/town-builder" },
   { name: "Dev Tools", description: "Browser tools: a JSON converter, Base64/URL encoding, a JWT decoder, a regex tester, timestamps, colours, text case and UUID/hash generators.", path: "/tools" },
 ];

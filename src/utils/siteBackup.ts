@@ -21,6 +21,8 @@ export const PROJECT_KEYS: Record<string, string> = {
     "rpg-character-sheets": "Roleplaying Sheets",
     "dm-screen-v1": "DM Screen",
     "dm-screen-board-layout": "DM Screen",
+    "dm-campaigns-v1": "DM Screen",
+    "dm-worlds-v1": "World Builder",
     "town-builder-v1": "Town Builder",
     "tools-json-draft": "Dev Tools",
 };
@@ -47,8 +49,14 @@ export interface KeyValueStore {
     setItem(key: string, value: string): void;
 }
 
+/** Keys that hold one of many saves, like each campaign's DM screen ("dm-screen-v1:<id>"). */
+export const PROJECT_KEY_PREFIXES: Record<string, string> = {
+    "dm-screen-v1:": "DM Screen",
+};
+
 export function projectFor(key: string): string {
-    return PROJECT_KEYS[key] ?? OTHER_PROJECT;
+    const prefix = Object.keys(PROJECT_KEY_PREFIXES).find((p) => key.startsWith(p));
+    return PROJECT_KEYS[key] ?? (prefix ? PROJECT_KEY_PREFIXES[prefix] : OTHER_PROJECT);
 }
 
 function toEntry(key: string, raw: string): BackupEntry {

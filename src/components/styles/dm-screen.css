@@ -3210,3 +3210,513 @@
 .dms-lore-help .dms-lore-link.missing {
     cursor: default;
 }
+
+/* ---------------- Campaigns page ---------------- */
+
+.dms-topbar-action {
+    font-size: 0.85rem;
+}
+
+.dms-campaigns {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.dms-campaign-new,
+.dms-campaign-edit,
+.dms-world-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dms-campaign-new .dms-button,
+.dms-world-create-form .dms-button {
+    align-self: flex-start;
+}
+
+.dms-campaign-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.dms-campaign-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.dms-campaign-name {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.dms-campaign-description {
+    margin: 0;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+}
+
+.dms-campaign-meta {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+}
+
+.dms-campaign-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+}
+
+/* ---------------- World Builder ---------------- */
+
+.dms-world-create {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 560px;
+}
+
+.dms-world-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.dms-recap-main > .dms-field + .dms-field,
+.dms-recap-main > .dms-world-row,
+.dms-recap-main > .dms-world-row + .dms-field {
+    margin-top: 0.75rem;
+}
+
+@media (max-width: 900px) {
+    .dms-campaigns,
+    .dms-world-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------- World Builder: sections and factions ---------------- */
+
+.dms-world-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.dms-world-campaign {
+    max-width: 420px;
+}
+
+.dms-world-sections {
+    margin: 0.25rem 0 1.25rem;
+}
+
+.dms-factions .dms-time-alert {
+    margin: 0 0 1rem;
+}
+
+.dms-faction-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.dms-faction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dms-faction-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.dms-faction-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+}
+
+.dms-faction-colors {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.dms-faction-swatch {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.dms-faction-swatch.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--surface);
+}
+
+.dms-faction-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dms-faction-fields > .dms-field + .dms-field,
+.dms-faction-fields > .dms-world-row {
+    margin-top: 0;
+}
+
+.dms-faction-secret textarea {
+    border-style: dashed;
+}
+
+.dms-clock-list,
+.dms-relation-list {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dms-clock {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+}
+
+.dms-clock-face {
+    flex: none;
+    color: var(--text-dim);
+}
+
+.dms-clock-segment {
+    cursor: pointer;
+}
+
+.dms-clock-segment:hover {
+    fill-opacity: 0.7;
+    fill: var(--text-dim);
+}
+
+.dms-clock-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.dms-clock-body input,
+.dms-clock-body select,
+.dms-relation select,
+.dms-relation-note,
+.dms-relation-add select {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--text);
+    padding: 0.3rem 0.45rem;
+    font: inherit;
+    font-size: 0.85rem;
+    min-width: 0;
+}
+
+.dms-clock-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+}
+
+.dms-clock.done .dms-clock-face {
+    color: var(--dms-heal);
+}
+
+.dms-clock-done {
+    color: var(--dms-heal);
+}
+
+.dms-relation {
+    border-left: 4px solid var(--dms-note);
+    padding-left: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.dms-relation-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.dms-relation-head .dms-link-button {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dms-relation-add {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.dms-relation-add select {
+    flex: 1;
+}
+
+.dms-relation-web svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.dms-web-node {
+    cursor: pointer;
+    outline: none;
+}
+
+.dms-web-node:focus-visible circle {
+    stroke-width: 4;
+}
+
+.dms-web-label {
+    fill: var(--text);
+    font-size: 13px;
+}
+
+.dms-web-power {
+    fill: var(--text);
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+.dms-web-legend {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+.dms-web-swatch {
+    display: inline-block;
+    width: 1rem;
+    height: 0.25rem;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+}
+
+@media (max-width: 900px) {
+    .dms-faction-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------- World on the calendar, religions and holidays ---------------- */
+
+.dms-calendar-world {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.2rem;
+    font-size: 0.65rem;
+    line-height: 1;
+}
+
+.dms-calendar-holiday-today {
+    color: var(--dms-time);
+}
+
+.dms-calendar-world-list {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.dms-calendar-world-list li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    border-left: 4px solid var(--dms-time);
+    padding-left: 0.6rem;
+}
+
+.dms-world-news {
+    align-items: flex-start;
+    border-color: var(--dms-location);
+}
+
+.dms-world-news > div {
+    flex: 1;
+}
+
+.dms-world-news ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.dms-clock-pace {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.dms-holiday-list,
+.dms-deity-list {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.dms-holidays {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.dms-holidays .dms-holiday-list {
+    width: 100%;
+    max-width: 720px;
+}
+
+.dms-holiday {
+    border-left: 4px solid var(--dms-time);
+    padding-left: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.dms-holiday-head,
+.dms-holiday-when {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.dms-holiday-name {
+    flex: 1;
+    font-weight: 600;
+}
+
+.dms-holiday-day {
+    width: 3.2rem;
+}
+
+.dms-holiday input,
+.dms-holiday select,
+.dms-holiday textarea,
+.dms-deity input {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--text);
+    padding: 0.3rem 0.45rem;
+    font: inherit;
+    font-size: 0.85rem;
+    min-width: 0;
+}
+
+.dms-holiday textarea {
+    resize: vertical;
+}
+
+.dms-deity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.dms-religion-symbol {
+    width: 4.5rem;
+}
+
+.dms-religion-symbol input {
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .dms-deity {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------------- World Builder: worlds without campaigns ---------------- */
+
+.dms-worlds-home {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.dms-world-dates {
+    min-width: 200px;
+}
+
+.dms-world-campaigns {
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.dms-world-campaigns li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+    .dms-worlds-home {
+        grid-template-columns: 1fr;
+    }
+}

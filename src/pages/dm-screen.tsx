@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
 import "../components/styles/dm-screen.css";
 
@@ -20,7 +20,10 @@ import RecapManager from "../components/DmScreen/RecapManager";
 import StoryBoard from "../components/DmScreen/StoryBoard";
 import { formatDate, passedEvents, type CalendarDate } from "../utils/dmCalendar";
 import type { LoreKind, LoreRef } from "../utils/dmLore";
-import { STORAGE_KEY, createDefaultData, parseData, type DmScreenData } from "../utils/dmScreen";
+import { campaignDataKey, changeCampaigns, findCampaign, loadCampaigns, updateCampaign, type Campaign } from "../utils/dmCampaigns";
+import { createDefaultData, parseData, type DmScreenData } from "../utils/dmScreen";
+import { WORLDS_KEY, changeWorld, changeWorlds, findWorld, loadWorlds, type World } from "../utils/dmWorld";
+import { hasNews, mergeNews, worldAfterDays, type WorldEntry, type WorldNews } from "../utils/dmWorldCalendar";
 
 const TABS = [
     { id: "tracker", label: "Encounter Tracker" },
@@ -41,51 +44,135 @@ const TABS = [
 
 type TabId = typeof TABS[number]["id"];
 
-function loadStored(): DmScreenData {
+function loadStored(storageKey: string): DmScreenData {
     try {
-        return parseData(localStorage.getItem(STORAGE_KEY)) ?? createDefaultData();
+        return parseData(localStorage.getItem(storageKey)) ?? createDefaultData();
     }
     catch {
         return createDefaultData();
     }
 }
 
-// ?view=player is the players' window for the Map tab.
-export default function DmScreenPage() {
-    const [searchParams] = useSearchParams();
-    return searchParams.get("view") === "player" ? <PlayerMapView /> : <DmScreen />;
+// The world this campaign is set in, read fresh so changes made in the World Builder show.
+function readWorld(campaignId: string): World | undefined {
+    try {
+        return findWorld(loadWorlds(localStorage), findCampaign(loadCampaigns(localStorage), campaignId)?.worldId);
+    }
+    catch {
+        return undefined;
+    }
 }
 
-function DmScreen() {
+function findStoredCampaign(campaignId: string | null): Campaign | undefined {
+    try {
+        return findCampaign(loadCampaigns(localStorage), campaignId);
+    }
+    catch {
+        return undefined;
+    }
+}
+
+// ?campaign=<id> picks the campaign; without one (or with an unknown one) the
+// Campaigns page opens instead. ?view=player is the players' window for the Map tab.
+export default function DmScreenPage() {
+    const [searchParams] = useSearchParams();
+    const campaignId = searchParams.get("campaign");
+    const campaign = useMemo(() => findStoredCampaign(campaignId), [campaignId]);
+    if (!campaign) return <Navigate to="/campaigns" replace />;
+    const storageKey = campaignDataKey(campaign.id);
+    return searchParams.get("view") === "player"
+        ? <PlayerMapView storageKey={storageKey} />
+        : <DmScreen key={campaign.id} campaign={campaign} storageKey={storageKey} />;
+}
+
+function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: string }) {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const [data, setData] = useState<DmScreenData>(loadStored);
+    const [data, setData] = useState<DmScreenData>(() => loadStored(storageKey));
     const [importError, setImportError] = useState("");
     // A card to select (and scroll to) the next time the story board opens.
     const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
     // A day to show the next time the calendar opens.
     const [focusDate, setFocusDate] = useState<CalendarDate | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
+    // The campaign's world, and what changed in it the last times time passed here.
+    const [world, setWorld] = useState<World | undefined>(() => readWorld(campaign.id));
+    const [worldNews, setWorldNews] = useState<WorldNews | null>(null);
+    // calendar.daysPassed when the world was last moved on, to see how far time moved.
+    const daysSeen = useRef(data.calendar.daysPassed);
+
+    // Pick up world changes made in the World Builder in another tab.
+    useEffect(() => {
+        const refresh = (event?: StorageEvent) => {
+            if (!event || event.key === WORLDS_KEY || event.key === null) setWorld(readWorld(campaign.id));
+        };
+        const onFocus = () => refresh();
+        window.addEventListener("storage", refresh);
+        window.addEventListener("focus", onFocus);
+        return () => {
+            window.removeEventListener("storage", refresh);
+            window.removeEventListener("focus", onFocus);
+        };
+    }, [campaign.id]);
+
+    // When time moves on the calendar (the calendar itself, a time card, a
+    // rest), the world moves with it: timed faction clocks fill, and the
+    // holidays passed are reported.
+    useEffect(() => {
+        const days = data.calendar.daysPassed - daysSeen.current;
+        daysSeen.current = data.calendar.daysPassed;
+        if (days === 0) return;
+        const worldId = readWorld(campaign.id)?.id;
+        if (!worldId) return;
+        try {
+            let news = null as WorldNews | null;
+            const list = changeWorlds(localStorage, (current) => {
+                const latest = findWorld(current, worldId);
+                if (!latest) return current;
+                const moved = worldAfterDays(latest, data.calendar, days);
+                news = moved.news;
+                return changeWorld(current, worldId, () => moved.world);
+            });
+            setWorld(findWorld(list, worldId));
+            if (news && hasNews(news)) setWorldNews((current) => mergeNews(current, news!));
+        }
+        catch {
+            // Storage blocked: the world just doesn't move this time.
+        }
+    }, [data.calendar, campaign.id]);
+
+    const openWorld = (entry?: Pick<WorldEntry, "section" | "targetId">) => {
+        const params = new URLSearchParams({ campaign: campaign.id });
+        if (entry) {
+            params.set("section", entry.section);
+            if (entry.section === "factions") params.set("faction", entry.targetId);
+            if (entry.section === "religions") params.set("religion", entry.targetId);
+        }
+        navigate(`/world-builder?${params}`);
+    };
 
     // The tab lives in the URL so it survives reloads and can be linked to.
     const tab: TabId = TABS.find((t) => t.id === searchParams.get("tab"))?.id ?? "tracker";
-    const showTab = (id: TabId) => setSearchParams(id === "tracker" ? {} : { tab: id }, { replace: true });
+    const showTab = (id: TabId) => setSearchParams(id === "tracker" ? { campaign: campaign.id } : { campaign: campaign.id, tab: id }, { replace: true });
 
     useEffect(() => {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            localStorage.setItem(storageKey, JSON.stringify(data));
+            // So the Campaigns page lists the campaign played last first.
+            changeCampaigns(localStorage, (list) => updateCampaign(list, campaign.id, {}));
         }
         catch {
             // Storage can be full or blocked; the page keeps working in memory.
         }
-    }, [data]);
+    }, [data, storageKey, campaign.id]);
 
     const exportJson = () => {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `dm-screen-${new Date().toISOString().slice(0, 10)}.json`;
+        const slug = campaign.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        link.download = `dm-screen-${slug ? `${slug}-` : ""}${new Date().toISOString().slice(0, 10)}.json`;
         link.click();
         URL.revokeObjectURL(url);
     };
@@ -98,6 +185,8 @@ function DmScreen() {
             return;
         }
         setImportError("");
+        // A different save's calendar isn't time passing.
+        daysSeen.current = imported.calendar.daysPassed;
         setData(imported);
     };
 
@@ -158,7 +247,7 @@ function DmScreen() {
     };
 
     // A page in the Lore tab, kept in history so Back returns here.
-    const openLore = (ref: LoreRef) => setSearchParams({ tab: "lore", page: ref });
+    const openLore = (ref: LoreRef) => setSearchParams({ campaign: campaign.id, tab: "lore", page: ref });
 
     const showCard = (boardId: string, nodeId: string) => {
         setData((current) => ({ ...current, activeBoardId: boardId }));
@@ -169,10 +258,17 @@ function DmScreen() {
     return (
         <div className="dms-page">
             <header className="dms-topbar">
-                <button className="dms-topbar-back" onClick={() => navigate("/")}>
-                    ← OH<span>/</span>Hub
+                <button className="dms-topbar-back" onClick={() => navigate("/campaigns")}>
+                    ← Campaigns
                 </button>
-                <span className="dms-topbar-title">DM Screen</span>
+                <span className="dms-topbar-title">{campaign.name || "Untitled campaign"}</span>
+                <button
+                    type="button"
+                    className="dms-button dms-button--ghost dms-topbar-action"
+                    onClick={() => openWorld()}
+                >
+                    🌍 {world ? world.name || "World" : "Start making a world for this campaign"}
+                </button>
             </header>
 
             <section className="dms-hero">
@@ -246,6 +342,38 @@ function DmScreen() {
                 </div>
             )}
 
+            {worldNews && hasNews(worldNews) && (
+                <div className="dms-time-alert dms-world-news" role="status">
+                    <span className="dms-time-alert-icon" aria-hidden="true">🌍</span>
+                    <div>
+                        <strong>The world moved on.</strong>
+                        <ul>
+                            {worldNews.changes.map(({ faction, clock, from, to }) => (
+                                <li key={clock.id}>
+                                    ⏳{" "}
+                                    <button type="button" className="dms-link-button" onClick={() => openWorld({ section: "factions", targetId: faction.id })}>
+                                        {faction.name || "Untitled faction"}
+                                    </button>
+                                    : {clock.label || "a plan"} {from}/{clock.segments} → {to}/{clock.segments}
+                                    {to >= clock.segments && <strong> · it happened!</strong>}
+                                </li>
+                            ))}
+                            {worldNews.holidays.map(({ holiday, date }) => (
+                                <li key={`${holiday.id}-${date.year}`}>
+                                    {holiday.religionId ? "🕯" : "🎉"} {holiday.name || "Untitled holiday"}{" "}
+                                    <button type="button" className="dms-link-button" onClick={() => openCalendar(date)}>
+                                        ({formatDate(data.calendar, date)})
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <button type="button" className="dms-icon-button" aria-label="Dismiss" title="Dismiss" onClick={() => setWorldNews(null)}>
+                        ×
+                    </button>
+                </div>
+            )}
+
             <main className="dms-content" role="tabpanel" id={`dms-panel-${tab}`} aria-labelledby={`dms-tab-${tab}`}>
                 {tab === "tracker" && <EncounterTracker data={data} setData={setData} onOpenNpc={openNpc} onOpenPlayer={openPlayer} onOpenMonster={openMonster} />}
                 {tab === "monsters" && <MonsterManager data={data} setData={setData} onRunEncounter={runEncounter} />}
@@ -260,7 +388,15 @@ function DmScreen() {
                 {tab === "recaps" && <RecapManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
                 {tab === "lore" && <LoreWiki data={data} setData={setData} onEdit={openForEditing} onShowCard={showCard} />}
                 {tab === "calendar" && (
-                    <CalendarView data={data} setData={setData} focusDate={focusDate} onFocused={() => setFocusDate(null)} onShowCard={showCard} />
+                    <CalendarView
+                        data={data}
+                        setData={setData}
+                        focusDate={focusDate}
+                        onFocused={() => setFocusDate(null)}
+                        onShowCard={showCard}
+                        world={world}
+                        onOpenWorld={openWorld}
+                    />
                 )}
                 {tab === "board" && (
                     <StoryBoard
@@ -278,7 +414,7 @@ function DmScreen() {
                         onFocused={() => setFocusNodeId(null)}
                     />
                 )}
-                {tab === "map" && <MapMaker data={data} setData={setData} />}
+                {tab === "map" && <MapMaker data={data} setData={setData} playerViewUrl={`/dm-screen?view=player&campaign=${encodeURIComponent(campaign.id)}`} />}
                 {tab === "settings" && <SettingsView data={data} setData={setData} />}
             </main>
         </div>

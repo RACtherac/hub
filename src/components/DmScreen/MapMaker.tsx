@@ -55,6 +55,8 @@ import { AssetIcon } from "./mapAssets";
 interface MapMakerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
+    // The players' window for this campaign.
+    playerViewUrl: string;
 }
 
 type Tool = "select" | "erase" | "room" | "fog-reveal" | "fog-hide" | Brush;
@@ -99,7 +101,7 @@ function isTyping(target: EventTarget | null) {
     return !!element && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName));
 }
 
-export default function MapMaker({ data, setData }: MapMakerProps) {
+export default function MapMaker({ data, setData, playerViewUrl }: MapMakerProps) {
     const map = data.maps.find((m) => m.id === data.activeMapId) ?? data.maps[0];
     const { view } = map;
 
@@ -635,7 +637,7 @@ export default function MapMaker({ data, setData }: MapMakerProps) {
     };
 
     const openPlayerView = () => {
-        window.open("/dm-screen?view=player", PLAYER_WINDOW, "popup,width=1280,height=800");
+        window.open(playerViewUrl, PLAYER_WINDOW, "popup,width=1280,height=800");
     };
 
     // Moves the player view to show what the DM is looking at now.

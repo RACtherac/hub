@@ -24,6 +24,8 @@ import {
     type CalendarEvent,
 } from "../../utils/dmCalendar";
 import { activeBoard, createNode, eventCards, removeEvent, updateActiveBoard, type DmScreenData } from "../../utils/dmScreen";
+import type { World } from "../../utils/dmWorld";
+import { upcomingWorldEntries, worldEntriesOn, type WorldEntry } from "../../utils/dmWorldCalendar";
 import ConfirmButton from "./ConfirmButton";
 
 interface CalendarViewProps {
@@ -33,6 +35,9 @@ interface CalendarViewProps {
     focusDate: CalendarDate | null;
     onFocused: () => void;
     onShowCard: (boardId: string, nodeId: string) => void;
+    // The campaign's world: its holidays and when faction clocks fill show on the calendar.
+    world?: World;
+    onOpenWorld?: (entry: WorldEntry) => void;
 }
 
 const STEPS = [
@@ -44,7 +49,7 @@ const STEPS = [
     { label: "+1 week", minutes: 7 * MINUTES_PER_DAY },
 ];
 
-export default function CalendarView({ data, setData, focusDate, onFocused, onShowCard }: CalendarViewProps) {
+export default function CalendarView({ data, setData, focusDate, onFocused, onShowCard, world, onOpenWorld }: CalendarViewProps) {
     const calendar = data.calendar;
     const today = calendar.today;
     const start = focusDate ?? today;
@@ -97,6 +102,9 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
 
     const selectedEvents = eventsOn(calendar, selected);
     const upcoming = upcomingEvents(calendar);
+    const selectedWorld = worldEntriesOn(world, calendar, selected);
+    const upcomingWorld = upcomingWorldEntries(world, calendar);
+    const todayWorld = worldEntriesOn(world, calendar, today).filter((e) => e.kind === "holiday");
 
     return (
         <div className="dms-calendar">
@@ -109,6 +117,11 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                         {weekday(calendar, today)}
                         {moon && <> · <span title={moon.label}>{moon.icon} {moon.label}</span></>}
                     </span>
+                    {todayWorld.length > 0 && (
+                        <span className="dms-calendar-meta dms-calendar-holiday-today">
+                            {todayWorld.map((e) => `${e.icon} ${e.title}`).join(" · ")}
+                        </span>
+                    )}
                 </div>
                 {weather && (
                     <div className="dms-calendar-weather">
@@ -174,6 +187,7 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                         {Array.from({ length: month.days }, (_, i) => {
                             const date = { year: view.year, month: viewMonth, day: i + 1 };
                             const events = eventsOn(calendar, date);
+                            const worldEntries = worldEntriesOn(world, calendar, date);
                             const classes = [
                                 "dms-calendar-day",
                                 sameDate(date, today) ? "today" : "",
@@ -185,7 +199,7 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                                     type="button"
                                     className={classes}
                                     aria-pressed={sameDate(date, selected)}
-                                    aria-label={`${formatDate(calendar, date)}${events.length ? `, ${events.length} event${events.length > 1 ? "s" : ""}` : ""}`}
+                                    aria-label={`${formatDate(calendar, date)}${events.length ? `, ${events.length} event${events.length > 1 ? "s" : ""}` : ""}${worldEntries.map((e) => `, ${e.title}`).join("")}`}
                                     onClick={() => setSelected(date)}
                                 >
                                     <span>{i + 1}</span>
@@ -193,6 +207,11 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                                         <span className="dms-calendar-day-weather" aria-hidden="true">{weatherOn(calendar, date)?.icon}</span>
                                     )}
                                     {events.length > 0 && <span className="dms-calendar-dot" title={events.map((e) => e.title).join(", ")}>●</span>}
+                                    {worldEntries.length > 0 && (
+                                        <span className="dms-calendar-world" title={worldEntries.map((e) => e.title).join(", ")} aria-hidden="true">
+                                            {worldEntries[0].icon}
+                                        </span>
+                                    )}
                                 </button>
                             );
                         })}
@@ -215,6 +234,22 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                             </>
                         )}
                     </p>
+
+                    {selectedWorld.length > 0 && (
+                        <ul className="dms-calendar-world-list" aria-label="In the world">
+                            {selectedWorld.map((entry) => (
+                                <li key={entry.id} style={{ borderLeftColor: entry.color }}>
+                                    <strong>{entry.icon} {entry.title}</strong>
+                                    {entry.detail && <small>{entry.detail}</small>}
+                                    {onOpenWorld && (
+                                        <button type="button" className="dms-link-button" onClick={() => onOpenWorld(entry)}>
+                                            Edit in World Builder →
+                                        </button>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
 
                     {selectedEvents.length > 0 && (
                         <ul className="dms-calendar-events">
@@ -282,6 +317,27 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                             </ul>
                         )}
                     </div>
+
+                    {world && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">In {world.name || "the world"}</span>
+                            {upcomingWorld.length === 0 ? (
+                                <p className="dms-inspector-help">
+                                    No holidays or timed faction plans yet. Add them in the World Builder and they show here.
+                                </p>
+                            ) : (
+                                <ul className="dms-connection-list">
+                                    {upcomingWorld.map(({ entry, date, inDays }) => (
+                                        <li key={`${entry.id}-${date.year}`}>
+                                            <button type="button" className="dms-link-button" onClick={() => goToToday(date)}>
+                                                {entry.icon} {entry.title} · {inDays === 0 ? "today" : inDays === 1 ? "tomorrow" : `in ${inDays} days`}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    )}
                 </aside>
             </div>
 

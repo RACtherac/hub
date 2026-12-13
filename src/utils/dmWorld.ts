@@ -1,0 +1,118 @@
+import type { CampaignStore } from "./dmCampaigns";
+import { normalizeFactions, type Faction } from "./dmFactions";
+import { normalizeHolidays, normalizeReligions, type Holiday, type Religion } from "./dmReligions";
+import { makeId } from "./makeId";
+
+// =====================================
+// World Builder
+// =====================================
+//
+// A world is the setting a campaign plays in. It is kept apart from the
+// campaign's own DM screen data, so several campaigns can share one world.
+// Campaigns point at it with Campaign.worldId.
+
+export const WORLDS_KEY = "dm-worlds-v1";
+
+export interface World {
+    id: string;
+    name: string;
+    // One line: what the world is about.
+    pitch: string;
+    summary: string;
+    tone: string;
+    themes: string;
+    notes: string;
+    factions: Faction[];
+    religions: Religion[];
+    // Civic holidays and religions' holy days, every year on the campaigns' calendars.
+    holidays: Holiday[];
+    createdAt: number;
+    updatedAt: number;
+}
+
+export interface WorldList {
+    version: 1;
+    worlds: World[];
+}
+
+export function createWorld(fields: Partial<World> = {}, now = Date.now()): World {
+    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], createdAt: now, updatedAt: now, ...fields };
+}
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+const time = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+
+export function normalizeWorlds(value: unknown): WorldList {
+    const raw = value && typeof value === "object" ? (value as { worlds?: unknown }).worlds : undefined;
+    const worlds: World[] = [];
+    const seen = new Set<string>();
+    for (const item of Array.isArray(raw) ? raw : []) {
+        if (!item || typeof item !== "object") continue;
+        const w = item as Record<string, unknown>;
+        const id = text(w.id);
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const religions = normalizeReligions(w.religions);
+        worlds.push({
+            id,
+            name: text(w.name),
+            pitch: text(w.pitch),
+            summary: text(w.summary),
+            tone: text(w.tone),
+            themes: text(w.themes),
+            notes: text(w.notes),
+            factions: normalizeFactions(w.factions),
+            religions,
+            holidays: normalizeHolidays(w.holidays, religions),
+            createdAt: time(w.createdAt),
+            updatedAt: time(w.updatedAt),
+        });
+    }
+    return { version: 1, worlds };
+}
+
+export function loadWorlds(store: Pick<CampaignStore, "getItem">): WorldList {
+    try {
+        return normalizeWorlds(JSON.parse(store.getItem(WORLDS_KEY) ?? "null"));
+    }
+    catch {
+        return { version: 1, worlds: [] };
+    }
+}
+
+export function saveWorlds(store: Pick<CampaignStore, "setItem">, list: WorldList): void {
+    store.setItem(WORLDS_KEY, JSON.stringify(list));
+}
+
+/** Reads the latest list, changes it and saves it, like changeCampaigns(). */
+export function changeWorlds(store: Pick<CampaignStore, "getItem" | "setItem">, change: (list: WorldList) => WorldList): WorldList {
+    const next = change(loadWorlds(store));
+    saveWorlds(store, next);
+    return next;
+}
+
+export function addWorld(list: WorldList, world: World): WorldList {
+    return { ...list, worlds: [...list.worlds, world] };
+}
+
+export function updateWorld(list: WorldList, id: string, fields: Partial<Omit<World, "id" | "createdAt" | "updatedAt">>, now = Date.now()): WorldList {
+    return { ...list, worlds: list.worlds.map((w) => (w.id === id ? { ...w, ...fields, updatedAt: now } : w)) };
+}
+
+/** Changes one world with a function, like adding a faction, and bumps its updatedAt. */
+export function changeWorld(list: WorldList, id: string, change: (world: World) => World, now = Date.now()): WorldList {
+    return { ...list, worlds: list.worlds.map((w) => (w.id === id ? { ...change(w), updatedAt: now } : w)) };
+}
+
+export function removeWorld(list: WorldList, id: string): WorldList {
+    return { ...list, worlds: list.worlds.filter((w) => w.id !== id) };
+}
+
+export function findWorld(list: WorldList, id: string | null | undefined): World | undefined {
+    return id ? list.worlds.find((w) => w.id === id) : undefined;
+}
+
+/** Alphabetical, for pickers. */
+export function sortedWorlds(worlds: readonly World[]): World[] {
+    return [...worlds].sort((a, b) => (a.name || "Untitled").localeCompare(b.name || "Untitled"));
+}
