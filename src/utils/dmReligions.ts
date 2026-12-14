@@ -38,6 +38,8 @@ export interface Religion {
     kind: string;
     color: string;
     symbol: string;
+    // An uploaded picture of the holy symbol (a small data URL), or "". Shown instead of symbol when set.
+    symbolImage: string;
     deities: Deity[];
     tenets: string;
     clergy: string;
@@ -71,6 +73,7 @@ export function createReligion(fields: Partial<Religion> = {}): Religion {
         kind: "",
         color: FACTION_COLORS[2],
         symbol: "",
+        symbolImage: "",
         deities: [],
         tenets: "",
         clergy: "",
@@ -104,6 +107,7 @@ export function normalizeReligions(value: unknown): Religion[] {
             kind: text(r.kind),
             color: text(r.color) || FACTION_COLORS[2],
             symbol: text(r.symbol),
+            symbolImage: text(r.symbolImage).startsWith("data:image/") ? text(r.symbolImage) : "",
             deities: records(r.deities).map((d) => ({ id: text(d.id) || makeId(), name: text(d.name), title: text(d.title), domains: text(d.domains) })),
             tenets: text(r.tenets),
             clergy: text(r.clergy),

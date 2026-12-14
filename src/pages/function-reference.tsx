@@ -1764,7 +1764,7 @@ const PROJECTS: Project[] = [
           children: [
             { name: "WorldOverview()" },
             { name: "FactionsView()", children: [{ name: "FactionSheet()", children: [{ name: "ClockRow()", children: [{ name: "ClockFace()" }] }] }, { name: "RelationWeb()" }] },
-            { name: "ReligionsView()", children: [{ name: "ReligionSheet()", children: [{ name: "HolidayRow()" }] }] },
+            { name: "ReligionsView()", children: [{ name: "ReligionSheet()", children: [{ name: "SymbolPicker()" }, { name: "HolidayRow()" }] }] },
             { name: "HolidaysView()", children: [{ name: "HolidayRow()" }] },
           ],
         },
@@ -1811,7 +1811,7 @@ const PROJECTS: Project[] = [
       {
         name: "FactionsView()",
         description: "The Factions section: a list of factions (strongest first), a sheet for the open one, and a Sheets / Web toggle.",
-        detail: "Every change goes through onChangeWorld, so it is saved with changeWorld() on the latest stored worlds. New factions get a colour no other faction uses yet. A banner lists clocks that are full (finishedClocks()), with links to their factions. FactionSheet() edits kind (with suggestions from FACTION_KINDS), power 1-5, motto, goal, methods, leader, base, resources, a DM-only secret and notes. Its side column has the clocks ('Add clock' names the first one after the goal; a clock fills by hand or on its own every N days, showing the date it fills on the campaign's calendar), how this faction sees others (stance and a why, added from unrelatedFactions()), and how others see it (relationsTowards()). ClockFace() draws the clock as a pie: clicking a segment fills it up to there, or empties the last one.",
+        detail: "Every change goes through onChangeWorld, so it is saved with changeWorld() on the latest stored worlds. Plan names and each relation's \"why\" use AutoTextarea (WorldBuilder/AutoTextarea.tsx), which wraps long text and grows taller instead of cutting it off. New factions get a colour no other faction uses yet. A banner lists clocks that are full (finishedClocks()), with links to their factions. FactionSheet() edits kind (with suggestions from FACTION_KINDS), power 1-5, motto, goal, methods, leader, base, resources, a DM-only secret and notes. Its side column has the clocks ('Add clock' names the first one after the goal; a clock fills by hand or on its own every N days, showing the date it fills on the campaign's calendar), how this faction sees others (stance and a why, added from unrelatedFactions()), and how others see it (relationsTowards()). ClockFace() draws the clock as a pie: clicking a segment fills it up to there, or empties the last one.",
         file: "src/components/WorldBuilder/FactionsView.tsx",
         props: ["world: World", "calendar: Calendar", "calendarName: string", "onChangeWorld: (change) => void", "activeFactionId: string | null", "onOpenFaction: (id) => void", "onOpenReligion: (id) => void"],
         state: ["view: 'sheets' | 'web'"],
@@ -1819,7 +1819,7 @@ const PROJECTS: Project[] = [
       {
         name: "ReligionsView()",
         description: "The Religions section: a list of religions and a sheet for the open one, with its gods, tenets, clergy, followers, holy sites, secret, the faction that speaks for it, and its holy days.",
-        detail: "Holy days are holidays with this religionId, edited with HolidayRow(). Deleting a religion keeps its holy days as civic holidays (removeReligion()). A faction picked as speaking for it shows the religion on its own sheet (religionsOfFaction()).",
+        detail: "Holy days are holidays with this religionId, edited with HolidayRow(). Deleting a religion keeps its holy days as civic holidays (removeReligion()). A faction picked as speaking for it shows the religion on its own sheet (religionsOfFaction()). The symbol is either typed text or an uploaded picture (SymbolPicker(), shrunk to 160px PNG with resizeImageToDataUrl(..., keepTransparency) and saved as symbolImage); ReligionSymbol() shows it in lists and on faction sheets.",
         file: "src/components/WorldBuilder/ReligionsView.tsx",
         props: ["world: World", "calendar: Calendar", "onChangeWorld", "activeReligionId: string | null", "onOpenReligion", "onOpenFaction"],
       },
@@ -1839,7 +1839,7 @@ const PROJECTS: Project[] = [
       {
         name: "RelationWeb()",
         description: "Every faction on a circle, sized by power, with a coloured arrow for each one-way relation.",
-        detail: "Arrows run from the faction that feels it to the one it is about, bending to one side so A→B and B→A both show; war and alliance are thicker, neutral is dashed. Names sit on the outside of the circle. Hovering or focusing a faction fades everything not connected to it; clicking or Enter opens its sheet.",
+        detail: "Arrows run from the faction that feels it to the one it is about, bending to one side so A→B and B→A both show; war and alliance are thicker, neutral is dashed. Names sit on the outside of the circle, wrapped by wrapName() (dmFactions.ts) to lines of 18 characters, at most 3, with 150px of room each side. Clicking a line (or Enter on it) shows a box with its stance and why, and the other side's view when there is one. Hovering or focusing a faction fades everything not connected to it; clicking or Enter opens its sheet.",
         file: "src/components/WorldBuilder/RelationWeb.tsx",
         props: ["factions: Faction[]", "onOpenFaction: (id) => void"],
         state: ["hover: string | null"],

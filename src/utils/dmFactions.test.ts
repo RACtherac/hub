@@ -19,6 +19,7 @@ import {
     unrelatedFactions,
     updateClock,
     updateFaction,
+    wrapName,
 } from "./dmFactions";
 import { changeWorld, createWorld, normalizeWorlds } from "./dmWorld";
 
@@ -120,4 +121,14 @@ test("changeWorld applies a change to one world and bumps updatedAt", () => {
     const other = createWorld({ name: "Other" }, 1);
     const list = changeWorld({ version: 1, worlds: [world, other] }, world.id, (w) => addFaction(w, createFaction({ name: "Guild" })), 50);
     assert.deepEqual(list.worlds.map((w) => [w.factions.length, w.updatedAt]), [[1, 50], [0, 1]]);
+});
+
+test("wrapName splits long faction names and caps the lines", () => {
+    assert.deepEqual(wrapName("Iron Crown"), ["Iron Crown"]);
+    assert.deepEqual(wrapName("The Watchers of the Silent Gate"), ["The Watchers of", "the Silent Gate"]);
+    assert.deepEqual(wrapName("Supercalifragilisticexpialidocious"), ["Supercalifragilist", "icexpialidocious"]);
+    const capped = wrapName("one two three four five six seven eight nine ten eleven twelve", 10, 2);
+    assert.equal(capped.length, 2);
+    assert.ok(capped[1].endsWith("…"));
+    assert.ok(capped.every((line) => line.length <= 10));
 });
