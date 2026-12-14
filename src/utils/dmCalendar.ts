@@ -36,6 +36,10 @@ export interface Calendar {
     today: CalendarDate;
     // Minutes since midnight.
     minutes: number;
+    // Whole days time has moved since the calendar was made (back counts
+    // as negative). The DM screen watches it to move the world's faction
+    // clocks on; editing the months doesn't change it.
+    daysPassed: number;
     // Days from one new moon to the next, or 0 for no moon.
     moonCycle: number;
     events: CalendarEvent[];
@@ -61,6 +65,7 @@ export function createCalendar(): Calendar {
         era: "",
         today: { year: 1, month: 0, day: 1 },
         minutes: 8 * 60,
+        daysPassed: 0,
         moonCycle: 28,
         events: [],
         passed: [],
@@ -117,6 +122,7 @@ export function advanceTime(calendar: Calendar, minutes: number): Calendar {
         ...calendar,
         minutes: total - days * MINUTES_PER_DAY,
         today: dateFromDayNumber(calendar, to),
+        daysPassed: calendar.daysPassed + days,
         passed: [...kept, ...reached.filter((id) => !kept.includes(id))],
     };
 }
@@ -333,6 +339,7 @@ export function normalizeCalendar(value: unknown): Calendar {
         era: str(value.era),
         today: fallback.today,
         minutes: Math.min(MINUTES_PER_DAY - 1, Math.max(0, int(value.minutes, fallback.minutes))),
+        daysPassed: int(value.daysPassed),
         moonCycle: Math.max(0, int(value.moonCycle, fallback.moonCycle)),
         events: [],
         passed: [],

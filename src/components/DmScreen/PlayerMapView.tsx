@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { groundStyle, mapBounds, MAP_ZOOM_MAX, MAP_ZOOM_MIN, zoomMapAt, type MapView } from "../../utils/dmMap";
-import { STORAGE_KEY, parseData, type DmScreenData } from "../../utils/dmScreen";
+import { parseData, type DmScreenData } from "../../utils/dmScreen";
 import { FogLayer, MapContent } from "./MapLayers";
 
 // =====================================
@@ -12,17 +12,18 @@ import { FogLayer, MapContent } from "./MapLayers";
 // hidden pieces and with solid fog, and follows the DM's changes live: the DM
 // screen saves to localStorage, and other windows get a "storage" event.
 
-function load(): DmScreenData | null {
+function load(storageKey: string): DmScreenData | null {
     try {
-        return parseData(localStorage.getItem(STORAGE_KEY));
+        return parseData(localStorage.getItem(storageKey));
     }
     catch {
         return null;
     }
 }
 
-export default function PlayerMapView() {
-    const [data, setData] = useState<DmScreenData | null>(load);
+// storageKey is the campaign's DM screen data.
+export default function PlayerMapView({ storageKey }: { storageKey: string }) {
+    const [data, setData] = useState<DmScreenData | null>(() => load(storageKey));
     const [view, setView] = useState<MapView>({ x: 0, y: 0, zoom: 1 });
     const boardRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ startX: number; startY: number; viewX: number; viewY: number } | null>(null);
@@ -34,11 +35,11 @@ export default function PlayerMapView() {
     useEffect(() => {
         document.title = "Player view";
         const onStorage = (event: StorageEvent) => {
-            if (event.key === STORAGE_KEY) setData(parseData(event.newValue));
+            if (event.key === storageKey) setData(parseData(event.newValue));
         };
         window.addEventListener("storage", onStorage);
         return () => window.removeEventListener("storage", onStorage);
-    }, []);
+    }, [storageKey]);
 
     const fit = () => {
         const rect = boardRef.current?.getBoundingClientRect();
