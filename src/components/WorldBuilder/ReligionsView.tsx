@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import ConfirmButton from "../DmScreen/ConfirmButton";
+import { resizeImageToDataUrl } from "../../utils/imageResize";
 import type { Calendar } from "../../utils/dmCalendar";
 import { FACTION_COLORS, findFaction, sortedFactions } from "../../utils/dmFactions";
 import {
@@ -22,6 +24,62 @@ import { HolidayRow } from "./HolidaysView";
 // =====================================
 // World Builder: Religions section
 // =====================================
+
+// A religion's holy symbol in a line of text: its uploaded picture, else its text symbol, else nothing.
+export function ReligionSymbol({ religion }: { religion: Religion }) {
+    if (religion.symbolImage) return <img className="dms-religion-symbol-img" src={religion.symbolImage} alt="" />;
+    return religion.symbol ? <>{religion.symbol} </> : null;
+}
+
+// The symbol box on a religion's sheet: upload a picture (kept small and transparent), or type a symbol instead.
+function SymbolPicker({ religion, onChange }: { religion: Religion; onChange: (fields: Partial<Religion>) => void }) {
+    const input = useRef<HTMLInputElement>(null);
+    const [error, setError] = useState("");
+
+    async function upload(file: File | undefined) {
+        if (!file) return;
+        setError("");
+        try {
+            onChange({ symbolImage: await resizeImageToDataUrl(file, 160, 0.9, true) });
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "That image couldn't be used.");
+        }
+    }
+
+    return (
+        <div className="dms-field dms-religion-symbol">
+            <span>Symbol</span>
+            {religion.symbolImage ? (
+                <button type="button" className="dms-religion-symbol-box" title="Change the picture" onClick={() => input.current?.click()}>
+                    <img src={religion.symbolImage} alt={`Holy symbol of ${religion.name || "this religion"}`} />
+                </button>
+            ) : (
+                <input value={religion.symbol} placeholder="☀" maxLength={4} aria-label="Symbol" onChange={(e) => onChange({ symbol: e.target.value })} />
+            )}
+            <div className="dms-religion-symbol-actions">
+                <button type="button" className="dms-link-button" onClick={() => input.current?.click()}>
+                    {religion.symbolImage ? "Change" : "🖼 Image"}
+                </button>
+                {religion.symbolImage && (
+                    <button type="button" className="dms-link-button" onClick={() => onChange({ symbolImage: "" })}>
+                        Remove
+                    </button>
+                )}
+            </div>
+            <input
+                ref={input}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                    void upload(e.target.files?.[0]);
+                    e.target.value = "";
+                }}
+            />
+            {error && <small className="dms-religion-symbol-error">{error}</small>}
+        </div>
+    );
+}
 
 interface ReligionsViewProps {
     world: World;
@@ -60,7 +118,8 @@ export default function ReligionsView({ world, calendar, onChangeWorld, activeRe
                                 >
                                     <span>
                                         <span className="dms-faction-dot" style={{ background: r.color }} aria-hidden="true" />
-                                        {r.symbol && `${r.symbol} `}{r.name || "Untitled religion"}
+                                        <ReligionSymbol religion={r} />
+                                        {r.name || "Untitled religion"}
                                     </span>
                                     <small>
                                         {[r.kind, r.deities.length ? `${r.deities.length} ${r.deities.length === 1 ? "god" : "gods"}` : "", holidaysOf(world, r.id).length ? `${holidaysOf(world, r.id).length} holy days` : ""].filter(Boolean).join(" · ")}
@@ -118,10 +177,7 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
     return (
         <>
             <div className="dms-encounter-header">
-                <label className="dms-field dms-religion-symbol">
-                    <span>Symbol</span>
-                    <input value={religion.symbol} placeholder="☀" maxLength={4} onChange={(e) => set({ symbol: e.target.value })} />
-                </label>
+                <SymbolPicker religion={religion} onChange={set} />
                 <label className="dms-field dms-encounter-name">
                     <span>Religion</span>
                     <input value={religion.name} onChange={(e) => set({ name: e.target.value })} />

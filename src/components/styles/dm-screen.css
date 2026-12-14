@@ -3337,6 +3337,7 @@
 
 .dms-faction-list {
     display: flex;
+    min-width: 0;
     flex-direction: column;
     gap: 0.75rem;
 }
@@ -3433,6 +3434,7 @@
 }
 
 .dms-clock-body input,
+.dms-clock-body textarea,
 .dms-clock-body select,
 .dms-relation select,
 .dms-relation-note,
@@ -3496,7 +3498,7 @@
 
 .dms-relation-web svg {
     width: 100%;
-    max-width: 640px;
+    max-width: 800px;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -3543,7 +3545,7 @@
 
 @media (max-width: 900px) {
     .dms-faction-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -3673,10 +3675,6 @@
     align-items: center;
 }
 
-.dms-religion-symbol {
-    width: 4.5rem;
-}
-
 .dms-religion-symbol input {
     text-align: center;
 }
@@ -3719,4 +3717,98 @@
     .dms-worlds-home {
         grid-template-columns: 1fr;
     }
+}
+
+.dms-religion-symbol {
+    width: 5.5rem;
+}
+
+.dms-religion-symbol-box {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    padding: 0.2rem;
+    border: 1px solid var(--dms-border, rgba(255, 255, 255, 0.15));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+}
+
+.dms-religion-symbol-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.dms-religion-symbol-actions {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+}
+
+.dms-religion-symbol-error {
+    color: #ff6b6b;
+}
+
+.dms-religion-symbol-img {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.3em;
+    object-fit: contain;
+    vertical-align: -0.2em;
+}
+
+.dms-web-edge {
+    cursor: pointer;
+    outline: none;
+}
+
+.dms-web-edge-hit {
+    pointer-events: stroke;
+}
+
+.dms-web-edge:hover path:first-child,
+.dms-web-edge:focus-visible path:first-child {
+    opacity: 1;
+    stroke-width: 4;
+}
+
+.dms-web-edge-info {
+    max-width: 640px;
+    margin: 0.75rem auto 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    display: grid;
+    gap: 0.6rem;
+}
+
+.dms-web-edge-side p {
+    margin: 0.25rem 0 0;
+    white-space: pre-wrap;
+}
+
+.dms-web-edge-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Plan names and "why" wrap and grow instead of running past the edge (AutoTextarea). */
+.dms-clock-body textarea,
+textarea.dms-relation-note {
+    resize: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    min-height: 0;
+}
+
+.dms-clock,
+.dms-relation,
+.dms-relation-head,
+.dms-clock-list > li,
+.dms-relation-list > li {
+    min-width: 0;
 }

@@ -327,3 +327,26 @@ export function daysUntilFull(clock: FactionClock): number | null {
     if (!clock.everyDays || clockDone(clock)) return null;
     return (clock.segments - clock.filled) * clock.everyDays - clock.progressDays;
 }
+
+// For the relation web: a faction name in lines of about 18 characters, at most 3.
+// Splits a name into short lines at spaces; a word longer than a line is cut, and a name past maxLines ends in "…".
+export function wrapName(name: string, width = 18, maxLines = 3): string[] {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of name.split(/\s+/).filter(Boolean)) {
+        const pieces = word.match(new RegExp(`.{1,${width}}`, "g")) ?? [];
+        for (const piece of pieces) {
+            if (!line) line = piece;
+            else if (line.length + 1 + piece.length <= width) line += " " + piece;
+            else {
+                lines.push(line);
+                line = piece;
+            }
+        }
+    }
+    if (line) lines.push(line);
+    if (lines.length <= maxLines) return lines;
+    const kept = lines.slice(0, maxLines);
+    kept[maxLines - 1] = kept[maxLines - 1].slice(0, width - 1).trimEnd() + "…";
+    return kept;
+}

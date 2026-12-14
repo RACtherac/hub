@@ -33,7 +33,9 @@ import {
 } from "../../utils/dmFactions";
 import { religionsOfFaction } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
+import AutoTextarea from "./AutoTextarea";
 import RelationWeb from "./RelationWeb";
+import { ReligionSymbol } from "./ReligionsView";
 
 // =====================================
 // World Builder: Factions section
@@ -343,7 +345,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                                             ×
                                         </button>
                                     </div>
-                                    <input
+                                    <AutoTextarea
                                         className="dms-relation-note"
                                         aria-label="Why"
                                         value={relation.note}
@@ -379,7 +381,8 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                                 {faiths.map((r) => (
                                     <li key={r.id}>
                                         <button type="button" className="dms-link-button" onClick={() => onOpenReligion(r.id)}>
-                                            {r.symbol && `${r.symbol} `}{r.name || "Untitled religion"} →
+                                            <ReligionSymbol religion={r} />
+                                            {r.name || "Untitled religion"} →
                                         </button>
                                     </li>
                                 ))}
@@ -443,7 +446,7 @@ function ClockRow({ clock, color, calendar, calendarName, onChange, onTick, onRe
         <li className={done ? "dms-clock done" : "dms-clock"}>
             <ClockFace clock={clock} color={color} onSet={(filled) => onChange({ filled })} />
             <div className="dms-clock-body">
-                <input aria-label="Plan" value={clock.label} placeholder="What happens when it fills" onChange={(e) => onChange({ label: e.target.value })} />
+                <AutoTextarea singleLine aria-label="Plan" value={clock.label} placeholder="What happens when it fills" onChange={(e) => onChange({ label: e.target.value.replace(/\n/g, " ") })} />
                 <div className="dms-clock-controls">
                     <button type="button" className="dms-icon-button" aria-label="Back one" title="Back one" disabled={clock.filled === 0} onClick={() => onTick(-1)}>
                         −
