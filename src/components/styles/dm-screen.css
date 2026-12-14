@@ -3812,3 +3812,117 @@ textarea.dms-relation-note {
 .dms-relation-list > li {
     min-width: 0;
 }
+
+/* ---------------- Regions ---------------- */
+
+.dms-region-tree {
+    gap: 0.25rem;
+}
+
+.dms-region-tree > li {
+    display: flex;
+    align-items: stretch;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.dms-region-tree .dms-encounter-item {
+    flex: 1;
+    min-width: 0;
+}
+
+.dms-region-fold {
+    flex: none;
+    width: 1.2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+    font: inherit;
+    cursor: pointer;
+}
+
+span.dms-region-fold {
+    cursor: default;
+}
+
+.dms-region-path {
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    overflow-wrap: anywhere;
+}
+
+.dms-region-faiths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.dms-route-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.dms-route-days {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.dms-route-days input {
+    width: 4.5rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--text);
+    padding: 0.3rem 0.45rem;
+    font: inherit;
+}
+
+.dms-route {
+    border-left-color: var(--text-dim);
+}
+
+.dms-travel-plan {
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.dms-travel-plan ol {
+    margin: 0.35rem 0 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+}
+
+/* The side column of a sheet is 260px: nothing in it may stretch it wider.
+   (A grid or flex item is as wide as its widest content unless min-width is 0,
+   and a select is as wide as its longest option, e.g. a long faction name.) */
+.dms-npc-side,
+.dms-npc-side .dms-inspector-section,
+.dms-npc-side .dms-field {
+    min-width: 0;
+}
+
+.dms-npc-side select {
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+
+.dms-npc-side .dms-relation-add select {
+    width: 0;
+}
+
+.dms-npc-side .dms-relation-add .dms-button {
+    flex: none;
+}
+
+.dms-npc-side .dms-link-button,
+.dms-npc-side .dms-connection-list li {
+    overflow-wrap: anywhere;
+}

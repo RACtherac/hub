@@ -198,6 +198,9 @@ export function removeFaction(world: World, factionId: string): World {
         factions: world.factions
             .filter((f) => f.id !== factionId)
             .map((f) => ({ ...f, relations: f.relations.filter((r) => r.factionId !== factionId) })),
+        // Religions it spoke for and regions it held are left without one.
+        religions: world.religions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
+        regions: world.regions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
     };
 }
 

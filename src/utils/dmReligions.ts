@@ -158,6 +158,7 @@ export function removeReligion(world: World, religionId: string, removeHolidays 
         holidays: removeHolidays
             ? world.holidays.filter((h) => h.religionId !== religionId)
             : world.holidays.map((h) => (h.religionId === religionId ? { ...h, religionId: "" } : h)),
+        regions: world.regions.map((r) => (r.religionIds.includes(religionId) ? { ...r, religionIds: r.religionIds.filter((id) => id !== religionId) } : r)),
     };
 }
 
