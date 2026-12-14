@@ -6,6 +6,7 @@ import "../components/styles/dm-screen.css";
 import ConfirmButton from "../components/DmScreen/ConfirmButton";
 import FactionsView from "../components/WorldBuilder/FactionsView";
 import HolidaysView from "../components/WorldBuilder/HolidaysView";
+import RegionsView from "../components/WorldBuilder/RegionsView";
 import ReligionsView from "../components/WorldBuilder/ReligionsView";
 import { createCalendar, type Calendar } from "../utils/dmCalendar";
 import { relativeTime } from "../utils/devTools";
@@ -44,13 +45,14 @@ import {
 // campaigns to it later, or start from a campaign that has none yet.
 // ?world= opens a world; ?campaign= opens that campaign's world (or offers to
 // make one), which is how the DM screen and Campaigns page link here.
-// ?section= picks the section, and ?faction= / ?religion= the open faction or
-// religion. Dates (holidays, when clocks fill) use a connected campaign's
+// ?section= picks the section, and ?faction= / ?religion= / ?region= the open
+// faction, religion or region. Dates (holidays, when clocks fill) use a connected campaign's
 // calendar, or the default calendar while no campaign is connected.
 
 const SECTIONS = [
     { id: "overview", label: "🌍 Overview" },
     { id: "factions", label: "⚔ Factions" },
+    { id: "regions", label: "🗺 Regions" },
     { id: "religions", label: "🕯 Religions" },
     { id: "holidays", label: "🎉 Holidays" },
 ] as const;
@@ -242,6 +244,8 @@ export default function WorldBuilderPage() {
                                 onOpenFaction={(id) => setParams({ section: "factions", faction: id })}
                                 activeReligionId={searchParams.get("religion")}
                                 onOpenReligion={(id) => setParams({ section: "religions", religion: id })}
+                                activeRegionId={searchParams.get("region")}
+                                onOpenRegion={(id) => setParams({ section: "regions", region: id })}
                                 onConnect={(campaignId) => connect(campaignId, world.id)}
                                 onUnlink={(campaignId) => {
                                     connect(campaignId, "");
@@ -311,6 +315,7 @@ function WorldsHome({ worlds, campaigns, campaignsIn, campaignLabel, onOpen, onC
                                     <small>
                                         {[
                                             w.factions.length && `${w.factions.length} factions`,
+                                            w.regions.length && `${w.regions.length} regions`,
                                             w.religions.length && `${w.religions.length} religions`,
                                             w.holidays.length && `${w.holidays.length} holidays`,
                                         ].filter(Boolean).join(" · ")}
@@ -449,6 +454,8 @@ interface WorldSheetProps {
     onOpenFaction: (factionId: string | null) => void;
     activeReligionId: string | null;
     onOpenReligion: (religionId: string | null) => void;
+    activeRegionId: string | null;
+    onOpenRegion: (regionId: string | null) => void;
     onConnect: (campaignId: string) => void;
     onUnlink: (campaignId: string) => void;
     onDelete: () => void;
@@ -491,6 +498,7 @@ function WorldSheet(props: WorldSheetProps) {
                     >
                         {s.label}
                         {s.id === "factions" && world.factions.length > 0 && ` (${world.factions.length})`}
+                        {s.id === "regions" && world.regions.length > 0 && ` (${world.regions.length})`}
                         {s.id === "religions" && world.religions.length > 0 && ` (${world.religions.length})`}
                         {s.id === "holidays" && world.holidays.length > 0 && ` (${world.holidays.length})`}
                     </button>
@@ -506,6 +514,16 @@ function WorldSheet(props: WorldSheetProps) {
                     activeFactionId={props.activeFactionId}
                     onOpenFaction={props.onOpenFaction}
                     onOpenReligion={props.onOpenReligion}
+                    onOpenRegion={props.onOpenRegion}
+                />
+            ) : section === "regions" ? (
+                <RegionsView
+                    world={world}
+                    onChangeWorld={props.onChangeWorld}
+                    activeRegionId={props.activeRegionId}
+                    onOpenRegion={props.onOpenRegion}
+                    onOpenFaction={props.onOpenFaction}
+                    onOpenReligion={props.onOpenReligion}
                 />
             ) : section === "religions" ? (
                 <ReligionsView
@@ -515,6 +533,7 @@ function WorldSheet(props: WorldSheetProps) {
                     activeReligionId={props.activeReligionId}
                     onOpenReligion={props.onOpenReligion}
                     onOpenFaction={props.onOpenFaction}
+                    onOpenRegion={props.onOpenRegion}
                 />
             ) : section === "holidays" ? (
                 <HolidaysView

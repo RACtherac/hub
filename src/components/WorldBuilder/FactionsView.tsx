@@ -31,6 +31,7 @@ import {
     type FactionClock,
     type Stance,
 } from "../../utils/dmFactions";
+import { regionsHeldBy } from "../../utils/dmRegions";
 import { religionsOfFaction } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
 import AutoTextarea from "./AutoTextarea";
@@ -47,6 +48,7 @@ interface FactionsViewProps {
     calendar: Calendar;
     calendarName: string;
     onOpenReligion: (religionId: string) => void;
+    onOpenRegion: (regionId: string) => void;
     // Changes the world, like adding a faction, and saves it.
     onChangeWorld: (change: (world: World) => World) => void;
     // The open faction, kept in the URL by the page.
@@ -56,7 +58,7 @@ interface FactionsViewProps {
 
 const powerLabel = (power: number) => POWER_LEVELS.find((p) => p.value === power)?.label ?? "";
 
-export default function FactionsView({ world, calendar, calendarName, onOpenReligion, onChangeWorld, activeFactionId, onOpenFaction }: FactionsViewProps) {
+export default function FactionsView({ world, calendar, calendarName, onOpenReligion, onOpenRegion, onChangeWorld, activeFactionId, onOpenFaction }: FactionsViewProps) {
     const [view, setView] = useState<"sheets" | "web">("sheets");
     const factions = sortedFactions(world.factions);
     const faction = findFaction(world, activeFactionId) ?? factions[0];
@@ -164,6 +166,7 @@ export default function FactionsView({ world, calendar, calendarName, onOpenReli
                             calendar={calendar}
                             calendarName={calendarName}
                             onOpenReligion={onOpenReligion}
+                            onOpenRegion={onOpenRegion}
                             onChange={(change) => changeFaction(faction.id, change)}
                             onDelete={() => {
                                 onChangeWorld((w) => removeFaction(w, faction.id));
@@ -188,13 +191,15 @@ interface FactionSheetProps {
     calendar: Calendar;
     calendarName: string;
     onOpenReligion: (religionId: string) => void;
+    onOpenRegion: (regionId: string) => void;
     onChange: (change: (faction: Faction) => Faction) => void;
     onDelete: () => void;
     onOpenFaction: (factionId: string) => void;
 }
 
-function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, onChange, onDelete, onOpenFaction }: FactionSheetProps) {
+function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, onOpenRegion, onChange, onDelete, onOpenFaction }: FactionSheetProps) {
     const faiths = religionsOfFaction(world, faction.id);
+    const holds = regionsHeldBy(world, faction.id);
     const set = (fields: Partial<Omit<Faction, "id">>) => onChange((f) => ({ ...f, ...fields }));
     const others = unrelatedFactions(world, faction);
     const [newRelation, setNewRelation] = useState("");
@@ -373,6 +378,22 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                         )}
                         {world.factions.length < 2 && <p className="dms-inspector-help">Add another faction to say how these two get along.</p>}
                     </div>
+
+                    {holds.length > 0 && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Holds</span>
+                            <ul className="dms-connection-list">
+                                {holds.map((r) => (
+                                    <li key={r.id}>
+                                        <button type="button" className="dms-link-button" onClick={() => onOpenRegion(r.id)}>
+                                            {r.name || "Untitled region"} →
+                                        </button>
+                                        {r.kind && <small> · {r.kind}</small>}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     {faiths.length > 0 && (
                         <div className="dms-inspector-section">

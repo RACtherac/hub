@@ -18,6 +18,7 @@ import {
     type Deity,
     type Religion,
 } from "../../utils/dmReligions";
+import { regionsOfReligion } from "../../utils/dmRegions";
 import type { World } from "../../utils/dmWorld";
 import { HolidayRow } from "./HolidaysView";
 
@@ -88,9 +89,10 @@ interface ReligionsViewProps {
     activeReligionId: string | null;
     onOpenReligion: (religionId: string | null) => void;
     onOpenFaction: (factionId: string) => void;
+    onOpenRegion: (regionId: string) => void;
 }
 
-export default function ReligionsView({ world, calendar, onChangeWorld, activeReligionId, onOpenReligion, onOpenFaction }: ReligionsViewProps) {
+export default function ReligionsView({ world, calendar, onChangeWorld, activeReligionId, onOpenReligion, onOpenFaction, onOpenRegion }: ReligionsViewProps) {
     const religions = sortedReligions(world.religions);
     const religion = findReligion(world, activeReligionId) ?? religions[0];
 
@@ -147,6 +149,7 @@ export default function ReligionsView({ world, calendar, onChangeWorld, activeRe
                             onOpenReligion(null);
                         }}
                         onOpenFaction={onOpenFaction}
+                        onOpenRegion={onOpenRegion}
                     />
                 ) : (
                     <p className="dms-empty">
@@ -166,13 +169,15 @@ interface ReligionSheetProps {
     onChangeWorld: (change: (world: World) => World) => void;
     onDelete: (removeHolidays: boolean) => void;
     onOpenFaction: (factionId: string) => void;
+    onOpenRegion: (regionId: string) => void;
 }
 
-function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onOpenFaction }: ReligionSheetProps) {
+function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onOpenFaction, onOpenRegion }: ReligionSheetProps) {
     const set = (fields: Partial<Omit<Religion, "id">>) => onChangeWorld((w) => updateReligion(w, religion.id, fields));
     const setDeity = (id: string, fields: Partial<Deity>) => set({ deities: religion.deities.map((d) => (d.id === id ? { ...d, ...fields } : d)) });
     const holyDays = holidaysOf(world, religion.id);
     const faction = findFaction(world, religion.factionId);
+    const worshippedIn = regionsOfReligion(world, religion.id);
 
     return (
         <>
@@ -305,6 +310,23 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                             </button>
                         </div>
                     )}
+                    <div className="dms-inspector-section">
+                        <span className="dms-subtitle">Worshipped in</span>
+                        {worshippedIn.length ? (
+                            <ul className="dms-connection-list">
+                                {worshippedIn.map((r) => (
+                                    <li key={r.id}>
+                                        <button type="button" className="dms-link-button" onClick={() => onOpenRegion(r.id)}>
+                                            {r.name || "Untitled region"} →
+                                        </button>
+                                        {r.kind && <small> · {r.kind}</small>}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="dms-inspector-help">Mark where it's worshipped under "Faiths here" on a region's sheet.</p>
+                        )}
+                    </div>
                 </div>
             </div>
         </>

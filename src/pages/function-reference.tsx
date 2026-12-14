@@ -1753,7 +1753,7 @@ const PROJECTS: Project[] = [
     label: "World Builder",
     tag: "tool",
     route: "/world-builder",
-    description: "Build worlds on their own or for a campaign, and connect campaigns to them any time (several can share one): write its pitch, tone and themes, run its factions with goals, secrets, one-way relations, progress clocks and a relationship web, and add religions and holidays. Holidays and timed clocks show on the DM screen calendar, and clocks fill as in-game days pass there.",
+    description: "Build worlds on their own or for a campaign, and connect campaigns to them any time (several can share one): write its pitch, tone and themes, map its regions with routes and travel times, run its factions with goals, secrets, one-way relations, progress clocks and a relationship web, and add religions and holidays. Holidays and timed clocks show on the DM screen calendar, and clocks fill as in-game days pass there.",
     tree: {
       name: "WorldBuilderPage()",
       children: [
@@ -1764,6 +1764,7 @@ const PROJECTS: Project[] = [
           children: [
             { name: "WorldOverview()" },
             { name: "FactionsView()", children: [{ name: "FactionSheet()", children: [{ name: "ClockRow()", children: [{ name: "ClockFace()" }] }] }, { name: "RelationWeb()" }] },
+            { name: "RegionsView()", children: [{ name: "RegionSheet()" }] },
             { name: "ReligionsView()", children: [{ name: "ReligionSheet()", children: [{ name: "SymbolPicker()" }, { name: "HolidayRow()" }] }] },
             { name: "HolidaysView()", children: [{ name: "HolidayRow()" }] },
           ],
@@ -1772,7 +1773,8 @@ const PROJECTS: Project[] = [
     },
     improvements: [
       "Link a faction leader to an NPC in a campaign that uses the world.",
-      "Regions and places in a hierarchy (continent, realm, city, district) that DM screen locations can hang off.",
+      "Let DM screen locations hang off a region, and travel there by moving the campaign calendar by the route's days.",
+      "A map view of regions with routes drawn between them.",
       "A history timeline on the same calendar as the campaign.",
       "Pantheons, cultures and naming rules that feed the DM screen's generators.",
     ],
@@ -1822,6 +1824,20 @@ const PROJECTS: Project[] = [
         detail: "Holy days are holidays with this religionId, edited with HolidayRow(). Deleting a religion keeps its holy days as civic holidays (removeReligion()). A faction picked as speaking for it shows the religion on its own sheet (religionsOfFaction()). The symbol is either typed text or an uploaded picture (SymbolPicker(), shrunk to 160px PNG with resizeImageToDataUrl(..., keepTransparency) and saved as symbolImage); ReligionSymbol() shows it in lists and on faction sheets.",
         file: "src/components/WorldBuilder/ReligionsView.tsx",
         props: ["world: World", "calendar: Calendar", "onChangeWorld", "activeReligionId: string | null", "onOpenReligion", "onOpenFaction"],
+      },
+      {
+        name: "RegionsView() / RegionSheet()",
+        description: "The Regions section: every place in the world as a foldable tree (continent, kingdom, city…), and a sheet for the open one with its kind, where it lies, who holds it, its faiths, routes and a travel planner.",
+        detail: "?region= keeps the open region. \"Lies in\" offers every region except this one and what is inside it, so a region can't end up inside itself. \"+ Add a place inside\" makes a child. Routes join two regions both ways with days (quarter days, up to 365), a kind (road, trail, river, sea, magic) and a note. \"Travel from here\" shows the quickest way to another region with quickestRoute(). Factions list the regions they hold, religions where they are worshipped.",
+        file: "src/components/WorldBuilder/RegionsView.tsx",
+        props: ["world: World", "onChangeWorld", "activeRegionId: string | null", "onOpenRegion", "onOpenFaction", "onOpenReligion"],
+        state: ["closed: Set<string> (folded regions)", "routeTo / travelTo: string"],
+      },
+      {
+        name: "dmRegions.ts",
+        description: "Regions nested in each other and the routes between them.",
+        detail: "Region { name, kind, parentId, factionId, religionIds, climate, population, description, secret, notes } and Route { from, to, days, kind, note } live on World.regions / World.routes. regionTree() lists them parents first, A–Z; regionPath() gives what a region lies in. updateRegion() ignores a move into its own part; removeRegion() moves what was inside up a level and drops its routes. quickestRoute() is Dijkstra over the routes by days. normalizeRegions() drops missing parents, loops and unknown faction/religion ids; deleting a faction or religion clears it from regions.",
+        file: "src/utils/dmRegions.ts",
       },
       {
         name: "HolidaysView() / HolidayRow()",

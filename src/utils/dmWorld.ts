@@ -1,5 +1,6 @@
 import type { CampaignStore } from "./dmCampaigns";
 import { normalizeFactions, type Faction } from "./dmFactions";
+import { normalizeRegions, normalizeRoutes, type Region, type Route } from "./dmRegions";
 import { normalizeHolidays, normalizeReligions, type Holiday, type Religion } from "./dmReligions";
 import { makeId } from "./makeId";
 
@@ -26,6 +27,9 @@ export interface World {
     religions: Religion[];
     // Civic holidays and religions' holy days, every year on the campaigns' calendars.
     holidays: Holiday[];
+    // Places, nested inside each other, and the routes between them.
+    regions: Region[];
+    routes: Route[];
     createdAt: number;
     updatedAt: number;
 }
@@ -36,7 +40,7 @@ export interface WorldList {
 }
 
 export function createWorld(fields: Partial<World> = {}, now = Date.now()): World {
-    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], createdAt: now, updatedAt: now, ...fields };
+    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], regions: [], routes: [], createdAt: now, updatedAt: now, ...fields };
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -53,6 +57,8 @@ export function normalizeWorlds(value: unknown): WorldList {
         if (!id || seen.has(id)) continue;
         seen.add(id);
         const religions = normalizeReligions(w.religions);
+        const factions = normalizeFactions(w.factions);
+        const regions = normalizeRegions(w.regions, new Set(factions.map((f) => f.id)), new Set(religions.map((r) => r.id)));
         worlds.push({
             id,
             name: text(w.name),
@@ -61,9 +67,11 @@ export function normalizeWorlds(value: unknown): WorldList {
             tone: text(w.tone),
             themes: text(w.themes),
             notes: text(w.notes),
-            factions: normalizeFactions(w.factions),
+            factions,
             religions,
             holidays: normalizeHolidays(w.holidays, religions),
+            regions,
+            routes: normalizeRoutes(w.routes, regions),
             createdAt: time(w.createdAt),
             updatedAt: time(w.updatedAt),
         });
