@@ -38,6 +38,8 @@ import AutoTextarea from "./AutoTextarea";
 import { dynastiesOfFaction } from "../../utils/dmDynasties";
 import RelationWeb from "./RelationWeb";
 import { ReligionSymbol } from "./ReligionsView";
+import SymbolPicker from "./SymbolPicker";
+import CrestMaker from "./CrestMaker";
 import { HistorySection } from "./WorldLinks";
 import { useWorldNav } from "./worldNav";
 
@@ -129,7 +131,11 @@ export default function FactionsView({ world, calendar, calendarName, onOpenReli
                                         }}
                                     >
                                         <span>
-                                            <span className="dms-faction-dot" style={{ background: f.color }} aria-hidden="true" />
+                                            {f.symbolImage ? (
+                                                <img className="dms-faction-crest" src={f.symbolImage} alt="" />
+                                            ) : (
+                                                <span className="dms-faction-dot" style={{ background: f.color }} aria-hidden="true" />
+                                            )}
                                             {f.name || "Untitled faction"}
                                         </span>
                                         <small>
@@ -156,6 +162,8 @@ export default function FactionsView({ world, calendar, calendarName, onOpenReli
                     ) : view === "web" ? (
                         <RelationWeb
                             factions={factions}
+                            onMoveFaction={(id, webPos) => changeFaction(id, (f) => ({ ...f, webPos }))}
+                            onResetLayout={() => onChangeWorld((w) => ({ ...w, factions: w.factions.map((f) => ({ ...f, webPos: null })) }))}
                             onOpenFaction={(id) => {
                                 onOpenFaction(id);
                                 setView("sheets");
@@ -214,6 +222,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
     const leaderCampaign = campaignNpcs.find((c) => c.campaignId === faction.leaderCampaignId);
     const leaderNpc = leaderCampaign?.npcs.find((n) => n.id === faction.leaderNpcId);
     const npcCount = campaignNpcs.reduce((sum, c) => sum + c.npcs.length, 0);
+    const [makingCrest, setMakingCrest] = useState(false);
 
     return (
         <>
@@ -222,6 +231,20 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                     <span>Faction</span>
                     <input value={faction.name} onChange={(e) => set({ name: e.target.value })} />
                 </label>
+                <SymbolPicker
+                    label="Crest"
+                    symbol=""
+                    image={faction.symbolImage}
+                    placeholder=""
+                    alt={`Crest of ${faction.name || "this faction"}`}
+                    allowText={false}
+                    // An uploaded picture or a removed one no longer matches the crest maker's settings.
+                    onChange={({ symbolImage = "" }) => set({ symbolImage, crest: null })}
+                >
+                    <button type="button" className="dms-link-button" aria-expanded={makingCrest} onClick={() => setMakingCrest((open) => !open)}>
+                        🛡 {faction.crest ? "Edit crest" : "Crest maker"}
+                    </button>
+                </SymbolPicker>
                 <div className="dms-faction-colors" role="group" aria-label="Colour">
                     {FACTION_COLORS.map((color) => (
                         <button
@@ -237,6 +260,18 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                 </div>
                 <ConfirmButton label="Delete faction" onConfirm={onDelete} />
             </div>
+
+            {makingCrest && (
+                <CrestMaker
+                    initial={faction.crest}
+                    name={faction.name}
+                    onCancel={() => setMakingCrest(false)}
+                    onSave={(crest, symbolImage) => {
+                        set({ crest, symbolImage });
+                        setMakingCrest(false);
+                    }}
+                />
+            )}
 
             <div className="dms-npc-sheet">
                 <div className="dms-recap-main dms-faction-fields">

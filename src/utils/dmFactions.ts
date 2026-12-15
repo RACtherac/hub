@@ -1,3 +1,4 @@
+import { normalizeCrest, type Crest } from "./dmCrest";
 import { makeId } from "./makeId";
 import type { World } from "./dmWorld";
 
@@ -74,6 +75,12 @@ export interface Faction {
     name: string;
     kind: string;
     color: string;
+    // The crest picture (a small data URL), uploaded or made in the crest maker, or "".
+    symbolImage: string;
+    // The crest maker's settings when the picture was made there, so it can be edited again.
+    crest: Crest | null;
+    // Where it was dragged to on the relationship web, or null to sit on the circle.
+    webPos: { x: number; y: number } | null;
     motto: string;
     // What they want, and how they go about it.
     goal: string;
@@ -103,6 +110,9 @@ export function createFaction(fields: Partial<Faction> = {}): Faction {
         name: "New faction",
         kind: "",
         color: FACTION_COLORS[0],
+        symbolImage: "",
+        crest: null,
+        webPos: null,
         motto: "",
         goal: "",
         methods: "",
@@ -143,6 +153,12 @@ function normalizeClock(value: unknown): FactionClock | null {
     return { id: text(c.id) || makeId(), label: text(c.label), segments, filled, everyDays, progressDays: progressLimit(everyDays, filled, segments, whole(c.progressDays, 0)) };
 }
 
+function normalizeWebPos(value: unknown): Faction["webPos"] {
+    if (!value || typeof value !== "object") return null;
+    const { x, y } = value as Record<string, unknown>;
+    return typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
 function normalizeFaction(value: unknown): Faction | null {
     if (!value || typeof value !== "object") return null;
     const f = value as Record<string, unknown>;
@@ -161,6 +177,9 @@ function normalizeFaction(value: unknown): Faction | null {
         name: text(f.name),
         kind: text(f.kind),
         color: text(f.color) || FACTION_COLORS[0],
+        crest: normalizeCrest(f.crest),
+        symbolImage: text(f.symbolImage).startsWith("data:image/") ? text(f.symbolImage) : "",
+        webPos: normalizeWebPos(f.webPos),
         motto: text(f.motto),
         goal: text(f.goal),
         methods: text(f.methods),

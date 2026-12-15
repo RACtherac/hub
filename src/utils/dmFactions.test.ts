@@ -132,3 +132,19 @@ test("wrapName splits long faction names and caps the lines", () => {
     assert.ok(capped[1].endsWith("…"));
     assert.ok(capped.every((line) => line.length <= 10));
 });
+
+test("faction crests and web positions load safely", () => {
+    const [kept, cleaned] = normalizeFactions([
+        { id: "a", name: "A", symbolImage: "data:image/png;base64,AAAA", crest: { shape: "kite", charge: "tower", chargeCount: 3 }, webPos: { x: 120, y: 300 } },
+        { id: "b", name: "B", symbolImage: "https://example.com/crest.png", crest: "lion", webPos: { x: "1", y: 2 } },
+    ]);
+    assert.equal(kept.crest?.shape, "kite");
+    assert.equal(kept.crest?.charge, "tower");
+    assert.equal(kept.crest?.chargeCount, 3);
+    assert.equal(kept.crest?.division, "plain");
+    assert.equal(cleaned.crest, null);
+    assert.equal(kept.symbolImage, "data:image/png;base64,AAAA");
+    assert.deepEqual(kept.webPos, { x: 120, y: 300 });
+    assert.equal(cleaned.symbolImage, "");
+    assert.equal(cleaned.webPos, null);
+});

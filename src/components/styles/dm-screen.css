@@ -3720,7 +3720,9 @@
 }
 
 .dms-religion-symbol {
-    width: 5.5rem;
+    width: auto;
+    min-width: 5.5rem;
+    max-width: 11rem;
 }
 
 .dms-religion-symbol-box {
@@ -3743,6 +3745,7 @@
 
 .dms-religion-symbol-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
     font-size: 0.8rem;
 }
@@ -4244,4 +4247,135 @@ span.dms-region-fold {
 
 .dms-travel .dms-travel-plan .dms-button {
     margin-top: 0.5rem;
+}
+
+/* ---------------- Faction crests and dragging on the web ---------------- */
+
+.dms-faction-crest {
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.4rem;
+    object-fit: contain;
+    vertical-align: -0.25em;
+}
+
+.dms-web-node {
+    touch-action: none;
+}
+
+.dms-web-node.dragging {
+    cursor: grabbing;
+}
+
+.dms-web-badge {
+    fill: var(--surface, #1e1e2a);
+}
+
+.dms-web-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.dms-web-power--small {
+    font-size: 10px;
+    pointer-events: none;
+}
+
+/* ---------------- Crest maker ---------------- */
+
+.dms-religion-symbol-box--empty {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-style: dashed;
+    color: var(--text-dim);
+    font-size: 1.1rem;
+}
+
+.dms-religion-symbol-box--empty small {
+    font-size: 0.6rem;
+}
+
+.dms-faction-crest-field .dms-religion-symbol-box {
+    width: 3.6rem;
+    height: 3.6rem;
+}
+
+.dms-crest-maker {
+    display: grid;
+    grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--dms-border, rgba(255, 255, 255, 0.15));
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.dms-crest-preview svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dms-crest-warning {
+    margin: 0.6rem 0 0;
+    color: #f0b429;
+    font-size: 0.8rem;
+}
+
+.dms-crest-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.dms-crest-tinctures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: -0.2rem;
+}
+
+.dms-crest-tincture {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.dms-crest-tincture.active {
+    outline: 2px solid var(--accent, #e3b12b);
+    outline-offset: 2px;
+}
+
+.dms-crest-actions,
+.dms-crest-actions-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dms-crest-actions {
+    justify-content: space-between;
+}
+
+@media (max-width: 700px) {
+    .dms-crest-maker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dms-crest-preview {
+        width: min(200px, 100%);
+        margin: 0 auto;
+    }
 }
