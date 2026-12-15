@@ -1353,7 +1353,7 @@ const PROJECTS: Project[] = [
             },
             {
               name: "LocationManager()",
-              children: [{ name: "LocationSheet()" }],
+              children: [{ name: "LocationSheet()", children: [{ name: "TravelPanel()" }] }],
             },
             {
               name: "ItemManager()",
@@ -1391,7 +1391,7 @@ const PROJECTS: Project[] = [
             },
             {
               name: "CalendarView()",
-              children: [{ name: "CalendarSettings()" }],
+              children: [{ name: "CalendarSettings()" }, { name: "TravelPanel()" }],
             },
             {
               name: "StoryBoard()",
@@ -1520,9 +1520,9 @@ const PROJECTS: Project[] = [
       {
         name: "NpcManager()",
         description: "The NPCs tab: a searchable list of named NPCs and the selected NPC's sheet.",
-        detail: "npcMatches() filters the list so every typed word has to appear somewhere on the sheet. NpcSheet() edits race, alignment, AC, HP, attacks, loot, location (suggesting Location card titles from locationNames()), notes and an image. Its side column lists the story board cards linked to the NPC (npcCards()), the quests they take part in and in which stages (npcQuests()), the items they carry (itemsHeldBy(), with '→ Party' and 'Give an item…'), and buttons that put the NPC on the current board or add them to the active encounter through combatantFromNpc().",
+        detail: "npcMatches() filters the list so every typed word has to appear somewhere on the sheet. NpcSheet() edits race, alignment, AC, HP, attacks, loot, location (suggesting Location card titles from locationNames()), notes and an image. Its side column lists the story board cards linked to the NPC (npcCards()), the quests they take part in and in which stages (npcQuests()), the items they carry (itemsHeldBy(), with '→ Party' and 'Give an item…'), and buttons that put the NPC on the current board or add them to the active encounter through combatantFromNpc(). With a world, a 🎲 next to the name makes one from the naming rules of the peoples where the NPC can be found (regionOfPlace() matches their location to a Location's region, namingCultures() falls back to every people in the world), and the side column lists factions in the world this NPC leads (Faction.leaderCampaignId / leaderNpcId). ?npc= in the URL opens that NPC, which is how a faction leader links here.",
         file: "src/components/DmScreen/NpcManager.tsx",
-        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "onShowCard: (boardId: string, nodeId: string) => void", "onOpenItem: (itemId: string) => void", "onOpenQuest: (questId: string) => void"],
+        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "onShowCard: (boardId: string, nodeId: string) => void", "onOpenItem: (itemId: string) => void", "onOpenQuest: (questId: string) => void", "world?: World", "campaignId?: string", "onOpenWorld?: (link) => void"],
         state: ["query: string"],
       },
       {
@@ -1544,9 +1544,9 @@ const PROJECTS: Project[] = [
       {
         name: "LocationManager()",
         description: "The Locations tab: towns, taverns and dungeons with a description, notable feature, who's there, a rumour and a danger, each typed or generated.",
-        detail: "locationMatches() searches the list. '+ Blank location' or '🎲 Generate one' (generateLocation()) adds a location. LocationSheet() has a 🎲 button next to every field that rerolls only that field for the location's type (generateField()), and '🎲 Generate all' refills every generated field while keeping the notes. The type field suggests LOCATION_KINDS. The side column lists NPCs whose location matches the name, the location's story board cards (locationCards()) and '+ Put on story board', which adds a linked Location card.",
+        detail: "locationMatches() searches the list. '+ Blank location' or '🎲 Generate one' (generateLocation()) adds a location. LocationSheet() has a 🎲 button next to every field that rerolls only that field for the location's type (generateField()), and '🎲 Generate all' refills every generated field while keeping the notes. The type field suggests LOCATION_KINDS. The side column lists NPCs whose location matches the name, the location's story board cards (locationCards()) and '+ Put on story board', which adds a linked Location card. With a world, a 'World region' select puts the location in one of its regions (Location.regionId). Then the side column links to the region and shows TravelPanel() for going there; the name 🎲 for a village, town, city or keep uses a place name from the region's peoples (culturePlaceName()); and a 🌍 button next to the rumour picks a rumour heard there with pickRumours().",
         file: "src/components/DmScreen/LocationManager.tsx",
-        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "onShowCard: (boardId: string, nodeId: string) => void"],
+        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "onShowCard: (boardId: string, nodeId: string) => void", "world?: World", "onOpenWorld?: (link) => void"],
         state: ["query: string"],
       },
       {
@@ -1612,10 +1612,24 @@ const PROJECTS: Project[] = [
       {
         name: "CalendarView()",
         description: "The Calendar tab: today's in-game date and time, weather and moon, buttons to move time, a month grid with events and a list of what's coming up.",
-        detail: "Time moves with −1 h, +10 min, +1 h, +8 h, +1 day and +1 week through advanceTime(), and the hour and minute can be typed. 'Make … today' jumps to the picked day with goToDate(). Each day can show its weather (weatherOn(), with 🎲 to reroll that day) and a dot for events. The picked day lists its events with notes, '+ Story board' to add a linked Time card, and links to cards already on a board (eventCards()); removeEvent() leaves those cards unlinked. 'Coming up' lists upcomingEvents(). CalendarSettings() edits the year, era, moon cycle, whether weather is generated, the weekdays and the months with their lengths (setMonths() keeps today and every event on a valid day). focusDate opens on a day, e.g. from a Time card.",
+        detail: "Time moves with −1 h, +10 min, +1 h, +8 h, +1 day and +1 week through advanceTime(), and the hour and minute can be typed. 'Make … today' jumps to the picked day with goToDate(). Each day can show its weather (weatherOn(), with 🎲 to reroll that day) and a dot for events. The picked day lists its events with notes, '+ Story board' to add a linked Time card, and links to cards already on a board (eventCards()); removeEvent() leaves those cards unlinked. 'Coming up' lists upcomingEvents(). CalendarSettings() edits the year, era, moon cycle, whether weather is generated, the weekdays and the months with their lengths (setMonths() keeps today and every event on a valid day). focusDate opens on a day, e.g. from a Time card. With a world, TravelPanel() at the bottom of the side column sets where the party is and travels to another region.",
         file: "src/components/DmScreen/CalendarView.tsx",
-        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "focusDate: CalendarDate | null", "onFocused: () => void", "onShowCard: (boardId: string, nodeId: string) => void"],
+        props: ["data: DmScreenData", "setData: Dispatch<SetStateAction<DmScreenData>>", "focusDate: CalendarDate | null", "onFocused: () => void", "onShowCard: (boardId: string, nodeId: string) => void", "world?: World", "onOpenWorld?: (link) => void"],
         state: ["view: { year: number; month: number }", "selected: CalendarDate", "eventTitle: string", "settingsOpen: boolean"],
+      },
+      {
+        name: "TravelPanel()",
+        description: "Where the party is in the world, and a Travel button that takes the quickest route and moves the calendar on by the trip's days.",
+        detail: "Without destinationId (Calendar tab) it has a 'Party is in' select, which moves the party without time passing (placeParty()), and a 'Travel to' select. With destinationId (a location's region) it only offers going there, or '📍 The party starts here' when the party isn't anywhere yet. The plan lists each leg with its route kind, days and note. Travelling uses travelParty() (dmTravel.ts): DmScreenData.partyRegionId changes and advanceTime() moves the calendar, so the DM screen's usual 'world moved on' step fills timed faction clocks and reports holidays passed.",
+        file: "src/components/DmScreen/TravelPanel.tsx",
+        props: ["data: DmScreenData", "setData", "world: World", "destinationId?: string", "onOpenRegion: (id) => void"],
+        state: ["picked: string"],
+      },
+      {
+        name: "dmTravel.ts",
+        description: "Travel between world regions on the DM screen, and names and places from the world's peoples.",
+        detail: "partyTravelPlan() gives the quickest route (quickestRoute()) from DmScreenData.partyRegionId, or arriving at once when the party isn't anywhere. travelParty() moves the party and the calendar; with no way between the two it changes nothing. namingCultures() gives a region's peoples (culturesOfRegion()) or every people in the world when it has none; cultureNpcName() and culturePlaceName() pick one of those that has the right naming rules. regionOfPlace() finds the region of the location an NPC's free-text location names.",
+        file: "src/utils/dmTravel.ts",
       },
       {
         name: "StoryBoard()",
@@ -1753,7 +1767,7 @@ const PROJECTS: Project[] = [
     label: "World Builder",
     tag: "tool",
     route: "/world-builder",
-    description: "Build worlds on their own or for a campaign, and connect campaigns to them any time (several can share one): write its pitch, tone and themes, map its regions with routes and travel times, run its factions with goals, secrets, one-way relations, progress clocks and a relationship web, and add religions and holidays. Holidays and timed clocks show on the DM screen calendar, and clocks fill as in-game days pass there.",
+    description: "Build worlds on their own or for a campaign, and connect campaigns to them any time (several can share one): write its pitch, tone and themes, map its regions with routes and travel times, run its factions with goals, secrets, one-way relations, progress clocks and a relationship web, add religions and holidays, a history timeline of eras and events, peoples with naming rules, noble houses with family trees, and an economy of coins, trade goods and trade runs, and roll rumours from all of it. Holidays and timed clocks show on the DM screen calendar, and clocks fill as in-game days pass there.",
     tree: {
       name: "WorldBuilderPage()",
       children: [
@@ -1767,16 +1781,20 @@ const PROJECTS: Project[] = [
             { name: "RegionsView()", children: [{ name: "RegionSheet()" }] },
             { name: "ReligionsView()", children: [{ name: "ReligionSheet()", children: [{ name: "SymbolPicker()" }, { name: "HolidayRow()" }] }] },
             { name: "HolidaysView()", children: [{ name: "HolidayRow()" }] },
+            { name: "HistoryView()", children: [{ name: "EventSheet()" }, { name: "EraSheet()" }] },
+            { name: "CulturesView()", children: [{ name: "CultureSheet()" }] },
+            { name: "DynastiesView()", children: [{ name: "DynastySheet()", children: [{ name: "MemberEditor()" }] }] },
+            { name: "EconomyView()" },
+            { name: "RumoursView()" },
           ],
         },
       ],
     },
     improvements: [
-      "Link a faction leader to an NPC in a campaign that uses the world.",
-      "Let DM screen locations hang off a region, and travel there by moving the campaign calendar by the route's days.",
-      "A map view of regions with routes drawn between them.",
-      "A history timeline on the same calendar as the campaign.",
-      "Pantheons, cultures and naming rules that feed the DM screen's generators.",
+      "A map view of regions: upload a world map, pin regions on it and draw routes between the pins.",
+      "Mark each fact as DM only, known to players or rumour, and make a player handbook page of what the party has found out.",
+      "Search everything in a world, and export or import one world as a file.",
+      "Let trade prices drift over time, so a faction clock or a holiday can change what goods cost.",
     ],
     functions: [
       {
@@ -1804,7 +1822,7 @@ const PROJECTS: Project[] = [
       },
       {
         name: "WorldSheet() / WorldOverview()",
-        description: "The open world: its name, Delete world, and the Overview / Factions / Religions / Holidays chips; the Overview edits the pitch, tone, themes, summary and notes.",
+        description: "The open world: its name, Delete world, and the section chips (Overview, Factions, Regions, Religions, Holidays, History, Peoples, Houses, Economy, Rumours); the Overview edits the pitch, tone, themes, summary and notes.",
         detail: "When two or more campaigns are in the world, a 'Dates from' select picks whose calendar the dates use. WorldOverview() lists the campaigns in the world, each with a link to its DM screen and an Unlink ConfirmButton, and '+ Connect' adds any other campaign (one in another world moves here). A world with no campaign works on its own. 'Delete world' warns when several campaigns use it.",
         file: "src/pages/world-builder.tsx",
         props: ["world: World", "usedBy: Campaign[]", "otherCampaigns: Campaign[]", "campaignLabel", "calendarCampaignId", "onPickCalendar", "onChange", "onChangeWorld", "section", "onSection", "calendar", "calendarName", "activeFactionId", "onOpenFaction", "activeReligionId", "onOpenReligion", "onConnect", "onUnlink", "onDelete", "onOpenCampaign"],
@@ -1867,9 +1885,59 @@ const PROJECTS: Project[] = [
         file: "src/utils/dmFactions.ts",
       },
       {
+        name: "HistoryView() / EventSheet() / EraSheet()",
+        description: "The History section: a timeline of eras and events, oldest first, and a sheet for the open event or era.",
+        detail: "?event= keeps the open event or era (their ids never clash). Years are on the campaigns' year count, so every event shows how long ago it was from the picked campaign's today (yearsAgo()). An era runs from its start year until the next era starts (eraOf(), historyByEra()); events before the first era sit at the top. An event links to the factions, regions and religions involved with ToggleChips(), and those sheets list it under 'In history' (HistorySection() in WorldLinks.tsx). Deleting an era keeps its events.",
+        file: "src/components/WorldBuilder/HistoryView.tsx",
+        props: ["world: World", "onChangeWorld", "activeId: string | null"],
+      },
+      {
+        name: "CulturesView() / CultureSheet()",
+        description: "The Peoples section: cultures with their language, look, customs and values, naming rules, sample names and the regions they live in.",
+        detail: "Naming rules are lists separated by commas or new lines: given names, family names, and place name starts and ends that are joined (Frost + heim). 'Start from' fills them from NAME_PRESETS (Northern, Desert, Elvish). 'Try the names' shows six people and four places, rolled again when the rules change or on 🎲 More names. 'Lives in' sets Region.cultureIds; places inside a region share its peoples unless they have their own (culturesOfRegion()). The DM screen uses them to name NPCs and locations.",
+        file: "src/components/WorldBuilder/CulturesView.tsx",
+        props: ["world: World", "onChangeWorld", "activeCultureId: string | null"],
+        state: ["samples: { people: string[]; places: string[] }"],
+      },
+      {
+        name: "DynastiesView() / DynastySheet() / MemberEditor()",
+        description: "The Houses section: royal and noble houses with their seat, faction, motto and a family tree you build from the founder down.",
+        detail: "A new house starts with a founder. Click a member in the tree to edit them; '+ Child of …' adds the next generation and '+ Founder' another root. Each member has one parent in the house (their line), plus a spouse, born and died written as text. 'Child of' can't pick the member or their descendants (memberAndDescendants()). Removing a member moves their children up to the removed member's parent. The seat's region and the faction list the house on their sheets.",
+        file: "src/components/WorldBuilder/DynastiesView.tsx",
+        props: ["world: World", "onChangeWorld", "activeDynastyId: string | null"],
+        state: ["memberId: string"],
+      },
+      {
+        name: "EconomyView()",
+        description: "The Economy section: coins, trade goods, a grid of which regions make and want each good, and the best trade runs.",
+        detail: "Coins have a worth counted in the smallest coin; 'Use copper, silver, gold' adds 1 / 10 / 100. Goods have a usual price; where a good is made it costs 60% (PRODUCED_FACTOR) and where it is wanted 160% (NEEDED_FACTOR). A region with no say follows the region it lies in, shown dashed (marketOf()). Prices show in the biggest coin that makes at least one (formatPrice()). Trade runs pair each maker with each buyer joined by routes, best profit per day first (tradeRuns()). Regions list what they make and want under 'Trade'.",
+        file: "src/components/WorldBuilder/EconomyView.tsx",
+        props: ["world: World", "onChangeWorld"],
+      },
+      {
+        name: "RumoursView()",
+        description: "The Rumours section: tavern talk rolled from what is going on in the world, each linked to where it came from.",
+        detail: "pickRumours() (dmRumours.ts) shuffles rumourSeeds(): faction clocks at least half full or done, feuds and alliances, who holds which region, notes on routes, religions, holidays in the next 30 days, recent history and the best trade runs. 'Heard in' puts rumours about that region, what it lies in and what's inside it first. Rumours built on a DM-only secret only show with 'Let secrets slip', marked 🔒. They are not saved: roll again after the world changes. On the DM screen a location's 🌍 button uses the same rumours.",
+        file: "src/components/WorldBuilder/RumoursView.tsx",
+        props: ["world: World"],
+        state: ["regionId: string", "secrets: boolean", "rumours: Rumour[]"],
+      },
+      {
+        name: "worldNav.ts / WorldLinks.tsx",
+        description: "Links between World Builder sections, and small shared pieces.",
+        detail: "WorldNavContext gives every section the calendar, openFaction() / openRegion() / openReligion() / openEvent() / openCulture() / openDynasty(), and the NPCs of the connected campaigns (read from their saves) with openNpc(), which opens the DM screen at ?tab=npcs&npc=. ToggleChips() switches ids on and off as chips; HistorySection() lists the events a faction, region or religion took part in. A faction's Leader can be linked to one of those NPCs; the faction sheet then links to the NPC, and the NPC's sheet on the DM screen says who they lead.",
+        file: "src/components/WorldBuilder/worldNav.ts",
+      },
+      {
+        name: "dmHistory.ts / dmCultures.ts / dmDynasties.ts / dmEconomy.ts / dmRumours.ts",
+        description: "Pure helpers for the history timeline, peoples and names, houses and family trees, the economy, and rumours.",
+        detail: "Each has create, normalize, add, update and remove helpers working on a World. normalizeWorlds() drops links to things that no longer exist (an event's factions, a region's peoples or goods, a house's seat) and breaks parent loops in family trees. removeCulture() and removeGood() also take them off the regions. They are covered by dmWorldExtras.test.ts.",
+        file: "src/utils/dmHistory.ts",
+      },
+      {
         name: "dmWorld.ts",
         description: "Pure helpers for worlds: create, normalize, load, save, change, update, remove and sort.",
-        detail: "All worlds live under WORLDS_KEY \"dm-worlds-v1\". Campaigns point at a world with Campaign.worldId, so one world can be shared. changeWorld() applies a change to one world (like adding a faction) and bumps its updatedAt; worlds saved before factions existed load with none.",
+        detail: "All worlds live under WORLDS_KEY \"dm-worlds-v1\". Campaigns point at a world with Campaign.worldId, so one world can be shared. changeWorld() applies a change to one world (like adding a faction) and bumps its updatedAt; worlds saved before factions existed load with none. Worlds also hold eras, history, cultures, dynasties, currencies and goods; regions hold cultureIds, produces and needs; factions hold leaderCampaignId and leaderNpcId. Worlds saved before these start empty.",
         file: "src/utils/dmWorld.ts",
       },
     ],

@@ -4,10 +4,16 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import "../components/styles/dm-screen.css";
 
 import ConfirmButton from "../components/DmScreen/ConfirmButton";
+import CulturesView from "../components/WorldBuilder/CulturesView";
+import DynastiesView from "../components/WorldBuilder/DynastiesView";
+import EconomyView from "../components/WorldBuilder/EconomyView";
 import FactionsView from "../components/WorldBuilder/FactionsView";
+import HistoryView from "../components/WorldBuilder/HistoryView";
 import HolidaysView from "../components/WorldBuilder/HolidaysView";
 import RegionsView from "../components/WorldBuilder/RegionsView";
 import ReligionsView from "../components/WorldBuilder/ReligionsView";
+import RumoursView from "../components/WorldBuilder/RumoursView";
+import { WorldNavContext, type CampaignNpcs, type WorldNav } from "../components/WorldBuilder/worldNav";
 import { createCalendar, type Calendar } from "../utils/dmCalendar";
 import { relativeTime } from "../utils/devTools";
 import {
@@ -45,8 +51,8 @@ import {
 // campaigns to it later, or start from a campaign that has none yet.
 // ?world= opens a world; ?campaign= opens that campaign's world (or offers to
 // make one), which is how the DM screen and Campaigns page link here.
-// ?section= picks the section, and ?faction= / ?religion= / ?region= the open
-// faction, religion or region. Dates (holidays, when clocks fill) use a connected campaign's
+// ?section= picks the section, and ?faction= / ?religion= / ?region= /
+// ?event= (history event or era) / ?culture= / ?dynasty= what is open in it. Dates (holidays, when clocks fill) use a connected campaign's
 // calendar, or the default calendar while no campaign is connected.
 
 const SECTIONS = [
@@ -55,6 +61,11 @@ const SECTIONS = [
     { id: "regions", label: "🗺 Regions" },
     { id: "religions", label: "🕯 Religions" },
     { id: "holidays", label: "🎉 Holidays" },
+    { id: "history", label: "📜 History" },
+    { id: "cultures", label: "🗣 Peoples" },
+    { id: "dynasties", label: "👑 Houses" },
+    { id: "economy", label: "💰 Economy" },
+    { id: "rumours", label: "🍺 Rumours" },
 ] as const;
 
 type SectionId = typeof SECTIONS[number]["id"];
@@ -68,6 +79,20 @@ function readCalendar(campaignId: string | undefined): Calendar {
     catch {
         return createCalendar();
     }
+}
+
+// Each campaign's NPCs, for linking a faction's leader to one.
+function readCampaignNpcs(campaigns: Campaign[]): CampaignNpcs[] {
+    return campaigns.map((c) => {
+        let npcs: CampaignNpcs["npcs"] = [];
+        try {
+            npcs = (parseData(localStorage.getItem(campaignDataKey(c.id)))?.npcs ?? []).map((n) => ({ id: n.id, name: n.name }));
+        }
+        catch {
+            // Unreadable save: no NPCs to offer from it.
+        }
+        return { campaignId: c.id, campaignName: c.name || "Untitled campaign", npcs };
+    });
 }
 
 const EMPTY_CAMPAIGNS: CampaignList = { version: 1, campaigns: [] };
@@ -138,6 +163,21 @@ export default function WorldBuilderPage() {
     }, []);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- calendarStamp only forces a re-read
     const calendar = useMemo(() => readCalendar(calendarCampaign?.id), [calendarCampaign?.id, calendarStamp]);
+    const usedByKey = usedBy.map((c) => `${c.id}:${c.name}`).join(",");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- usedByKey stands for usedBy; calendarStamp forces a re-read
+    const campaignNpcs = useMemo(() => readCampaignNpcs(usedBy), [usedByKey, calendarStamp]);
+
+    const nav: WorldNav = {
+        calendar,
+        openFaction: (id) => setParams({ section: "factions", faction: id }),
+        openRegion: (id) => setParams({ section: "regions", region: id }),
+        openReligion: (id) => setParams({ section: "religions", religion: id }),
+        openEvent: (id) => setParams({ section: "history", event: id }),
+        openCulture: (id) => setParams({ section: "cultures", culture: id }),
+        openDynasty: (id) => setParams({ section: "dynasties", dynasty: id }),
+        campaignNpcs,
+        openNpc: (campaignId, npcId) => navigate(`/dm-screen?${new URLSearchParams({ campaign: campaignId, tab: "npcs", npc: npcId })}`),
+    };
 
     const saveCampaigns = (fn: (current: CampaignList) => CampaignList) => {
         try {
@@ -226,34 +266,39 @@ export default function WorldBuilderPage() {
 
                     <section className="dms-panel dms-encounter">
                         {world ? (
-                            <WorldSheet
-                                key={world.id}
-                                world={world}
-                                usedBy={usedBy}
-                                otherCampaigns={allCampaigns.filter((c) => c.worldId !== world.id)}
-                                campaignLabel={(c) => campaignLabel(c, worlds)}
-                                calendarCampaignId={calendarCampaign?.id ?? ""}
-                                onPickCalendar={(id) => setParams({ campaign: id })}
-                                onChange={(fields) => saveWorlds((current) => updateWorld(current, world.id, fields))}
-                                onChangeWorld={(change) => saveWorlds((current) => changeWorld(current, world.id, change))}
-                                section={section}
-                                onSection={(id) => setParams({ section: id === "overview" ? null : id })}
-                                calendar={calendar}
-                                calendarName={calendarCampaign ? `${calendarCampaign.name || "this campaign"}'s calendar` : "the default calendar (connect a campaign to use its own)"}
-                                activeFactionId={searchParams.get("faction")}
-                                onOpenFaction={(id) => setParams({ section: "factions", faction: id })}
-                                activeReligionId={searchParams.get("religion")}
-                                onOpenReligion={(id) => setParams({ section: "religions", religion: id })}
-                                activeRegionId={searchParams.get("region")}
-                                onOpenRegion={(id) => setParams({ section: "regions", region: id })}
-                                onConnect={(campaignId) => connect(campaignId, world.id)}
-                                onUnlink={(campaignId) => {
-                                    connect(campaignId, "");
-                                    if (campaignId === campaign?.id) setParams({ campaign: null, world: world.id });
-                                }}
-                                onDelete={() => deleteWorld(world.id)}
-                                onOpenCampaign={(id) => navigate(`/dm-screen?campaign=${encodeURIComponent(id)}`)}
-                            />
+                            <WorldNavContext.Provider value={nav}>
+                                <WorldSheet
+                                    key={world.id}
+                                    world={world}
+                                    usedBy={usedBy}
+                                    otherCampaigns={allCampaigns.filter((c) => c.worldId !== world.id)}
+                                    campaignLabel={(c) => campaignLabel(c, worlds)}
+                                    calendarCampaignId={calendarCampaign?.id ?? ""}
+                                    onPickCalendar={(id) => setParams({ campaign: id })}
+                                    onChange={(fields) => saveWorlds((current) => updateWorld(current, world.id, fields))}
+                                    onChangeWorld={(change) => saveWorlds((current) => changeWorld(current, world.id, change))}
+                                    section={section}
+                                    onSection={(id) => setParams({ section: id === "overview" ? null : id })}
+                                    calendar={calendar}
+                                    calendarName={calendarCampaign ? `${calendarCampaign.name || "this campaign"}'s calendar` : "the default calendar (connect a campaign to use its own)"}
+                                    activeFactionId={searchParams.get("faction")}
+                                    onOpenFaction={(id) => setParams({ section: "factions", faction: id })}
+                                    activeReligionId={searchParams.get("religion")}
+                                    onOpenReligion={(id) => setParams({ section: "religions", religion: id })}
+                                    activeRegionId={searchParams.get("region")}
+                                    onOpenRegion={(id) => setParams({ section: "regions", region: id })}
+                                    onConnect={(campaignId) => connect(campaignId, world.id)}
+                                    onUnlink={(campaignId) => {
+                                        connect(campaignId, "");
+                                        if (campaignId === campaign?.id) setParams({ campaign: null, world: world.id });
+                                    }}
+                                    onDelete={() => deleteWorld(world.id)}
+                                    onOpenCampaign={(id) => navigate(`/dm-screen?campaign=${encodeURIComponent(id)}`)}
+                                    activeEventId={searchParams.get("event")}
+                                    activeCultureId={searchParams.get("culture")}
+                                    activeDynastyId={searchParams.get("dynasty")}
+                                />
+                            </WorldNavContext.Provider>
                         ) : campaign ? (
                             <CampaignWithoutWorld
                                 key={campaign.id}
@@ -318,6 +363,9 @@ function WorldsHome({ worlds, campaigns, campaignsIn, campaignLabel, onOpen, onC
                                             w.regions.length && `${w.regions.length} regions`,
                                             w.religions.length && `${w.religions.length} religions`,
                                             w.holidays.length && `${w.holidays.length} holidays`,
+                                            w.history.length && `${w.history.length} events`,
+                                            w.cultures.length && `${w.cultures.length} peoples`,
+                                            w.dynasties.length && `${w.dynasties.length} houses`,
                                         ].filter(Boolean).join(" · ")}
                                     </small>
                                 </p>
@@ -460,6 +508,9 @@ interface WorldSheetProps {
     onUnlink: (campaignId: string) => void;
     onDelete: () => void;
     onOpenCampaign: (id: string) => void;
+    activeEventId: string | null;
+    activeCultureId: string | null;
+    activeDynastyId: string | null;
 }
 
 function WorldSheet(props: WorldSheetProps) {
@@ -501,6 +552,9 @@ function WorldSheet(props: WorldSheetProps) {
                         {s.id === "regions" && world.regions.length > 0 && ` (${world.regions.length})`}
                         {s.id === "religions" && world.religions.length > 0 && ` (${world.religions.length})`}
                         {s.id === "holidays" && world.holidays.length > 0 && ` (${world.holidays.length})`}
+                        {s.id === "history" && world.history.length > 0 && ` (${world.history.length})`}
+                        {s.id === "cultures" && world.cultures.length > 0 && ` (${world.cultures.length})`}
+                        {s.id === "dynasties" && world.dynasties.length > 0 && ` (${world.dynasties.length})`}
                     </button>
                 ))}
             </div>
@@ -535,6 +589,16 @@ function WorldSheet(props: WorldSheetProps) {
                     onOpenFaction={props.onOpenFaction}
                     onOpenRegion={props.onOpenRegion}
                 />
+            ) : section === "history" ? (
+                <HistoryView world={world} onChangeWorld={props.onChangeWorld} activeId={props.activeEventId} />
+            ) : section === "cultures" ? (
+                <CulturesView world={world} onChangeWorld={props.onChangeWorld} activeCultureId={props.activeCultureId} />
+            ) : section === "dynasties" ? (
+                <DynastiesView world={world} onChangeWorld={props.onChangeWorld} activeDynastyId={props.activeDynastyId} />
+            ) : section === "economy" ? (
+                <EconomyView world={world} onChangeWorld={props.onChangeWorld} />
+            ) : section === "rumours" ? (
+                <RumoursView key={world.id} world={world} />
             ) : section === "holidays" ? (
                 <HolidaysView
                     world={world}

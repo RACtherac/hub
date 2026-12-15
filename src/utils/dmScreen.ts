@@ -284,6 +284,8 @@ export interface Location {
     rumour: string;
     danger: string;
     notes: string;
+    // The World Builder region it is in, or "".
+    regionId: string;
 }
 
 export type ItemType = "weapon" | "armour" | "potion" | "quest" | "treasure" | "other";
@@ -444,6 +446,8 @@ export interface DmScreenData {
     activeQuestId: string;
     maps: BattleMap[];
     activeMapId: string;
+    // The World Builder region the party is in, or "" when not set.
+    partyRegionId: string;
 }
 
 export const COMBATANT_KINDS: { value: CombatantKind; label: string }[] = [
@@ -1006,7 +1010,7 @@ export function monsterMatches(monster: Monster, query: string): boolean {
 }
 
 export function createLocation(fields: Partial<Location> = {}): Location {
-    return { id: makeId(), name: "New location", kind: "", description: "", feature: "", npc: "", rumour: "", danger: "", notes: "", ...fields };
+    return { id: makeId(), name: "New location", kind: "", description: "", feature: "", npc: "", rumour: "", danger: "", notes: "", regionId: "", ...fields };
 }
 
 export function removeLocation(data: DmScreenData, id: string): DmScreenData {
@@ -1105,6 +1109,7 @@ export function createDefaultData(): DmScreenData {
         activeQuestId: "",
         maps: [map],
         activeMapId: map.id,
+        partyRegionId: "",
     };
 }
 
@@ -2256,6 +2261,7 @@ function normalizeLocation(value: unknown): Location | null {
         rumour: str(value.rumour),
         danger: str(value.danger),
         notes: str(value.notes),
+        regionId: str(value.regionId),
     };
 }
 
@@ -2493,6 +2499,7 @@ export function normalizeData(value: unknown): DmScreenData | null {
         activeQuestId: questIds.has(activeQuestId) ? activeQuestId : (quests[0]?.id ?? ""),
         maps,
         activeMapId: maps.some((m) => m.id === activeMapId) ? activeMapId : maps[0].id,
+        partyRegionId: str(value.partyRegionId),
     };
 }
 

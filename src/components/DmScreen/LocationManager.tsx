@@ -13,15 +13,26 @@ import {
     type Location,
 } from "../../utils/dmScreen";
 import type { LoreRef } from "../../utils/dmLore";
+import { findRegion, regionTree } from "../../utils/dmRegions";
+import { pickRumours } from "../../utils/dmRumours";
+import { culturePlaceName, namingCultures } from "../../utils/dmTravel";
+import type { World } from "../../utils/dmWorld";
 import ConfirmButton from "./ConfirmButton";
 import { NoteLinks } from "./LinkedBody";
+import TravelPanel from "./TravelPanel";
 
 interface LocationManagerProps {
     data: DmScreenData;
     setData: Dispatch<SetStateAction<DmScreenData>>;
     onShowCard: (boardId: string, nodeId: string) => void;
     onOpenLore: (ref: LoreRef) => void;
+    // The campaign's world, for regions, travel, names and rumours.
+    world?: World;
+    onOpenWorld?: (link: { section: string; targetId: string }) => void;
 }
+
+// Kinds named like a settlement, so a people's place names fit them.
+const SETTLEMENTS = new Set(["", "village", "town", "city", "keep"]);
 
 // The generated text fields, in the order they show on the sheet.
 const FIELDS: { key: Exclude<LocationField, "name" | "kind">; label: string; placeholder: string; rows: number }[] = [
@@ -32,7 +43,7 @@ const FIELDS: { key: Exclude<LocationField, "name" | "kind">; label: string; pla
     { key: "danger", label: "Danger", placeholder: "What could go wrong here…", rows: 2 },
 ];
 
-export default function LocationManager({ data, setData, onShowCard, onOpenLore }: LocationManagerProps) {
+export default function LocationManager({ data, setData, onShowCard, onOpenLore, world, onOpenWorld }: LocationManagerProps) {
     const [query, setQuery] = useState("");
     const location = data.locations.find((l) => l.id === data.activeLocationId) ?? data.locations[0];
     const shown = data.locations.filter((l) => locationMatches(l, query));
@@ -86,7 +97,16 @@ export default function LocationManager({ data, setData, onShowCard, onOpenLore 
             {/* ---------------- Selected location ---------------- */}
             <section className="dms-panel dms-encounter">
                 {location ? (
-                    <LocationSheet key={location.id} location={location} data={data} setData={setData} onShowCard={onShowCard} onOpenLore={onOpenLore} />
+                    <LocationSheet
+                        key={location.id}
+                        location={location}
+                        data={data}
+                        setData={setData}
+                        onShowCard={onShowCard}
+                        onOpenLore={onOpenLore}
+                        world={world}
+                        onOpenWorld={onOpenWorld}
+                    />
                 ) : (
                     <p className="dms-empty">
                         No locations yet. Write your own towns, taverns and dungeons, or generate one and change what you don't like.
@@ -102,10 +122,23 @@ interface LocationSheetProps extends LocationManagerProps {
     location: Location;
 }
 
-function LocationSheet({ location, setData, data, onShowCard, onOpenLore }: LocationSheetProps) {
+function LocationSheet({ location, setData, data, onShowCard, onOpenLore, world, onOpenWorld }: LocationSheetProps) {
     const set = (fields: Partial<Location>) =>
         setData((current) => ({ ...current, locations: current.locations.map((l) => (l.id === location.id ? { ...l, ...fields } : l)) }));
-    const roll = (field: LocationField) => set({ [field]: generateField(field, location.kind) });
+    const region = world ? findRegion(world, location.regionId) : undefined;
+    // A settlement in a region with a people that names places gets one of their names.
+    const placeName = (kind: string) => {
+        const keep = kind.trim().toLowerCase() === "keep";
+        const named = SETTLEMENTS.has(kind.trim().toLowerCase()) ? culturePlaceName(namingCultures(world, location.regionId)) : "";
+        return named ? (keep ? `${named} Keep` : named) : "";
+    };
+    const roll = (field: LocationField) => set({ [field]: (field === "name" && placeName(location.kind)) || generateField(field, location.kind) });
+    const worldRumour = () => {
+        if (!world) return;
+        const [rumour] = pickRumours(world, { calendar: data.calendar, regionId: location.regionId, count: 1, secrets: false });
+        if (rumour) set({ rumour: rumour.text });
+    };
+    const openRegion = (regionId: string) => onOpenWorld?.({ section: "regions", targetId: regionId });
     const cards = locationCards(data, location.id);
     const npcsHere = data.npcs.filter((n) => location.name.trim() && n.location.trim().toLowerCase() === location.name.trim().toLowerCase());
 
@@ -156,12 +189,27 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore }: Loca
                                 type="button"
                                 className="dms-button dms-button--ghost"
                                 title="Fill every field for this type; your notes are kept"
-                                onClick={() => set(generateLocation(location.kind))}
+                                onClick={() => {
+                                    const generated = generateLocation(location.kind);
+                                    set({ ...generated, name: placeName(generated.kind) || generated.name });
+                                }}
                             >
                                 🎲 Generate all
                             </button>
                         </div>
                     </div>
+
+                    {world && world.regions.length > 0 && (
+                        <label className="dms-field">
+                            <span>World region</span>
+                            <select value={region?.id ?? ""} onChange={(e) => set({ regionId: e.target.value })}>
+                                <option value="">Not in a region</option>
+                                {regionTree(world).map(({ region: r, depth }) => (
+                                    <option key={r.id} value={r.id}>{"  ".repeat(depth)}{r.name || "Untitled region"}</option>
+                                ))}
+                            </select>
+                        </label>
+                    )}
 
                     {FIELDS.map(({ key, label, placeholder, rows }) => (
                         <div key={key} className="dms-field">
@@ -175,6 +223,17 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore }: Loca
                                     onChange={(e) => set({ [key]: e.target.value })}
                                 />
                                 {dice(key, label)}
+                                {key === "rumour" && world && (
+                                    <button
+                                        type="button"
+                                        className="dms-icon-button dms-dice-button"
+                                        title={region ? `A rumour from the world, heard in ${region.name || "this region"}` : "A rumour from the world"}
+                                        aria-label="Rumour from the world"
+                                        onClick={worldRumour}
+                                    >
+                                        🌍
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))}
@@ -192,6 +251,20 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore }: Loca
                 </div>
 
                 <div className="dms-npc-side">
+                    {world && region && (
+                        <>
+                            <div className="dms-inspector-section">
+                                <span className="dms-subtitle">In the world</span>
+                                <p className="dms-inspector-help">
+                                    In{" "}
+                                    <button type="button" className="dms-link-button" onClick={() => openRegion(region.id)}>
+                                        {region.name || "Untitled region"} →
+                                    </button>
+                                </p>
+                            </div>
+                            <TravelPanel data={data} setData={setData} world={world} destinationId={region.id} onOpenRegion={openRegion} />
+                        </>
+                    )}
                     <div className="dms-inspector-section">
                         <span className="dms-subtitle">NPCs found here</span>
                         {npcsHere.length === 0 ? (

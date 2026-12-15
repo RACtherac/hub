@@ -26,8 +26,13 @@ import {
 } from "../../utils/dmRegions";
 import { sortedReligions } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
+import { culturesOfRegion, sortedCultures } from "../../utils/dmCultures";
+import { dynastiesSeatedIn } from "../../utils/dmDynasties";
+import { formatPrice, priceAt } from "../../utils/dmEconomy";
 import AutoTextarea from "./AutoTextarea";
 import { ReligionSymbol } from "./ReligionsView";
+import { HistorySection, ToggleChips } from "./WorldLinks";
+import { useWorldNav } from "./worldNav";
 
 // =====================================
 // World Builder: Regions section
@@ -159,6 +164,12 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
     const routes = routesOf(world, region.id).sort((a, b) => name(a.otherId).localeCompare(name(b.otherId)));
     const holder = findFaction(world, region.factionId);
     const religions = sortedReligions(world.religions);
+    const { openCulture, openDynasty } = useWorldNav();
+    // Peoples from a region it lies in, when it has none of its own.
+    const inherited = region.cultureIds.length ? [] : culturesOfRegion(world, region.id);
+    const houses = dynastiesSeatedIn(world, region.id);
+    const makes = world.goods.filter((g) => region.produces.includes(g.id));
+    const wants = world.goods.filter((g) => region.needs.includes(g.id));
 
     const others = regionTree(world).filter((e) => e.region.id !== region.id);
     const [routeTo, setRouteTo] = useState("");
@@ -259,6 +270,21 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                             <p className="dms-inspector-help">Add religions in the Religions section to mark which are worshipped here.</p>
                         )}
                     </div>
+                    <div className="dms-field">
+                        <span>Peoples</span>
+                        <ToggleChips
+                            label="Peoples"
+                            items={sortedCultures(world.cultures).map((c) => ({ id: c.id, label: c.name || "Untitled people", color: c.color }))}
+                            selected={region.cultureIds}
+                            onChange={(cultureIds) => set({ cultureIds })}
+                            empty="Add peoples in the Peoples section to mark who lives here."
+                        />
+                        {inherited.length > 0 && (
+                            <small className="dms-inspector-help">
+                                None of its own, so it shares {inherited.map((c) => c.name || "Untitled people").join(", ")} from where it lies.
+                            </small>
+                        )}
+                    </div>
                     <label className="dms-field">
                         <span>Description</span>
                         <textarea rows={4} value={region.description} placeholder="What travellers see, hear and smell when they arrive" onChange={(e) => set({ description: e.target.value })} />
@@ -300,6 +326,41 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                             </ul>
                         </div>
                     )}
+
+                    {(houses.length > 0 || region.cultureIds.length > 0) && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Peoples and houses</span>
+                            <ul className="dms-connection-list">
+                                {world.cultures
+                                    .filter((c) => region.cultureIds.includes(c.id))
+                                    .map((c) => (
+                                        <li key={c.id}>
+                                            <span className="dms-faction-dot" style={{ background: c.color }} aria-hidden="true" />
+                                            <button type="button" className="dms-link-button" onClick={() => openCulture(c.id)}>{c.name || "Untitled people"} →</button>
+                                        </li>
+                                    ))}
+                                {houses.map((d) => (
+                                    <li key={d.id}>
+                                        👑 Seat of{" "}
+                                        <button type="button" className="dms-link-button" onClick={() => openDynasty(d.id)}>{d.name || "Untitled house"} →</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+
+                    {(makes.length > 0 || wants.length > 0) && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Trade</span>
+                            <ul className="dms-connection-list">
+                                {makes.map((g) => <li key={g.id}>📦 Makes {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
+                                {wants.map((g) => <li key={g.id}>💰 Wants {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
+                            </ul>
+                            <p className="dms-inspector-help">Change these in the Economy section.</p>
+                        </div>
+                    )}
+
+                    <HistorySection world={world} kind="region" id={region.id} />
 
                     <div className="dms-inspector-section">
                         <span className="dms-subtitle">Inside it</span>
