@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { STANCES, stanceInfo, wrapName, type Faction } from "../../utils/dmFactions";
 
@@ -8,7 +8,9 @@ import { STANCES, stanceInfo, wrapName, type Faction } from "../../utils/dmFacti
 //
 // Every faction on a circle, bigger the more powerful, with an arrow for how
 // each one sees another. When both sides have an opinion the two arrows bend
-// apart so both stay visible.
+// apart so both stay visible. Factions can be dragged anywhere; where they
+// were put is saved on the faction (webPos), and "Reset layout" puts them all
+// back on the circle.
 
 const SIZE = 600;
 const CENTRE = SIZE / 2;
@@ -19,19 +21,104 @@ const MARGIN = 150;
 
 const radius = (power: number) => 16 + power * 5;
 
+// How far a press has to move before it counts as a drag rather than a click.
+const DRAG_START = 4;
+// Arrow keys move a focused faction this far (Shift moves it further).
+const KEY_STEP = 15;
 
-export default function RelationWeb({ factions, onOpenFaction }: { factions: Faction[]; onOpenFaction: (factionId: string) => void }) {
+type Point = { x: number; y: number };
+
+// Keep a faction inside the drawing, with room for its name around it.
+function keepInside(point: Point, r: number): Point {
+    return {
+        x: Math.min(SIZE - r, Math.max(r, point.x)),
+        y: Math.min(SIZE - r - 40, Math.max(r + 30, point.y)),
+    };
+}
+
+interface RelationWebProps {
+    factions: Faction[];
+    onOpenFaction: (factionId: string) => void;
+    onMoveFaction: (factionId: string, webPos: Point) => void;
+    onResetLayout: () => void;
+}
+
+
+export default function RelationWeb({ factions, onOpenFaction, onMoveFaction, onResetLayout }: RelationWebProps) {
     const [hover, setHover] = useState<string | null>(null);
+    const svg = useRef<SVGSVGElement>(null);
+    // The faction being dragged and where it is now; only saved when let go.
+    const [dragging, setDragging] = useState<{ id: string; at: Point } | null>(null);
+    const press = useRef<{ id: string; pointerId: number; clientX: number; clientY: number; offset: Point; at: Point | null } | null>(null);
+    // A drag ends with a click on the same faction, which shouldn't open it.
+    const justDragged = useRef(false);
     // The clicked arrow, as "fromId>toId".
     const [picked, setPicked] = useState<string | null>(null);
 
     const positions = new Map(
         factions.map((f, i) => {
-            const angle = (i / factions.length) * Math.PI * 2 - Math.PI / 2;
+            const r = radius(f.power);
+            const slot = (i / factions.length) * Math.PI * 2 - Math.PI / 2;
             const ring = factions.length === 1 ? 0 : RING;
-            return [f.id, { x: CENTRE + ring * Math.cos(angle), y: CENTRE + ring * Math.sin(angle), r: radius(f.power), angle: ring ? angle : Math.PI / 2 }];
+            const onCircle = { x: CENTRE + ring * Math.cos(slot), y: CENTRE + ring * Math.sin(slot) };
+            const { x, y } = dragging?.id === f.id ? dragging.at : keepInside(f.webPos ?? onCircle, r);
+            // Names go on the side facing away from the middle; one in the middle has its name below.
+            const away = Math.hypot(x - CENTRE, y - CENTRE) < 1 ? Math.PI / 2 : Math.atan2(y - CENTRE, x - CENTRE);
+            return [f.id, { x, y, r, angle: away }];
         })
     );
+    const moved = factions.some((f) => f.webPos);
+
+    function toDrawing(clientX: number, clientY: number): Point {
+        const matrix = svg.current?.getScreenCTM();
+        if (!matrix) return { x: clientX, y: clientY };
+        const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+        return { x: point.x, y: point.y };
+    }
+
+    function startPress(e: PointerEvent<SVGGElement>, id: string) {
+        if (e.button !== 0) return;
+        const p = positions.get(id)!;
+        const at = toDrawing(e.clientX, e.clientY);
+        press.current = { id, pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, offset: { x: at.x - p.x, y: at.y - p.y }, at: null };
+        e.currentTarget.setPointerCapture(e.pointerId);
+    }
+
+    function movePress(e: PointerEvent<SVGGElement>) {
+        const current = press.current;
+        if (!current || current.pointerId !== e.pointerId) return;
+        if (!current.at && Math.hypot(e.clientX - current.clientX, e.clientY - current.clientY) < DRAG_START) return;
+        const pointer = toDrawing(e.clientX, e.clientY);
+        const at = keepInside({ x: pointer.x - current.offset.x, y: pointer.y - current.offset.y }, positions.get(current.id)!.r);
+        current.at = at;
+        setDragging({ id: current.id, at });
+    }
+
+    function endPress(e: PointerEvent<SVGGElement>, keep: boolean) {
+        const current = press.current;
+        if (!current || current.pointerId !== e.pointerId) return;
+        press.current = null;
+        setDragging(null);
+        if (current.at) {
+            justDragged.current = true;
+            if (keep) onMoveFaction(current.id, { x: Math.round(current.at.x), y: Math.round(current.at.y) });
+        }
+    }
+
+    function nodeKey(e: KeyboardEvent<SVGGElement>, f: Faction) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpenFaction(f.id);
+            return;
+        }
+        const step = e.shiftKey ? KEY_STEP * 3 : KEY_STEP;
+        const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        const p = positions.get(f.id)!;
+        const at = keepInside({ x: p.x + by[0], y: p.y + by[1] }, p.r);
+        onMoveFaction(f.id, { x: Math.round(at.x), y: Math.round(at.y) });
+    }
 
     const edges = factions.flatMap((from) =>
         from.relations.flatMap((relation) => {
@@ -63,7 +150,15 @@ export default function RelationWeb({ factions, onOpenFaction }: { factions: Fac
 
     return (
         <div className="dms-relation-web">
-            <svg viewBox={`${-MARGIN} 0 ${SIZE + MARGIN * 2} ${SIZE}`} role="img" aria-label="How the factions see each other" onClick={(e) => e.target === e.currentTarget && setPicked(null)}>
+            <div className="dms-web-toolbar">
+                <small className="dms-inspector-help">Drag a faction to move it, or focus it and use the arrow keys.</small>
+                {moved && (
+                    <button type="button" className="dms-link-button" onClick={onResetLayout}>
+                        ↺ Reset layout
+                    </button>
+                )}
+            </div>
+            <svg ref={svg} viewBox={`${-MARGIN} 0 ${SIZE + MARGIN * 2} ${SIZE}`} role="img" aria-label="How the factions see each other" onClick={(e) => e.target === e.currentTarget && setPicked(null)}>
                 <defs>
                     {STANCES.map((s) => (
                         <marker key={s.value} id={`dms-arrow-${s.value}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -119,18 +214,23 @@ export default function RelationWeb({ factions, onOpenFaction }: { factions: Fac
                     return (
                         <g
                             key={f.id}
-                            className="dms-web-node"
+                            className={dragging?.id === f.id ? "dms-web-node dragging" : "dms-web-node"}
                             opacity={faded ? 0.35 : 1}
                             tabIndex={0}
                             role="button"
-                            aria-label={`Open ${f.name || "Untitled faction"}`}
-                            onClick={() => onOpenFaction(f.id)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    onOpenFaction(f.id);
+                            aria-label={`Open ${f.name || "Untitled faction"}. Arrow keys move it`}
+                            onPointerDown={(e) => startPress(e, f.id)}
+                            onPointerMove={movePress}
+                            onPointerUp={(e) => endPress(e, true)}
+                            onPointerCancel={(e) => endPress(e, false)}
+                            onClick={() => {
+                                if (justDragged.current) {
+                                    justDragged.current = false;
+                                    return;
                                 }
+                                onOpenFaction(f.id);
                             }}
+                            onKeyDown={(e) => nodeKey(e, f)}
                             onMouseEnter={() => setHover(f.id)}
                             onMouseLeave={() => setHover(null)}
                             onFocus={() => setHover(f.id)}
@@ -151,9 +251,22 @@ export default function RelationWeb({ factions, onOpenFaction }: { factions: Fac
                                 ))}
                                 <title>{f.name || "Untitled faction"}</title>
                             </text>
-                            <text x={p.x} y={p.y + 4} textAnchor="middle" className="dms-web-power">
-                                {f.power}
-                            </text>
+                            {f.symbolImage ? (
+                                <image href={f.symbolImage} x={p.x - p.r * 0.7} y={p.y - p.r * 0.7} width={p.r * 1.4} height={p.r * 1.4} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
+                            ) : null}
+                            {f.symbolImage ? (
+                                // With a crest in the middle, power moves to a small badge.
+                                <g aria-hidden="true">
+                                    <circle cx={p.x + p.r * 0.72} cy={p.y + p.r * 0.72} r={8} className="dms-web-badge" stroke={f.color} strokeWidth={1.5} />
+                                    <text x={p.x + p.r * 0.72} y={p.y + p.r * 0.72 + 3.5} textAnchor="middle" className="dms-web-power dms-web-power--small">
+                                        {f.power}
+                                    </text>
+                                </g>
+                            ) : (
+                                <text x={p.x} y={p.y + 4} textAnchor="middle" className="dms-web-power">
+                                    {f.power}
+                                </text>
+                            )}
                         </g>
                     );
                 })}
@@ -189,7 +302,7 @@ export default function RelationWeb({ factions, onOpenFaction }: { factions: Fac
                         {s.icon} {s.label}
                     </li>
                 ))}
-                <li><small>Arrows point from who feels it to who it's about. Bigger circles are more powerful. Hover a faction to focus on it, click it to open it. Click a line to see why.</small></li>
+                <li><small>Arrows point from who feels it to who it's about. Bigger circles are more powerful. Hover a faction to focus on it, click it to open it, drag it to move it. Click a line to see why.</small></li>
             </ul>
             {edges.length === 0 && <p className="dms-inspector-help">No relations yet. Open a faction and add how it sees the others.</p>}
         </div>
