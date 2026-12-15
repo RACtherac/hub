@@ -1,4 +1,8 @@
 import type { CampaignStore } from "./dmCampaigns";
+import { normalizeCultures, type Culture } from "./dmCultures";
+import { normalizeDynasties, type Dynasty } from "./dmDynasties";
+import { normalizeCurrencies, normalizeGoods, type Currency, type TradeGood } from "./dmEconomy";
+import { normalizeEras, normalizeHistory, type Era, type HistoryEvent } from "./dmHistory";
 import { normalizeFactions, type Faction } from "./dmFactions";
 import { normalizeRegions, normalizeRoutes, type Region, type Route } from "./dmRegions";
 import { normalizeHolidays, normalizeReligions, type Holiday, type Religion } from "./dmReligions";
@@ -30,6 +34,16 @@ export interface World {
     // Places, nested inside each other, and the routes between them.
     regions: Region[];
     routes: Route[];
+    // The history timeline.
+    eras: Era[];
+    history: HistoryEvent[];
+    // Peoples and their naming rules.
+    cultures: Culture[];
+    // Royal and noble houses with their family trees.
+    dynasties: Dynasty[];
+    // Coins and trade goods; regions say which goods they make and want.
+    currencies: Currency[];
+    goods: TradeGood[];
     createdAt: number;
     updatedAt: number;
 }
@@ -40,7 +54,7 @@ export interface WorldList {
 }
 
 export function createWorld(fields: Partial<World> = {}, now = Date.now()): World {
-    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], regions: [], routes: [], createdAt: now, updatedAt: now, ...fields };
+    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], regions: [], routes: [], eras: [], history: [], cultures: [], dynasties: [], currencies: [], goods: [], createdAt: now, updatedAt: now, ...fields };
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -58,7 +72,20 @@ export function normalizeWorlds(value: unknown): WorldList {
         seen.add(id);
         const religions = normalizeReligions(w.religions);
         const factions = normalizeFactions(w.factions);
-        const regions = normalizeRegions(w.regions, new Set(factions.map((f) => f.id)), new Set(religions.map((r) => r.id)));
+        const factionIds = new Set(factions.map((f) => f.id));
+        const religionIds = new Set(religions.map((r) => r.id));
+        const cultures = normalizeCultures(w.cultures);
+        const goods = normalizeGoods(w.goods);
+        const cultureIds = new Set(cultures.map((c) => c.id));
+        const goodIds = new Set(goods.map((g) => g.id));
+        // Regions keep only cultures and goods that still exist.
+        const regions = normalizeRegions(w.regions, factionIds, religionIds).map((r) => ({
+            ...r,
+            cultureIds: r.cultureIds.filter((id) => cultureIds.has(id)),
+            produces: r.produces.filter((id) => goodIds.has(id)),
+            needs: r.needs.filter((id) => goodIds.has(id) && !r.produces.includes(id)),
+        }));
+        const regionIds = new Set(regions.map((r) => r.id));
         worlds.push({
             id,
             name: text(w.name),
@@ -72,6 +99,12 @@ export function normalizeWorlds(value: unknown): WorldList {
             holidays: normalizeHolidays(w.holidays, religions),
             regions,
             routes: normalizeRoutes(w.routes, regions),
+            eras: normalizeEras(w.eras),
+            history: normalizeHistory(w.history, { factions: factionIds, regions: regionIds, religions: religionIds }),
+            cultures,
+            dynasties: normalizeDynasties(w.dynasties, { regions: regionIds, factions: factionIds }),
+            currencies: normalizeCurrencies(w.currencies),
+            goods,
             createdAt: time(w.createdAt),
             updatedAt: time(w.updatedAt),
         });

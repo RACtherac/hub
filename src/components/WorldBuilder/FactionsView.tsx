@@ -35,8 +35,11 @@ import { regionsHeldBy } from "../../utils/dmRegions";
 import { religionsOfFaction } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
 import AutoTextarea from "./AutoTextarea";
+import { dynastiesOfFaction } from "../../utils/dmDynasties";
 import RelationWeb from "./RelationWeb";
 import { ReligionSymbol } from "./ReligionsView";
+import { HistorySection } from "./WorldLinks";
+import { useWorldNav } from "./worldNav";
 
 // =====================================
 // World Builder: Factions section
@@ -206,6 +209,11 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
     const pickedRelation = others.some((f) => f.id === newRelation) ? newRelation : others[0]?.id ?? "";
     const towards = relationsTowards(world, faction.id);
     const name = (id: string) => findFaction(world, id)?.name || "Untitled faction";
+    const { campaignNpcs, openNpc, openDynasty } = useWorldNav();
+    const houses = dynastiesOfFaction(world, faction.id);
+    const leaderCampaign = campaignNpcs.find((c) => c.campaignId === faction.leaderCampaignId);
+    const leaderNpc = leaderCampaign?.npcs.find((n) => n.id === faction.leaderNpcId);
+    const npcCount = campaignNpcs.reduce((sum, c) => sum + c.npcs.length, 0);
 
     return (
         <>
@@ -265,6 +273,30 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                         <label className="dms-field">
                             <span>Leader</span>
                             <input value={faction.leader} placeholder="Who gives the orders" onChange={(e) => set({ leader: e.target.value })} />
+                            {npcCount > 0 && (
+                                <select
+                                    aria-label="Leader is an NPC"
+                                    className="dms-leader-npc"
+                                    value={leaderNpc ? `${faction.leaderCampaignId}|${faction.leaderNpcId}` : ""}
+                                    onChange={(e) => {
+                                        const [campaignId = "", npcId = ""] = e.target.value.split("|");
+                                        const npc = campaignNpcs.find((c) => c.campaignId === campaignId)?.npcs.find((n) => n.id === npcId);
+                                        set({ leaderCampaignId: campaignId, leaderNpcId: npcId, ...(npc && npc.name ? { leader: npc.name } : {}) });
+                                    }}
+                                >
+                                    <option value="">Not an NPC on a DM screen</option>
+                                    {campaignNpcs.filter((c) => c.npcs.length).map((c) => (
+                                        <optgroup key={c.campaignId} label={c.campaignName}>
+                                            {c.npcs.map((n) => <option key={n.id} value={`${c.campaignId}|${n.id}`}>{n.name || "Unnamed NPC"}</option>)}
+                                        </optgroup>
+                                    ))}
+                                </select>
+                            )}
+                            {leaderNpc && leaderCampaign && (
+                                <button type="button" className="dms-link-button" onClick={() => openNpc(leaderCampaign.campaignId, leaderNpc.id)}>
+                                    👤 Open {leaderNpc.name || "the NPC"} in {leaderCampaign.campaignName} →
+                                </button>
+                            )}
                         </label>
                         <label className="dms-field">
                             <span>Base</span>
@@ -410,6 +442,22 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                             </ul>
                         </div>
                     )}
+
+                    {houses.length > 0 && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Houses</span>
+                            <ul className="dms-connection-list">
+                                {houses.map((d) => (
+                                    <li key={d.id}>
+                                        👑{" "}
+                                        <button type="button" className="dms-link-button" onClick={() => openDynasty(d.id)}>{d.name || "Untitled house"} →</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+
+                    <HistorySection world={world} kind="faction" id={faction.id} />
 
                     <div className="dms-inspector-section">
                         <span className="dms-subtitle">How others see them</span>

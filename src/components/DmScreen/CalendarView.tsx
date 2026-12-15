@@ -25,8 +25,9 @@ import {
 } from "../../utils/dmCalendar";
 import { activeBoard, createNode, eventCards, removeEvent, updateActiveBoard, type DmScreenData } from "../../utils/dmScreen";
 import type { World } from "../../utils/dmWorld";
-import { upcomingWorldEntries, worldEntriesOn, type WorldEntry } from "../../utils/dmWorldCalendar";
+import { upcomingWorldEntries, worldEntriesOn } from "../../utils/dmWorldCalendar";
 import ConfirmButton from "./ConfirmButton";
+import TravelPanel from "./TravelPanel";
 
 interface CalendarViewProps {
     data: DmScreenData;
@@ -37,7 +38,7 @@ interface CalendarViewProps {
     onShowCard: (boardId: string, nodeId: string) => void;
     // The campaign's world: its holidays and when faction clocks fill show on the calendar.
     world?: World;
-    onOpenWorld?: (entry: WorldEntry) => void;
+    onOpenWorld?: (link: { section: string; targetId: string }) => void;
 }
 
 const STEPS = [
@@ -337,6 +338,10 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                                 </ul>
                             )}
                         </div>
+                    )}
+
+                    {world && (
+                        <TravelPanel data={data} setData={setData} world={world} onOpenRegion={(id) => onOpenWorld?.({ section: "regions", targetId: id })} />
                     )}
                 </aside>
             </div>

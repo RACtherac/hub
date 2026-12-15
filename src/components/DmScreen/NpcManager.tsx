@@ -27,6 +27,8 @@ import ConfirmButton from "./ConfirmButton";
 import ImageField from "./ImageField";
 import { NoteLinks } from "./LinkedBody";
 import type { LoreRef } from "../../utils/dmLore";
+import { cultureNpcName, namingCultures, regionOfPlace } from "../../utils/dmTravel";
+import type { World } from "../../utils/dmWorld";
 
 interface NpcManagerProps {
     data: DmScreenData;
@@ -35,9 +37,13 @@ interface NpcManagerProps {
     onOpenItem: (itemId: string) => void;
     onOpenQuest: (questId: string) => void;
     onOpenLore: (ref: LoreRef) => void;
+    // The campaign's world: peoples name NPCs, and factions can have one as leader.
+    world?: World;
+    campaignId?: string;
+    onOpenWorld?: (link: { section: string; targetId: string }) => void;
 }
 
-export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore }: NpcManagerProps) {
+export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore, world, campaignId, onOpenWorld }: NpcManagerProps) {
     const [query, setQuery] = useState("");
     const npc = data.npcs.find((n) => n.id === data.activeNpcId) ?? data.npcs[0];
     const shown = data.npcs.filter((n) => npcMatches(n, query));
@@ -93,7 +99,19 @@ export default function NpcManager({ data, setData, onShowCard, onOpenItem, onOp
             {/* ---------------- Selected NPC ---------------- */}
             <section className="dms-panel dms-encounter">
                 {npc ? (
-                    <NpcSheet key={npc.id} npc={npc} data={data} setData={setData} onShowCard={onShowCard} onOpenItem={onOpenItem} onOpenQuest={onOpenQuest} onOpenLore={onOpenLore} />
+                    <NpcSheet
+                        key={npc.id}
+                        npc={npc}
+                        data={data}
+                        setData={setData}
+                        onShowCard={onShowCard}
+                        onOpenItem={onOpenItem}
+                        onOpenQuest={onOpenQuest}
+                        onOpenLore={onOpenLore}
+                        world={world}
+                        campaignId={campaignId}
+                        onOpenWorld={onOpenWorld}
+                    />
                 ) : (
                     <p className="dms-empty">
                         No NPCs yet. Add the named characters worth a sheet: the innkeeper, the villain, the quest giver.
@@ -109,7 +127,11 @@ interface NpcSheetProps extends NpcManagerProps {
     npc: Npc;
 }
 
-function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore }: NpcSheetProps) {
+function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onOpenLore, world, campaignId, onOpenWorld }: NpcSheetProps) {
+    // Named by the peoples where they can be found, or any people in the world.
+    const cultures = namingCultures(world, regionOfPlace(data, npc.location));
+    const canName = cultureNpcName(cultures, () => 0) !== "";
+    const leads = world && campaignId ? world.factions.filter((f) => f.leaderCampaignId === campaignId && f.leaderNpcId === npc.id) : [];
     const quests = npcQuests(data, npc.id);
     const [addedTo, setAddedTo] = useState("");
     const carrying = itemsHeldBy(data, npc.id);
@@ -150,7 +172,20 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
             <div className="dms-encounter-header">
                 <label className="dms-field dms-encounter-name">
                     <span>Name</span>
-                    <input value={npc.name} onChange={(e) => set({ name: e.target.value })} />
+                    <div className="dms-generate-row">
+                        <input value={npc.name} onChange={(e) => set({ name: e.target.value })} />
+                        {canName && (
+                            <button
+                                type="button"
+                                className="dms-icon-button dms-dice-button"
+                                title={`A name from ${cultures.filter((c) => c.givenNames.trim()).map((c) => c.name || "a people").join(" or ")}`}
+                                aria-label="Generate a name"
+                                onClick={() => set({ name: cultureNpcName(cultures) })}
+                            >
+                                🎲
+                            </button>
+                        )}
+                    </div>
                 </label>
                 <ConfirmButton label="Delete NPC" onConfirm={() => setData((current) => removeNpc(current, npc.id))} />
             </div>
@@ -238,6 +273,23 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
 
                 <div className="dms-npc-side">
                     <ImageField image={npc.image} alt={npc.name} onChange={(image) => set({ image })} />
+
+                    {leads.length > 0 && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">In {world?.name || "the world"}</span>
+                            <ul className="dms-connection-list">
+                                {leads.map((f) => (
+                                    <li key={f.id}>
+                                        <span className="dms-faction-dot" style={{ background: f.color }} aria-hidden="true" />
+                                        Leads{" "}
+                                        <button type="button" className="dms-link-button" onClick={() => onOpenWorld?.({ section: "factions", targetId: f.id })}>
+                                            {f.name || "Untitled faction"} →
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     <div className="dms-inspector-section">
                         <span className="dms-subtitle">Carrying</span>

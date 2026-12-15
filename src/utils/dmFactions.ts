@@ -79,6 +79,9 @@ export interface Faction {
     goal: string;
     methods: string;
     leader: string;
+    // The leader as an NPC on a connected campaign's DM screen, or "" for none.
+    leaderCampaignId: string;
+    leaderNpcId: string;
     base: string;
     resources: string;
     // 1 (fringe) to 5 (dominant).
@@ -104,6 +107,8 @@ export function createFaction(fields: Partial<Faction> = {}): Faction {
         goal: "",
         methods: "",
         leader: "",
+        leaderCampaignId: "",
+        leaderNpcId: "",
         base: "",
         resources: "",
         power: 2,
@@ -160,6 +165,8 @@ function normalizeFaction(value: unknown): Faction | null {
         goal: text(f.goal),
         methods: text(f.methods),
         leader: text(f.leader),
+        leaderCampaignId: text(f.leaderCampaignId),
+        leaderNpcId: text(f.leaderNpcId),
         base: text(f.base),
         resources: text(f.resources),
         power: clamp(whole(f.power, 2), 1, 5),

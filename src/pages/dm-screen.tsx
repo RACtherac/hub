@@ -23,7 +23,7 @@ import type { LoreKind, LoreRef } from "../utils/dmLore";
 import { campaignDataKey, changeCampaigns, findCampaign, loadCampaigns, updateCampaign, type Campaign } from "../utils/dmCampaigns";
 import { createDefaultData, parseData, type DmScreenData } from "../utils/dmScreen";
 import { WORLDS_KEY, changeWorld, changeWorlds, findWorld, loadWorlds, type World } from "../utils/dmWorld";
-import { hasNews, mergeNews, worldAfterDays, type WorldEntry, type WorldNews } from "../utils/dmWorldCalendar";
+import { hasNews, mergeNews, worldAfterDays, type WorldNews } from "../utils/dmWorldCalendar";
 
 const TABS = [
     { id: "tracker", label: "Encounter Tracker" },
@@ -43,6 +43,16 @@ const TABS = [
 ] as const;
 
 type TabId = typeof TABS[number]["id"];
+
+// The World Builder's search parameter for what is open in each section.
+const WORLD_PARAMS: Record<string, string> = {
+    factions: "faction",
+    religions: "religion",
+    regions: "region",
+    history: "event",
+    cultures: "culture",
+    dynasties: "dynasty",
+};
 
 function loadStored(storageKey: string): DmScreenData {
     try {
@@ -88,7 +98,12 @@ export default function DmScreenPage() {
 function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: string }) {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
-    const [data, setData] = useState<DmScreenData>(() => loadStored(storageKey));
+    // ?npc= (from a faction leader in the World Builder) opens that NPC.
+    const [data, setData] = useState<DmScreenData>(() => {
+        const loaded = loadStored(storageKey);
+        const npcId = searchParams.get("npc");
+        return npcId && loaded.npcs.some((n) => n.id === npcId) ? { ...loaded, activeNpcId: npcId } : loaded;
+    });
     const [importError, setImportError] = useState("");
     // A card to select (and scroll to) the next time the story board opens.
     const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
@@ -141,12 +156,13 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
         }
     }, [data.calendar, campaign.id]);
 
-    const openWorld = (entry?: Pick<WorldEntry, "section" | "targetId">) => {
+    // Opens the World Builder, at something in a section when given.
+    const openWorld = (link?: { section: string; targetId: string }) => {
         const params = new URLSearchParams({ campaign: campaign.id });
-        if (entry) {
-            params.set("section", entry.section);
-            if (entry.section === "factions") params.set("faction", entry.targetId);
-            if (entry.section === "religions") params.set("religion", entry.targetId);
+        if (link) {
+            params.set("section", link.section);
+            const key = WORLD_PARAMS[link.section];
+            if (key) params.set(key, link.targetId);
         }
         navigate(`/world-builder?${params}`);
     };
@@ -378,12 +394,24 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
                 {tab === "tracker" && <EncounterTracker data={data} setData={setData} onOpenNpc={openNpc} onOpenPlayer={openPlayer} onOpenMonster={openMonster} />}
                 {tab === "monsters" && <MonsterManager data={data} setData={setData} onRunEncounter={runEncounter} />}
                 {tab === "players" && <PlayerManager data={data} setData={setData} onOpenEncounter={runEncounter} onOpenLore={openLore} />}
-                {tab === "npcs" && <NpcManager data={data} setData={setData} onShowCard={showCard} onOpenItem={openItem} onOpenQuest={openQuest} onOpenLore={openLore} />}
+                {tab === "npcs" && (
+                    <NpcManager
+                        data={data}
+                        setData={setData}
+                        onShowCard={showCard}
+                        onOpenItem={openItem}
+                        onOpenQuest={openQuest}
+                        onOpenLore={openLore}
+                        world={world}
+                        campaignId={campaign.id}
+                        onOpenWorld={openWorld}
+                    />
+                )}
                 {tab === "quests" && (
                     <QuestManager data={data} setData={setData} onShowCard={showCard} onOpenNpc={openNpc} onOpenItem={openItem} onOpenLore={openLore} />
                 )}
                 {tab === "items" && <ItemManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
-                {tab === "locations" && <LocationManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
+                {tab === "locations" && <LocationManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} world={world} onOpenWorld={openWorld} />}
                 {tab === "notes" && <NoteManager data={data} setData={setData} onShowCard={showCard} onOpenRecap={openRecap} onOpenLore={openLore} />}
                 {tab === "recaps" && <RecapManager data={data} setData={setData} onShowCard={showCard} onOpenLore={openLore} />}
                 {tab === "lore" && <LoreWiki data={data} setData={setData} onEdit={openForEditing} onShowCard={showCard} />}

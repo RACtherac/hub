@@ -21,6 +21,7 @@ import {
 import { regionsOfReligion } from "../../utils/dmRegions";
 import type { World } from "../../utils/dmWorld";
 import { HolidayRow } from "./HolidaysView";
+import { HistorySection } from "./WorldLinks";
 
 // =====================================
 // World Builder: Religions section
@@ -327,6 +328,7 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                             <p className="dms-inspector-help">Mark where it's worshipped under "Faiths here" on a region's sheet.</p>
                         )}
                     </div>
+                    <HistorySection world={world} kind="religion" id={religion.id} />
                 </div>
             </div>
         </>

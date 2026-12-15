@@ -33,6 +33,11 @@ export interface Region {
     factionId: string;
     // Religions worshipped there.
     religionIds: string[];
+    // Peoples who live there; places inside it share them unless they have their own.
+    cultureIds: string[];
+    // Trade goods made here (cheap) and wanted here (dear).
+    produces: string[];
+    needs: string[];
     climate: string;
     population: string;
     description: string;
@@ -52,7 +57,7 @@ export interface Route {
 }
 
 export function createRegion(fields: Partial<Region> = {}): Region {
-    return { id: makeId(), name: "New region", kind: "", parentId: "", factionId: "", religionIds: [], climate: "", population: "", description: "", secret: "", notes: "", ...fields };
+    return { id: makeId(), name: "New region", kind: "", parentId: "", factionId: "", religionIds: [], cultureIds: [], produces: [], needs: [], climate: "", population: "", description: "", secret: "", notes: "", ...fields };
 }
 
 export function createRoute(from: string, to: string, fields: Partial<Omit<Route, "from" | "to">> = {}): Route {
@@ -62,6 +67,8 @@ export function createRoute(from: string, to: string, fields: Partial<Omit<Route
 // ---- Reading saved data
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
+// A list of ids; normalizeWorlds() keeps only the ones that still exist.
+const idList = (value: unknown) => [...new Set((Array.isArray(value) ? value : []).filter((x): x is string => typeof x === "string" && x !== ""))];
 const records = (value: unknown) => (Array.isArray(value) ? value : []).filter((v): v is Record<string, unknown> => !!v && typeof v === "object");
 
 export function cleanDays(value: unknown): number {
@@ -82,6 +89,9 @@ export function normalizeRegions(value: unknown, factionIds: Set<string>, religi
             parentId: text(r.parentId),
             factionId: factionIds.has(text(r.factionId)) ? text(r.factionId) : "",
             religionIds: [...new Set((Array.isArray(r.religionIds) ? r.religionIds : []).filter((x): x is string => typeof x === "string" && religionIds.has(x)))],
+            cultureIds: idList(r.cultureIds),
+            produces: idList(r.produces),
+            needs: idList(r.needs),
             climate: text(r.climate),
             population: text(r.population),
             description: text(r.description),
