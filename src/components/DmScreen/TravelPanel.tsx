@@ -33,7 +33,7 @@ export default function TravelPanel({ data, setData, world, destinationId, onOpe
     if (!regions.length) {
         return (
             <div className="dms-inspector-section dms-travel">
-                <span className="dms-subtitle">🧭 Travel</span>
+                <span className="dms-subtitle">Travel</span>
                 <p className="dms-inspector-help">Add regions and routes in the World Builder to travel between them here.</p>
             </div>
         );
@@ -41,7 +41,7 @@ export default function TravelPanel({ data, setData, world, destinationId, onOpe
 
     return (
         <div className="dms-inspector-section dms-travel">
-            <span className="dms-subtitle">🧭 Travel</span>
+            <span className="dms-subtitle">Travel</span>
             {destinationId === undefined ? (
                 <>
                     <label className="dms-field">
@@ -73,7 +73,7 @@ export default function TravelPanel({ data, setData, world, destinationId, onOpe
                 <p className="dms-inspector-help">The party is here.</p>
             ) : to && !party ? (
                 <button type="button" className="dms-button dms-button--ghost" onClick={() => setData((current) => placeParty(current, to.id))}>
-                    📍 The party starts here
+                    The party starts here
                 </button>
             ) : to && plan ? (
                 <div className="dms-travel-plan" role="status">
@@ -83,7 +83,7 @@ export default function TravelPanel({ data, setData, world, destinationId, onOpe
                             const kind = ROUTE_KINDS.find((k) => k.value === step.route.kind) ?? ROUTE_KINDS[0];
                             return (
                                 <li key={step.route.id}>
-                                    {kind.icon} {kind.label} to {name(step.to)}, {formatDays(step.route.days)}
+                                    {kind.label} to {name(step.to)}, {formatDays(step.route.days)}
                                     {step.route.note && <small> ({step.route.note})</small>}
                                 </li>
                             );
@@ -97,7 +97,7 @@ export default function TravelPanel({ data, setData, world, destinationId, onOpe
                             setPicked("");
                         }}
                     >
-                        🧭 Travel ({formatDays(plan.days)} pass)
+                        Travel ({formatDays(plan.days)} pass)
                     </button>
                 </div>
             ) : to ? (

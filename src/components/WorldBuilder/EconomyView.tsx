@@ -17,17 +17,22 @@ import {
     tradeRuns,
     updateCurrency,
     updateGood,
+    usedEverywhere,
+    type Currency,
     type Market,
 } from "../../utils/dmEconomy";
+import { sortedFactions } from "../../utils/dmFactions";
 import { findRegion, formatDays, regionTree } from "../../utils/dmRegions";
 import type { World } from "../../utils/dmWorld";
+import SymbolPicker from "./SymbolPicker";
+import { ToggleChips } from "./WorldLinks";
 import { useWorldNav } from "./worldNav";
 
 // =====================================
 // World Builder: Economy section
 // =====================================
 //
-// Coins, trade goods, which regions make and want each good, and the most
+// Coins (with a picture, and the regions and factions that use them), trade goods, which regions make and want each good, and the most
 // profitable trade runs along the world's routes.
 
 interface EconomyViewProps {
@@ -37,8 +42,8 @@ interface EconomyViewProps {
 
 const MARKETS: { value: Market; label: string; short: string }[] = [
     { value: "", label: "Neither", short: "·" },
-    { value: "produces", label: "Makes it (cheap)", short: "📦 makes" },
-    { value: "needs", label: "Wants it (dear)", short: "💰 wants" },
+    { value: "produces", label: "Makes it (cheap)", short: "makes" },
+    { value: "needs", label: "Wants it (dear)", short: "wants" },
 ];
 
 const number = (value: string, fallback: number) => {
@@ -60,35 +65,16 @@ export default function EconomyView({ world, onChangeWorld }: EconomyViewProps) 
                 {/* ---------------- Coins ---------------- */}
                 <section className="dms-inspector-section" aria-label="Coins">
                     <span className="dms-subtitle">Coins</span>
-                    <p className="dms-inspector-help">Worth is counted in your smallest coin, which is worth 1. Prices below use these.</p>
+                    <p className="dms-inspector-help">
+                        Worth is counted in your smallest coin, which is worth 1. Prices below use these. Tie a coin to the regions or factions that use it, or
+                        leave both empty for a coin used everywhere.
+                    </p>
                     {coins.length > 0 && (
-                        <table className="dms-economy-table">
-                            <thead>
-                                <tr><th>Name</th><th>Symbol</th><th>Worth</th><th aria-label="Remove" /></tr>
-                            </thead>
-                            <tbody>
-                                {coins.map((c) => (
-                                    <tr key={c.id}>
-                                        <td><input aria-label="Coin name" value={c.name} onChange={(e) => onChangeWorld((w) => updateCurrency(w, c.id, { name: e.target.value }))} /></td>
-                                        <td><input aria-label="Symbol" className="dms-economy-short" value={c.symbol} onChange={(e) => onChangeWorld((w) => updateCurrency(w, c.id, { symbol: e.target.value }))} /></td>
-                                        <td>
-                                            <input
-                                                aria-label={`Worth of ${c.name || "this coin"}`}
-                                                className="dms-economy-short"
-                                                type="number"
-                                                min={0.01}
-                                                step="any"
-                                                value={c.value}
-                                                onChange={(e) => onChangeWorld((w) => updateCurrency(w, c.id, { value: number(e.target.value, c.value) }))}
-                                            />
-                                        </td>
-                                        <td>
-                                            <button type="button" className="dms-icon-button" aria-label={`Remove ${c.name || "coin"}`} title="Remove" onClick={() => onChangeWorld((w) => removeCurrency(w, c.id))}>×</button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                        <ul className="dms-coin-list">
+                            {coins.map((c) => (
+                                <CoinCard key={c.id} coin={c} world={world} onChange={(fields) => onChangeWorld((w) => updateCurrency(w, c.id, fields))} onRemove={() => onChangeWorld((w) => removeCurrency(w, c.id))} />
+                            ))}
+                        </ul>
                     )}
                     <div className="dms-inspector-buttons">
                         <button
@@ -232,5 +218,52 @@ export default function EconomyView({ world, onChangeWorld }: EconomyViewProps) 
                 )}
             </section>
         </div>
+    );
+}
+
+// One coin: its picture, name, symbol and worth, and where it's used.
+function CoinCard({ coin, world, onChange, onRemove }: { coin: Currency; world: World; onChange: (fields: Partial<Omit<Currency, "id">>) => void; onRemove: () => void }) {
+    const regions = regionTree(world).map(({ region, depth }) => ({ id: region.id, label: `${"· ".repeat(depth)}${region.name || "Untitled region"}` }));
+    const factions = sortedFactions(world.factions).map((f) => ({ id: f.id, label: f.name || "Untitled faction" }));
+    const where = [
+        ...coin.regionIds.map((id) => findRegion(world, id)?.name).filter(Boolean),
+        ...coin.factionIds.map((id) => world.factions.find((f) => f.id === id)?.name).filter(Boolean),
+    ];
+    return (
+        <li className="dms-coin">
+            <SymbolPicker
+                label="Picture"
+                symbol=""
+                image={coin.image}
+                placeholder=""
+                alt={`Picture of ${coin.name || "this coin"}`}
+                allowText={false}
+                onChange={({ symbolImage = "" }) => onChange({ image: symbolImage })}
+            />
+            <div className="dms-coin-body">
+                <div className="dms-coin-row">
+                    <label className="dms-field">
+                        <span>Name</span>
+                        <input value={coin.name} onChange={(e) => onChange({ name: e.target.value })} />
+                    </label>
+                    <label className="dms-field dms-coin-short">
+                        <span>Symbol</span>
+                        <input value={coin.symbol} placeholder="gp" onChange={(e) => onChange({ symbol: e.target.value })} />
+                    </label>
+                    <label className="dms-field dms-coin-short">
+                        <span>Worth</span>
+                        <input type="number" min={0.01} step="any" value={coin.value} onChange={(e) => onChange({ value: number(e.target.value, coin.value) })} />
+                    </label>
+                    <button type="button" className="dms-icon-button" aria-label={`Remove ${coin.name || "coin"}`} title="Remove" onClick={onRemove}>×</button>
+                </div>
+                <details className="dms-coin-where">
+                    <summary>Used in: {usedEverywhere(coin) ? "everywhere" : where.join(", ")}</summary>
+                    <span className="dms-subtitle">Regions</span>
+                    <ToggleChips label={`Regions using ${coin.name || "this coin"}`} items={regions} selected={coin.regionIds} onChange={(regionIds) => onChange({ regionIds })} empty="No regions yet." />
+                    <span className="dms-subtitle">Factions</span>
+                    <ToggleChips label={`Factions using ${coin.name || "this coin"}`} items={factions} selected={coin.factionIds} onChange={(factionIds) => onChange({ factionIds })} empty="No factions yet." />
+                </details>
+            </div>
+        </li>
     );
 }

@@ -158,7 +158,7 @@ function GalleryCard({
           })}
         </p>
       </div>
-      <span className="pt-card-arrow">↗</span>
+      <span className="pt-card-arrow">→</span>
     </article>
   );
 }

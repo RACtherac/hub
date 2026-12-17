@@ -135,7 +135,7 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                     label="Symbol"
                     symbol={religion.symbol}
                     image={religion.symbolImage}
-                    placeholder="☀"
+                    placeholder=""
                     alt={`Holy symbol of ${religion.name || "this religion"}`}
                     onChange={set}
                 />
@@ -230,7 +230,7 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                         <input value={religion.holySites} placeholder="Temples, shrines, pilgrimages" onChange={(e) => set({ holySites: e.target.value })} />
                     </label>
                     <label className="dms-field dms-faction-secret">
-                        <span>🔒 Secret (DM only)</span>
+                        <span>Secret (DM only)</span>
                         <textarea rows={3} value={religion.secret} placeholder="What the faithful don't know" onChange={(e) => set({ secret: e.target.value })} />
                     </label>
                     <label className="dms-field">

@@ -206,12 +206,12 @@ function CultureSheet({ culture, world, onChangeWorld }: { culture: Culture; wor
                             <p className="dms-inspector-help">Fill in the naming rules to see names here.</p>
                         ) : (
                             <ul className="dms-culture-samples">
-                                {samples.people.map((n, i) => <li key={`p${i}`}>👤 {n}</li>)}
-                                {samples.places.map((n, i) => <li key={`l${i}`}>📍 {n}</li>)}
+                                {samples.people.map((n, i) => <li key={`p${i}`}>{n}</li>)}
+                                {samples.places.map((n, i) => <li key={`l${i}`}>{n}</li>)}
                             </ul>
                         )}
                         <div className="dms-inspector-buttons">
-                            <button type="button" className="dms-button dms-button--ghost" onClick={() => setSamples(sampleNames(culture))}>🎲 More names</button>
+                            <button type="button" className="dms-button dms-button--ghost" onClick={() => setSamples(sampleNames(culture))}>More names</button>
                         </div>
                     </div>
                     <div className="dms-inspector-section">

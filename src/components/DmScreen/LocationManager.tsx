@@ -89,7 +89,7 @@ export default function LocationManager({ data, setData, onShowCard, onOpenLore,
                         + Blank location
                     </button>
                     <button type="button" className="dms-button" onClick={() => add(generateLocation())}>
-                        🎲 Generate one
+                        Generate one
                     </button>
                 </div>
             </aside>
@@ -153,7 +153,7 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore, world,
 
     const dice = (field: LocationField, label: string) => (
         <button type="button" className="dms-icon-button dms-dice-button" title={`Generate ${label.toLowerCase()}`} aria-label={`Generate ${label.toLowerCase()}`} onClick={() => roll(field)}>
-            🎲
+            Roll
         </button>
     );
 
@@ -194,7 +194,7 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore, world,
                                     set({ ...generated, name: placeName(generated.kind) || generated.name });
                                 }}
                             >
-                                🎲 Generate all
+                                Generate all
                             </button>
                         </div>
                     </div>
@@ -231,7 +231,7 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore, world,
                                         aria-label="Rumour from the world"
                                         onClick={worldRumour}
                                     >
-                                        🌍
+                                        World
                                     </button>
                                 )}
                             </div>
@@ -271,7 +271,7 @@ function LocationSheet({ location, setData, data, onShowCard, onOpenLore, world,
                             <p className="dms-inspector-help">None yet. Set an NPC's location to "{location.name || "this name"}" to list them here.</p>
                         ) : (
                             <ul className="dms-connection-list">
-                                {npcsHere.map((n) => <li key={n.id}>👤 {n.name || "Unnamed"}</li>)}
+                                {npcsHere.map((n) => <li key={n.id}>{n.name || "Unnamed"}</li>)}
                             </ul>
                         )}
                     </div>

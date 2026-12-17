@@ -103,8 +103,8 @@ export function HolidayRow({ holiday, world, calendar, showReligion = false, onC
                 </select>
                 {showReligion && (
                     <select aria-label="Belongs to" value={holiday.religionId} onChange={(e) => set({ religionId: e.target.value })}>
-                        <option value="">🎉 Civic holiday</option>
-                        {sortedReligions(world.religions).map((r) => <option key={r.id} value={r.id}>🕯 {r.name || "Untitled religion"}</option>)}
+                        <option value="">Civic holiday</option>
+                        {sortedReligions(world.religions).map((r) => <option key={r.id} value={r.id}>{r.name || "Untitled religion"}</option>)}
                     </select>
                 )}
                 {showReligion && religion && onOpenReligion && (

@@ -33,8 +33,8 @@ export default function Toolbar(props: ToolbarProps) {
             <Menu
                 label="File ▾"
                 entries={[
-                    { label: "Export as JSON", icon: "⬇", onSelect: props.onExport },
-                    { label: "Import JSON…", icon: "⬆", hint: "Replaces this tree", onSelect: props.onImport },
+                    { label: "Export as JSON", icon: "↓", onSelect: props.onExport },
+                    { label: "Import JSON…", icon: "↑", hint: "Replaces this tree", onSelect: props.onImport },
                 ]}
             />
 

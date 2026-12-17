@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import ConfirmButton from "../DmScreen/ConfirmButton";
+import { createCrest } from "../../utils/dmCrest";
 import {
     DYNASTY_COLORS,
     addDynasty,
@@ -22,14 +23,16 @@ import {
 import { findFaction, sortedFactions } from "../../utils/dmFactions";
 import { findRegion, regionTree } from "../../utils/dmRegions";
 import type { World } from "../../utils/dmWorld";
+import CrestMaker from "./CrestMaker";
+import SymbolPicker from "./SymbolPicker";
 import { useWorldNav } from "./worldNav";
 
 // =====================================
 // World Builder: Dynasties section
 // =====================================
 //
-// Royal and noble houses with a family tree. Click a member to edit them;
-// "+ Child" adds the next generation under them.
+// Royal and noble houses with a coat of arms and a family tree. Click a
+// member to edit them; "+ Child" adds the next generation under them.
 
 interface DynastiesViewProps {
     world: World;
@@ -67,7 +70,11 @@ export default function DynastiesView({ world, onChangeWorld, activeDynastyId }:
                                     onClick={() => openDynasty(d.id)}
                                 >
                                     <span>
-                                        <span className="dms-faction-dot" style={{ background: d.color }} aria-hidden="true" />
+                                        {d.symbolImage ? (
+                                            <img className="dms-faction-crest" src={d.symbolImage} alt="" />
+                                        ) : (
+                                            <span className="dms-faction-dot" style={{ background: d.color }} aria-hidden="true" />
+                                        )}
                                         {d.name || "Untitled house"}
                                     </span>
                                     <small>{[findRegion(world, d.seatId)?.name, `${d.members.length} ${d.members.length === 1 ? "member" : "members"}`].filter(Boolean).join(" · ")}</small>
@@ -102,6 +109,7 @@ function DynastySheet({ dynasty, world, onChangeWorld }: { dynasty: Dynasty; wor
     const tree = memberTree(dynasty);
     const seat = findRegion(world, dynasty.seatId);
     const faction = findFaction(world, dynasty.factionId);
+    const [makingCrest, setMakingCrest] = useState(false);
 
     const add = (parentId: string) => {
         const created = createMember({ name: parentId ? "New heir" : "New founder", parentId });
@@ -116,6 +124,20 @@ function DynastySheet({ dynasty, world, onChangeWorld }: { dynasty: Dynasty; wor
                     <span>House</span>
                     <input value={dynasty.name} onChange={(e) => set({ name: e.target.value })} />
                 </label>
+                <SymbolPicker
+                    label="Crest"
+                    symbol=""
+                    image={dynasty.symbolImage}
+                    placeholder=""
+                    alt={`Crest of ${dynasty.name || "this house"}`}
+                    allowText={false}
+                    // An uploaded picture or a removed one no longer matches the crest maker's settings.
+                    onChange={({ symbolImage = "" }) => set({ symbolImage, crest: null })}
+                >
+                    <button type="button" className="dms-link-button" aria-expanded={makingCrest} onClick={() => setMakingCrest((open) => !open)}>
+                        {dynasty.crest ? "Edit crest" : "Crest maker"}
+                    </button>
+                </SymbolPicker>
                 <div className="dms-faction-colors" role="group" aria-label="Colour">
                     {DYNASTY_COLORS.map((color) => (
                         <button
@@ -131,6 +153,18 @@ function DynastySheet({ dynasty, world, onChangeWorld }: { dynasty: Dynasty; wor
                 </div>
                 <ConfirmButton label="Delete house" onConfirm={() => { onChangeWorld((w) => removeDynasty(w, dynasty.id)); openDynasty(""); }} />
             </div>
+            {makingCrest && (
+                <CrestMaker
+                    // A new crest starts with the house's words on its motto ribbon.
+                    initial={dynasty.crest ?? { ...createCrest(), motto: dynasty.motto.slice(0, 40) }}
+                    name={dynasty.name}
+                    onCancel={() => setMakingCrest(false)}
+                    onSave={(crest, symbolImage) => {
+                        set({ crest, symbolImage });
+                        setMakingCrest(false);
+                    }}
+                />
+            )}
             <div className="dms-npc-sheet">
                 <div className="dms-recap-main dms-faction-fields">
                     <div className="dms-world-row">

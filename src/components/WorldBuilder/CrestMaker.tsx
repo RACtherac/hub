@@ -96,7 +96,7 @@ export default function CrestMaker({ initial, name, onSave, onCancel }: CrestMak
                 <CrestSvg ref={svg} crest={crest} title={`Crest of ${name || "this faction"}`} />
                 {clashes.length > 0 && (
                     <p className="dms-crest-warning">
-                        ⚠ {clashes.join(" ")} Heralds keep metal off metal and colour off colour so arms read from afar, but it's your world.
+                        {clashes.join(" ")} Heralds keep metal off metal and colour off colour so arms read from afar, but it's your world.
                     </p>
                 )}
             </div>
@@ -156,7 +156,7 @@ export default function CrestMaker({ initial, name, onSave, onCancel }: CrestMak
 
                 <div className="dms-crest-actions">
                     <button type="button" className="dms-button dms-button--ghost" onClick={() => setCrest(rollCrest())}>
-                        🎲 Roll a crest
+                        Roll a crest
                     </button>
                     <span className="dms-crest-actions-end">
                         <button type="button" className="dms-link-button" onClick={onCancel}>

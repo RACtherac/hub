@@ -46,14 +46,14 @@ export default function SymbolPicker({ label, symbol, image, placeholder, alt, o
                 </button>
             ) : !allowText ? (
                 <button type="button" className="dms-religion-symbol-box dms-religion-symbol-box--empty" onClick={() => input.current?.click()}>
-                    🖼<small>Add image</small>
+                    <small>Add image</small>
                 </button>
             ) : (
                 <input value={symbol} placeholder={placeholder} maxLength={4} aria-label={label} onChange={(e) => onChange({ symbol: e.target.value })} />
             )}
             <div className="dms-religion-symbol-actions">
                 <button type="button" className="dms-link-button" onClick={() => input.current?.click()}>
-                    {image ? "Change" : allowText ? "🖼 Image" : "Upload"}
+                    {image ? "Change" : allowText ? "Image" : "Upload"}
                 </button>
                 {image && (
                     <button type="button" className="dms-link-button" onClick={() => onChange({ symbolImage: "" })}>

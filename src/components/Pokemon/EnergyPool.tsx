@@ -2,8 +2,8 @@ import { useRef } from "react";
 import type { EnergyType } from "../../types/pokemon";
 
 const ICONS: Record<EnergyType, string> = {
-  Fire: "🔥", Water: "💧", Electric: "⚡",
-  Grass: "🌿", Psychic: "🔮", Fighting: "🥊",
+  Fire: "R", Water: "W", Electric: "L",
+  Grass: "G", Psychic: "P", Fighting: "F",
 };
 
 type Props = { energies: EnergyType[] };

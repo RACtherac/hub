@@ -17,8 +17,8 @@ type Props = {
 };
 
 const ENERGY_ICONS: Record<EnergyType, string> = {
-  Fire: "🔥", Water: "💧", Electric: "⚡",
-  Grass: "🌿", Psychic: "🔮", Fighting: "🥊",
+  Fire: "R", Water: "W", Electric: "L",
+  Grass: "G", Psychic: "P", Fighting: "F",
 };
 
 // Global ref to track dragged energy for touch support

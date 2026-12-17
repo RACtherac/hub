@@ -7,15 +7,15 @@ import { QUEST_STAGES, recapLabel, type DmScreenData, type NamedBoard, type Boar
 
 export type LoreKind = "npc" | "player" | "monster" | "location" | "item" | "quest" | "note" | "recap";
 
-export const LORE_KINDS: { value: LoreKind; label: string; icon: string }[] = [
-    { value: "npc", label: "NPCs", icon: "🧑" },
-    { value: "player", label: "Players", icon: "🛡" },
-    { value: "location", label: "Locations", icon: "📍" },
-    { value: "quest", label: "Quests", icon: "📜" },
-    { value: "item", label: "Items", icon: "💎" },
-    { value: "monster", label: "Monsters", icon: "🐉" },
-    { value: "note", label: "Notes", icon: "📝" },
-    { value: "recap", label: "Session recaps", icon: "🎬" },
+export const LORE_KINDS: { value: LoreKind; label: string }[] = [
+    { value: "npc", label: "NPCs" },
+    { value: "player", label: "Players" },
+    { value: "location", label: "Locations" },
+    { value: "quest", label: "Quests" },
+    { value: "item", label: "Items" },
+    { value: "monster", label: "Monsters" },
+    { value: "note", label: "Notes" },
+    { value: "recap", label: "Session recaps" },
 ];
 
 /** A page's address, e.g. "npc:abc123". */
@@ -161,7 +161,7 @@ export function buildPages(data: DmScreenData): LorePage[] {
                         const lines = stage.dialogs
                             .filter((d) => d.text.trim())
                             .map((d) => `${d.trigger.trim() ? `(${d.trigger.trim()}) ` : ""}${npcName(d.npcId) ? `${npcName(d.npcId)}: ` : ""}"${d.text.trim()}"`);
-                        return section(`${s.icon} ${s.label}${stage.done ? " ✓" : ""}`, [stage.description.trim(), ...lines].filter(Boolean).join("\n"));
+                        return section(`${s.label}${stage.done ? " ✓" : ""}`, [stage.description.trim(), ...lines].filter(Boolean).join("\n"));
                     }),
                     ...section("Reward", q.reward),
                 ],

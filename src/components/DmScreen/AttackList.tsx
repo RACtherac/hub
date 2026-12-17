@@ -31,7 +31,7 @@ export default function AttackList({ attacks, onChange }: AttackListProps) {
                                         aria-pressed={attack.kind === "weapon"}
                                         onClick={() => update(attack.id, { kind: "weapon" })}
                                     >
-                                        ⚔ Weapon
+                                        Weapon
                                     </button>
                                     <button
                                         type="button"

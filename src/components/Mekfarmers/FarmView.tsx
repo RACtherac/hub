@@ -41,7 +41,7 @@ export default function FarmView({ pilot, onApply }: FarmViewProps) {
                 </div>
                 <div className="mek-harvest-actions">
                     <button type="button" className="dms-button mek-harvest-button" onClick={() => onApply((p) => ({ pilot: harvest(p) }))}>
-                        🌾 Harvest
+                        Harvest
                     </button>
                     {pilot.harvests.length > 0 && (
                         <button type="button" className="dms-link-button" onClick={() => onApply((p) => ({ pilot: undoHarvest(p) }))}>
@@ -72,7 +72,6 @@ export default function FarmView({ pilot, onApply }: FarmViewProps) {
                     return (
                         <li key={b.id} className="mek-card mek-building">
                             <div className="mek-building-head">
-                                <span className="mek-building-icon" aria-hidden="true">{b.icon}</span>
                                 <div>
                                     <strong>{b.label}</strong>
                                     <div className="mek-level" aria-label={`Level ${level} of ${MAX_LEVEL}`}>

@@ -15,12 +15,12 @@ export const REGION_KINDS = ["Continent", "Kingdom", "Province", "Wilderness", "
 
 export type RouteKind = "road" | "trail" | "river" | "sea" | "magic";
 
-export const ROUTE_KINDS: { value: RouteKind; label: string; icon: string }[] = [
-    { value: "road", label: "Road", icon: "🛤" },
-    { value: "trail", label: "Trail", icon: "🥾" },
-    { value: "river", label: "River", icon: "🛶" },
-    { value: "sea", label: "Sea", icon: "⛵" },
-    { value: "magic", label: "Magic", icon: "✨" },
+export const ROUTE_KINDS: { value: RouteKind; label: string }[] = [
+    { value: "road", label: "Road" },
+    { value: "trail", label: "Trail" },
+    { value: "river", label: "River" },
+    { value: "sea", label: "Sea" },
+    { value: "magic", label: "Magic" },
 ];
 
 export interface Region {
@@ -175,6 +175,7 @@ export function removeRegion(world: World, regionId: string): World {
         ...world,
         regions: world.regions.filter((r) => r.id !== regionId).map((r) => (r.parentId === regionId ? { ...r, parentId: region.parentId } : r)),
         routes: world.routes.filter((r) => r.from !== regionId && r.to !== regionId),
+        currencies: world.currencies.map((c) => (c.regionIds.includes(regionId) ? { ...c, regionIds: c.regionIds.filter((id) => id !== regionId) } : c)),
     };
 }
 

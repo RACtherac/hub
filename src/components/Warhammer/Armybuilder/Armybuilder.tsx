@@ -1573,7 +1573,7 @@ export default function ArmyBuilder() {
             fontSize: "11px",
             letterSpacing: "0.05em",
           }}>
-            ⚠ Epic Heroes can only be included once per army: {duplicateEpicHeroes.join(", ")}
+            Epic Heroes can only be included once per army: {duplicateEpicHeroes.join(", ")}
           </div>
         )}
         {overLimitDatasheets.length > 0 && (
@@ -1587,7 +1587,7 @@ export default function ArmyBuilder() {
             fontSize: "11px",
             letterSpacing: "0.05em",
           }}>
-            ⚠ Rule of Three — too many of: {overLimitDatasheets.join(", ")}
+            Rule of Three — too many of: {overLimitDatasheets.join(", ")}
           </div>
         )}
 

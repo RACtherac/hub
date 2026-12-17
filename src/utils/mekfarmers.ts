@@ -16,11 +16,11 @@ export const STORAGE_KEY = "mekfarmers-v1";
 export type ResourceId = "grain" | "scrap" | "fuel" | "cores";
 export type Resources = Record<ResourceId, number>;
 
-export const RESOURCES: { id: ResourceId; label: string; icon: string; color: string }[] = [
-    { id: "grain", label: "Grain", icon: "🌾", color: "#e3b12b" },
-    { id: "scrap", label: "Scrap", icon: "⚙️", color: "#9aa3b5" },
-    { id: "fuel", label: "Biofuel", icon: "🛢️", color: "#5fd39a" },
-    { id: "cores", label: "Power cores", icon: "💠", color: "#6fb4ff" },
+export const RESOURCES: { id: ResourceId; label: string; color: string }[] = [
+    { id: "grain", label: "Grain", color: "#e3b12b" },
+    { id: "scrap", label: "Scrap", color: "#9aa3b5" },
+    { id: "fuel", label: "Biofuel", color: "#5fd39a" },
+    { id: "cores", label: "Power cores", color: "#6fb4ff" },
 ];
 
 export const noResources = (): Resources => ({ grain: 0, scrap: 0, fuel: 0, cores: 0 });
@@ -45,7 +45,6 @@ export type BuildingId = "fields" | "scrapyard" | "still" | "forge" | "workshop"
 export interface Building {
     id: BuildingId;
     label: string;
-    icon: string;
     description: string;
     // What one level makes each harvest.
     yields: Partial<Resources>;
@@ -58,11 +57,11 @@ export const MAX_LEVEL = 5;
 export const WORKSHOP_DISCOUNT = 0.1;
 
 export const BUILDINGS: Building[] = [
-    { id: "fields", label: "Wheat fields", icon: "🌾", description: "Rows of grain. Feeds the farm and the furnaces.", yields: { grain: 6 }, baseCost: { grain: 4, scrap: 2 } },
-    { id: "scrapyard", label: "Scrap yard", icon: "🔩", description: "Dead machines, picked clean for metal.", yields: { scrap: 4 }, baseCost: { grain: 6, scrap: 2 } },
-    { id: "still", label: "Biofuel still", icon: "🛢️", description: "Turns spoiled crops into fuel.", yields: { fuel: 3 }, baseCost: { grain: 8, scrap: 6 } },
-    { id: "forge", label: "Core forge", icon: "💠", description: "Presses power cores. Slow, and worth it.", yields: { cores: 1 }, baseCost: { scrap: 12, fuel: 6 } },
-    { id: "workshop", label: "Workshop", icon: "🛠️", description: `Every level takes ${WORKSHOP_DISCOUNT * 100}% off mek parts.`, yields: {}, baseCost: { grain: 6, scrap: 10 } },
+    { id: "fields", label: "Wheat fields", description: "Rows of grain. Feeds the farm and the furnaces.", yields: { grain: 6 }, baseCost: { grain: 4, scrap: 2 } },
+    { id: "scrapyard", label: "Scrap yard", description: "Dead machines, picked clean for metal.", yields: { scrap: 4 }, baseCost: { grain: 6, scrap: 2 } },
+    { id: "still", label: "Biofuel still", description: "Turns spoiled crops into fuel.", yields: { fuel: 3 }, baseCost: { grain: 8, scrap: 6 } },
+    { id: "forge", label: "Core forge", description: "Presses power cores. Slow, and worth it.", yields: { cores: 1 }, baseCost: { scrap: 12, fuel: 6 } },
+    { id: "workshop", label: "Workshop", description: `Every level takes ${WORKSHOP_DISCOUNT * 100}% off mek parts.`, yields: {}, baseCost: { grain: 6, scrap: 10 } },
 ];
 
 export type Levels = Record<BuildingId, number>;

@@ -36,9 +36,10 @@ import { religionsOfFaction } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
 import AutoTextarea from "./AutoTextarea";
 import { dynastiesOfFaction } from "../../utils/dmDynasties";
+import { currenciesOfFaction } from "../../utils/dmEconomy";
 import RelationWeb from "./RelationWeb";
 import { ReligionSymbol } from "./ReligionsView";
-import SymbolPicker from "./SymbolPicker";
+import SymbolPicker, { InlineSymbol } from "./SymbolPicker";
 import CrestMaker from "./CrestMaker";
 import { HistorySection } from "./WorldLinks";
 import { useWorldNav } from "./worldNav";
@@ -90,7 +91,6 @@ export default function FactionsView({ world, calendar, calendarName, onOpenReli
         <div className="dms-factions">
             {finished.length > 0 && (
                 <div className="dms-time-alert" role="status">
-                    <span className="dms-time-alert-icon" aria-hidden="true">⏰</span>
                     <p>
                         <strong>Plans that came to pass:</strong>{" "}
                         {finished.map(({ faction: f, clock }, i) => (
@@ -111,10 +111,10 @@ export default function FactionsView({ world, calendar, calendarName, onOpenReli
                 <aside className="dms-faction-list" aria-label="Factions">
                     <div className="dms-item-filters" role="group" aria-label="View">
                         <button type="button" className={view === "sheets" ? "dms-chip active" : "dms-chip"} aria-pressed={view === "sheets"} onClick={() => setView("sheets")}>
-                            📋 Sheets
+                            Sheets
                         </button>
                         <button type="button" className={view === "web" ? "dms-chip active" : "dms-chip"} aria-pressed={view === "web"} onClick={() => setView("web")}>
-                            🕸 Web
+                            Web
                         </button>
                     </div>
                     {factions.length > 0 && (
@@ -219,6 +219,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
     const name = (id: string) => findFaction(world, id)?.name || "Untitled faction";
     const { campaignNpcs, openNpc, openDynasty } = useWorldNav();
     const houses = dynastiesOfFaction(world, faction.id);
+    const coins = currenciesOfFaction(world, faction.id);
     const leaderCampaign = campaignNpcs.find((c) => c.campaignId === faction.leaderCampaignId);
     const leaderNpc = leaderCampaign?.npcs.find((n) => n.id === faction.leaderNpcId);
     const npcCount = campaignNpcs.reduce((sum, c) => sum + c.npcs.length, 0);
@@ -242,7 +243,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                     onChange={({ symbolImage = "" }) => set({ symbolImage, crest: null })}
                 >
                     <button type="button" className="dms-link-button" aria-expanded={makingCrest} onClick={() => setMakingCrest((open) => !open)}>
-                        🛡 {faction.crest ? "Edit crest" : "Crest maker"}
+                        {faction.crest ? "Edit crest" : "Crest maker"}
                     </button>
                 </SymbolPicker>
                 <div className="dms-faction-colors" role="group" aria-label="Colour">
@@ -329,7 +330,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                             )}
                             {leaderNpc && leaderCampaign && (
                                 <button type="button" className="dms-link-button" onClick={() => openNpc(leaderCampaign.campaignId, leaderNpc.id)}>
-                                    👤 Open {leaderNpc.name || "the NPC"} in {leaderCampaign.campaignName} →
+                                    Open {leaderNpc.name || "the NPC"} in {leaderCampaign.campaignName} →
                                 </button>
                             )}
                         </label>
@@ -343,7 +344,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                         <textarea rows={2} value={faction.resources} placeholder="Money, soldiers, magic, secrets, friends in high places…" onChange={(e) => set({ resources: e.target.value })} />
                     </label>
                     <label className="dms-field dms-faction-secret">
-                        <span>🔒 Secret (DM only)</span>
+                        <span>Secret (DM only)</span>
                         <textarea rows={3} value={faction.secret} placeholder="What the players don't know yet" onChange={(e) => set({ secret: e.target.value })} />
                     </label>
                     <label className="dms-field">
@@ -404,7 +405,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                                             onChange={(e) => onChange((f) => setRelation(f, relation.factionId, { stance: e.target.value as Stance }))}
                                         >
                                             {STANCES.map((s) => (
-                                                <option key={s.value} value={s.value}>{s.icon} {s.label}</option>
+                                                <option key={s.value} value={s.value}>{s.label}</option>
                                             ))}
                                         </select>
                                         <button
@@ -478,13 +479,28 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                         </div>
                     )}
 
+                    {coins.length > 0 && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Coins</span>
+                            <ul className="dms-connection-list">
+                                {coins.map((c) => (
+                                    <li key={c.id}>
+                                        <InlineSymbol symbol="" image={c.image} />
+                                        {c.name || "Untitled coin"}{c.symbol && <small> · {c.symbol}</small>}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="dms-inspector-help">Change these in the Economy section.</p>
+                        </div>
+                    )}
+
                     {houses.length > 0 && (
                         <div className="dms-inspector-section">
                             <span className="dms-subtitle">Houses</span>
                             <ul className="dms-connection-list">
                                 {houses.map((d) => (
                                     <li key={d.id}>
-                                        👑{" "}
+                                        <InlineSymbol symbol="" image={d.symbolImage} />
                                         <button type="button" className="dms-link-button" onClick={() => openDynasty(d.id)}>{d.name || "Untitled house"} →</button>
                                     </li>
                                 ))}
@@ -505,7 +521,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
                                         <button type="button" className="dms-link-button" onClick={() => onOpenFaction(from.id)}>
                                             {from.name || "Untitled faction"}
                                         </button>
-                                        {" "}<small>{stanceInfo(relation.stance).icon} {stanceInfo(relation.stance).label}{relation.note && ` (${relation.note})`}</small>
+                                        {" "}<small><span className="dms-stance-dot" style={{ background: stanceInfo(relation.stance).color }} aria-hidden="true" />{stanceInfo(relation.stance).label}{relation.note && ` (${relation.note})`}</small>
                                     </li>
                                 ))}
                             </ul>
@@ -572,7 +588,7 @@ function ClockRow({ clock, color, calendar, calendarName, onChange, onTick, onRe
                 </label>
                 {due && dueIn !== null && (
                     <small className="dms-inspector-help" title={`On ${calendarName}`}>
-                        ⏳ Fills {formatDate(calendar, due)} ({dueIn === 0 ? "today" : dueIn === 1 ? "tomorrow" : `in ${dueIn} days`})
+                        Fills {formatDate(calendar, due)} ({dueIn === 0 ? "today" : dueIn === 1 ? "tomorrow" : `in ${dueIn} days`})
                     </small>
                 )}
                 {done && <small className="dms-clock-done">✓ It happened</small>}

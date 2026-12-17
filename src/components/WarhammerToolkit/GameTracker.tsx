@@ -383,7 +383,7 @@ function PlayerPanel({ game, index, dispatch, opponentName }: {
                                     title={unit.destroyed ? "Mark as alive" : "Mark as destroyed"}
                                 >
                                     <span>{unit.name}</span>
-                                    <span className="whk-unit-points">{unit.destroyed ? "☠ " : ""}{unit.points} pts</span>
+                                    <span className="whk-unit-points">{unit.destroyed ? "" : ""}{unit.points} pts</span>
                                 </button>
                             </li>
                         ))}

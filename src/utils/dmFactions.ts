@@ -12,12 +12,12 @@ import type { World } from "./dmWorld";
 
 export type Stance = "ally" | "friendly" | "neutral" | "rival" | "war";
 
-export const STANCES: { value: Stance; label: string; icon: string; color: string }[] = [
-    { value: "ally", label: "Allies", icon: "🤝", color: "#5fd39a" },
-    { value: "friendly", label: "Friendly", icon: "🙂", color: "#6fb4ff" },
-    { value: "neutral", label: "Neutral", icon: "😐", color: "#8b93ad" },
-    { value: "rival", label: "Rivals", icon: "😠", color: "#f0a04b" },
-    { value: "war", label: "At war", icon: "⚔", color: "#ff6b6b" },
+export const STANCES: { value: Stance; label: string; color: string }[] = [
+    { value: "ally", label: "Allies", color: "#5fd39a" },
+    { value: "friendly", label: "Friendly", color: "#6fb4ff" },
+    { value: "neutral", label: "Neutral", color: "#8b93ad" },
+    { value: "rival", label: "Rivals", color: "#f0a04b" },
+    { value: "war", label: "At war", color: "#ff6b6b" },
 ];
 
 export const FACTION_KINDS = [
@@ -227,6 +227,7 @@ export function removeFaction(world: World, factionId: string): World {
         // Religions it spoke for and regions it held are left without one.
         religions: world.religions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
         regions: world.regions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
+        currencies: world.currencies.map((c) => (c.factionIds.includes(factionId) ? { ...c, factionIds: c.factionIds.filter((id) => id !== factionId) } : c)),
     };
 }
 

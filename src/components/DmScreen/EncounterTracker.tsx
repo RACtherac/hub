@@ -591,7 +591,7 @@ function CombatantRow({ combatant: c, isTurn, update, onDuplicate, onRemove, npc
 
             {npc && (showAttacks || showLoot) && (
                 <p className="dms-shared-note">
-                    🔗 Attacks and loot are shared with{" "}
+                    Attacks and loot are shared with{" "}
                     <button type="button" className="dms-link-button" onClick={() => onOpenNpc(npc.id)}>{npc.name ? `${npc.name}'s` : "the"} NPC sheet</button>
                     : changing them here changes them there too.
                 </p>
@@ -599,7 +599,7 @@ function CombatantRow({ combatant: c, isTurn, update, onDuplicate, onRemove, npc
 
             {player && (
                 <p className="dms-shared-note">
-                    🔗 HP, AC and trackers are shared with{" "}
+                    HP, AC and trackers are shared with{" "}
                     <button type="button" className="dms-link-button" onClick={() => onOpenPlayer(player.id)}>{player.name ? `${player.name}'s` : "the"} player sheet</button>
                     , so they carry over to the next fight.
                 </p>

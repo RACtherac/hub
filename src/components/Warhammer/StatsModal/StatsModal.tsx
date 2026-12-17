@@ -357,7 +357,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: a.name.toUpperCase().startsWith("DAMAGED") ? "#ff4444" : "var(--accent)",
                       marginBottom: "4px",
                     }}>
-                      {a.name.toUpperCase().startsWith("DAMAGED") && "💀 "}{a.name}
+                      {a.name.toUpperCase().startsWith("DAMAGED") && ""}{a.name}
                     </div>
                     <div style={{
                       fontFamily: "var(--font-mono)",
@@ -502,7 +502,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: a.name.toUpperCase().startsWith("DAMAGED") ? "#ff4444" : "var(--accent)",
                       marginBottom: "4px",
                     }}>
-                      {a.name.toUpperCase().startsWith("DAMAGED") && "💀 "}{a.name}
+                      {a.name.toUpperCase().startsWith("DAMAGED") && ""}{a.name}
                     </div>
                     <div style={{
                       fontFamily: "var(--font-mono)",
@@ -596,7 +596,7 @@ export default function StatsModal({ unit, modelCount, selectedWargear, wargearC
                       color: a.name.toUpperCase().startsWith("DAMAGED") ? "#ff4444" : "var(--accent)",
                       marginBottom: "4px",
                     }}>
-                      {a.name.toUpperCase().startsWith("DAMAGED") && "💀 "}{a.name}
+                      {a.name.toUpperCase().startsWith("DAMAGED") && ""}{a.name}
                     </div>
                     <div style={{
                       fontFamily: "var(--font-mono)",

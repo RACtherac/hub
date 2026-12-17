@@ -116,20 +116,20 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                     <strong className="dms-calendar-date">{formatDate(calendar, today)}</strong>
                     <span className="dms-calendar-meta">
                         {weekday(calendar, today)}
-                        {moon && <> · <span title={moon.label}>{moon.icon} {moon.label}</span></>}
+                        {moon && <> · <span title={moon.label}>{moon.label}</span></>}
                     </span>
                     {todayWorld.length > 0 && (
                         <span className="dms-calendar-meta dms-calendar-holiday-today">
-                            {todayWorld.map((e) => `${e.icon} ${e.title}`).join(" · ")}
+                            {todayWorld.map((e) => e.title).join(" · ")}
                         </span>
                     )}
                 </div>
                 {weather && (
                     <div className="dms-calendar-weather">
                         <span className="dms-round-label">Weather</span>
-                        <strong className="dms-calendar-weather-value">{weather.icon} {weather.label}</strong>
+                        <strong className="dms-calendar-weather-value">{weather.label}</strong>
                         <button type="button" className="dms-link-button" onClick={() => update((c) => rerollWeather(c, c.today))}>
-                            🎲 Reroll
+                            Reroll
                         </button>
                     </div>
                 )}
@@ -204,13 +204,10 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                                     onClick={() => setSelected(date)}
                                 >
                                     <span>{i + 1}</span>
-                                    {calendar.weather && (
-                                        <span className="dms-calendar-day-weather" aria-hidden="true">{weatherOn(calendar, date)?.icon}</span>
-                                    )}
                                     {events.length > 0 && <span className="dms-calendar-dot" title={events.map((e) => e.title).join(", ")}>●</span>}
                                     {worldEntries.length > 0 && (
-                                        <span className="dms-calendar-world" title={worldEntries.map((e) => e.title).join(", ")} aria-hidden="true">
-                                            {worldEntries[0].icon}
+                                        <span className="dms-calendar-world" style={{ color: worldEntries[0].color }} title={worldEntries.map((e) => e.title).join(", ")} aria-hidden="true">
+                                            ◆
                                         </span>
                                     )}
                                 </button>
@@ -230,8 +227,8 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                         })()}
                         {selectedWeather && (
                             <>
-                                {" · "}{selectedWeather.icon} {selectedWeather.label}{" "}
-                                <button type="button" className="dms-link-button" onClick={() => update((c) => rerollWeather(c, selected))}>🎲</button>
+                                {" · "}{selectedWeather.label}{" "}
+                                <button type="button" className="dms-link-button" onClick={() => update((c) => rerollWeather(c, selected))}>Reroll</button>
                             </>
                         )}
                     </p>
@@ -240,7 +237,7 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                         <ul className="dms-calendar-world-list" aria-label="In the world">
                             {selectedWorld.map((entry) => (
                                 <li key={entry.id} style={{ borderLeftColor: entry.color }}>
-                                    <strong>{entry.icon} {entry.title}</strong>
+                                    <strong><span className="dms-stance-dot" style={{ background: entry.color }} aria-hidden="true" />{entry.title}</strong>
                                     {entry.detail && <small>{entry.detail}</small>}
                                     {onOpenWorld && (
                                         <button type="button" className="dms-link-button" onClick={() => onOpenWorld(entry)}>
@@ -331,7 +328,7 @@ export default function CalendarView({ data, setData, focusDate, onFocused, onSh
                                     {upcomingWorld.map(({ entry, date, inDays }) => (
                                         <li key={`${entry.id}-${date.year}`}>
                                             <button type="button" className="dms-link-button" onClick={() => goToToday(date)}>
-                                                {entry.icon} {entry.title} · {inDays === 0 ? "today" : inDays === 1 ? "tomorrow" : `in ${inDays} days`}
+                                                <span className="dms-stance-dot" style={{ background: entry.color }} aria-hidden="true" />{entry.title} · {inDays === 0 ? "today" : inDays === 1 ? "tomorrow" : `in ${inDays} days`}
                                             </button>
                                         </li>
                                     ))}

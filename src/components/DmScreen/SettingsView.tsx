@@ -10,14 +10,14 @@ interface SettingsViewProps {
 }
 
 const LINK_STYLES: { value: LinkStyle; label: string }[] = [
-    { value: "curved", label: "〰️ Curved" },
-    { value: "straight", label: "📏 Straight" },
-    { value: "orthogonal", label: "📐 Right angles" },
+    { value: "curved", label: "Curved" },
+    { value: "straight", label: "Straight" },
+    { value: "orthogonal", label: "Right angles" },
 ];
 
 const RESTS: { kind: RestKind; key: "shortRestMinutes" | "longRestMinutes"; label: string; help: string }[] = [
-    { kind: "short", key: "shortRestMinutes", label: "☕ Short rest", help: "Refills trackers set to refill on a short rest." },
-    { kind: "long", key: "longRestMinutes", label: "🌙 Long rest", help: "Restores HP, clears death saves and refills short- and long-rest trackers." },
+    { kind: "short", key: "shortRestMinutes", label: "Short rest", help: "Refills trackers set to refill on a short rest." },
+    { kind: "long", key: "longRestMinutes", label: "Long rest", help: "Restores HP, clears death saves and refills short- and long-rest trackers." },
 ];
 
 export default function SettingsView({ data, setData }: SettingsViewProps) {

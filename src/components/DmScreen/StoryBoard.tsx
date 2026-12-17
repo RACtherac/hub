@@ -229,11 +229,11 @@ function SkipButtons({ node, onTimeSkip }: { node: BoardNode; onTimeSkip: (undo:
     return node.skipped ? (
         <div className="dms-inspector-buttons">
             <span className="dms-inspector-help">✓ Skipped {formatDuration(total)}.</span>
-            <button type="button" className="dms-button dms-button--ghost" onClick={() => onTimeSkip(true)}>↩ Undo skip</button>
+            <button type="button" className="dms-button dms-button--ghost" onClick={() => onTimeSkip(true)}>Undo skip</button>
         </div>
     ) : (
         <div className="dms-inspector-buttons">
-            <button type="button" className="dms-button" onClick={() => onTimeSkip(false)}>⏩ Skip {formatDuration(total)}</button>
+            <button type="button" className="dms-button" onClick={() => onTimeSkip(false)}>Skip {formatDuration(total)}</button>
         </div>
     );
 }
@@ -1257,7 +1257,7 @@ function NodeCard({
                 <div className="dms-node-npc">
                     {npc.image && <img className="dms-node-npc-portrait" src={npc.image} alt="" draggable={false} />}
                     <div className="dms-node-npc-info">
-                        <CardTag label={`👤 ${npc.name || "Unnamed"}`} title={`Open ${npc.name || "this NPC"} in the NPCs tab`} onOpen={() => onOpenNpc(npc.id)} />
+                        <CardTag label={`${npc.name || "Unnamed"}`} title={`Open ${npc.name || "this NPC"} in the NPCs tab`} onOpen={() => onOpenNpc(npc.id)} />
                         {(npc.race || npc.location) && (
                             <span className="dms-node-npc-meta">{[npc.race, npc.location].filter(Boolean).join(" · ")}</span>
                         )}
@@ -1267,7 +1267,7 @@ function NodeCard({
             {carrying.length > 0 && (
                 <div className="dms-node-carrying" aria-label="Carrying">
                     {carrying.map((i) => (
-                        <CardTag key={i.id} label={`🎒 ${i.name || "Unnamed"}`} title={`Open ${i.name || "this item"} in the Items tab`} onOpen={() => onOpenItem(i.id)} />
+                        <CardTag key={i.id} label={`${i.name || "Unnamed"}`} title={`Open ${i.name || "this item"} in the Items tab`} onOpen={() => onOpenItem(i.id)} />
                     ))}
                 </div>
             )}
@@ -1275,7 +1275,7 @@ function NodeCard({
                 <div className="dms-node-npc">
                     {item.image && <img className="dms-node-item-image" src={item.image} alt="" draggable={false} />}
                     <div className="dms-node-npc-info">
-                        <CardTag label={`🎒 ${item.name || "Unnamed"}`} title={`Open ${item.name || "this item"} in the Items tab`} onOpen={() => onOpenItem(item.id)} />
+                        <CardTag label={`${item.name || "Unnamed"}`} title={`Open ${item.name || "this item"} in the Items tab`} onOpen={() => onOpenItem(item.id)} />
                         <span className="dms-node-npc-meta">
                             {[rarityLabel(item.rarity), itemTypeLabel(item.type)].filter(Boolean).join(" · ")}
                         </span>
@@ -1286,41 +1286,41 @@ function NodeCard({
             )}
             {note && (
                 <div className="dms-node-carrying">
-                    <CardTag label={note.pinned ? "★ 📝 Note" : "📝 Note"} title={`Open ${note.title || "this note"} in the Notes tab`} onOpen={() => onOpenNote(note.id)} />
+                    <CardTag label={note.pinned ? "★ Note" : "Note"} title={`Open ${note.title || "this note"} in the Notes tab`} onOpen={() => onOpenNote(note.id)} />
                 </div>
             )}
             {quest && questStage && (
                 <div className="dms-node-npc-info">
                     <CardTag
-                        label={`${questStage.done ? "✓" : stageInfo.icon} ${stageInfo.label}`}
+                        label={`${questStage.done ? "✓ " : ""}${stageInfo.label}`}
                         title={`Open ${quest.title || "this quest"} in the Quests tab`}
                         onOpen={() => onOpenQuest(quest.id)}
                     />
                     {questNpcs.length > 0 && (
                         <div className="dms-node-carrying" aria-label="NPCs in this stage">
                             {questNpcs.map((n) => (
-                                <CardTag key={n.id} label={`👤 ${n.name || "Unnamed"}`} title={`Open ${n.name || "this NPC"} in the NPCs tab`} onOpen={() => onOpenNpc(n.id)} />
+                                <CardTag key={n.id} label={`${n.name || "Unnamed"}`} title={`Open ${n.name || "this NPC"} in the NPCs tab`} onOpen={() => onOpenNpc(n.id)} />
                             ))}
                         </div>
                     )}
                     {questStage.dialogs.length > 0 && (
                         <span className="dms-node-npc-meta">
-                            💬 {questStage.dialogs.filter((d) => d.said).length}/{questStage.dialogs.length} lines said
+                            {questStage.dialogs.filter((d) => d.said).length}/{questStage.dialogs.length} lines said
                         </span>
                     )}
-                    {node.questStage === "reward" && quest.reward && <span className="dms-node-item-stats">🏆 {quest.reward}</span>}
+                    {node.questStage === "reward" && quest.reward && <span className="dms-node-item-stats">{quest.reward}</span>}
                 </div>
             )}
             {location && (
                 <div className="dms-node-npc-info">
-                    <CardTag label={`📍 ${location.name || "Unnamed"}`} title={`Open ${location.name || "this location"} in the Locations tab`} onOpen={() => onOpenLocation(location.id)} />
+                    <CardTag label={`${location.name || "Unnamed"}`} title={`Open ${location.name || "this location"} in the Locations tab`} onOpen={() => onOpenLocation(location.id)} />
                     {location.kind && <span className="dms-node-npc-meta">{location.kind}</span>}
                     {location.description && <span className="dms-node-item-stats">{location.description}</span>}
                 </div>
             )}
             {event && (
                 <div className="dms-node-npc-info">
-                    <CardTag label={`🕒 ${eventWhen}`} title="Open this day in the Calendar tab" onOpen={() => onOpenCalendar(event)} />
+                    <CardTag label={`${eventWhen}`} title="Open this day in the Calendar tab" onOpen={() => onOpenCalendar(event)} />
                     {event.notes && <span className="dms-node-item-stats">{event.notes}</span>}
                 </div>
             )}
@@ -1328,7 +1328,7 @@ function NodeCard({
                 <div className="dms-node-body">
                     {encounterName && (
                         <p className="dms-node-encounter">
-                            ⚔ {encounterName}
+                            {encounterName}
                             {outcome && <span className={`dms-outcome-tag dms-outcome--${outcome}`}>{OUTCOME_LABELS[outcome]}</span>}
                         </p>
                     )}
@@ -1339,7 +1339,7 @@ function NodeCard({
                 const { mode, unit, distance } = cardTravel(node);
                 return (
                     <p className="dms-node-travel">
-                        🧭 {distance ? `${distance} ${unit}` : "No distance yet"} · {mode.label}
+                        {distance ? `${distance} ${unit}` : "No distance yet"} · {mode.label}
                     </p>
                 );
             })()}
@@ -1348,10 +1348,10 @@ function NodeCard({
                     {node.skipped ? (
                         <>
                             <span className="dms-node-skip-done">✓ Skipped {formatDuration(node.skipMinutes)}</span>
-                            <CardButton label="↩ Undo" title="Move the calendar back again" onClick={() => onTimeSkip(true)} />
+                            <CardButton label="Undo" title="Move the calendar back again" onClick={() => onTimeSkip(true)} />
                         </>
                     ) : (
-                        <CardButton label={`⏩ Skip ${formatDuration(node.skipMinutes)}`} title="Move the calendar forward" onClick={() => onTimeSkip(false)} />
+                        <CardButton label={`Skip ${formatDuration(node.skipMinutes)}`} title="Move the calendar forward" onClick={() => onTimeSkip(false)} />
                     )}
                 </div>
             )}
@@ -1360,13 +1360,13 @@ function NodeCard({
                     {node.recap ? (
                         <>
                             <span className="dms-node-skip-done">■ Ended · {node.recap.steps.length} cards</span>
-                            <CardButton label="📜 Recap" title="Show what happened on this board" onClick={onShowRecap} />
+                            <CardButton label="Recap" title="Show what happened on this board" onClick={onShowRecap} />
                         </>
                     ) : (
                         <CardButton label="■ End story" title="Save everything that happened on the way to this card" onClick={onEndStory} />
                     )}
                     <CardButton
-                        label={hasRecap ? "🎬 Session recap" : "✍ Write recap"}
+                        label={hasRecap ? "Session recap" : "Write recap"}
                         title={hasRecap ? "Open the session recap for this story" : "Write a session recap, starting from what happened on this board"}
                         onClick={onWriteRecap}
                     />
@@ -1375,7 +1375,7 @@ function NodeCard({
             {node.kind === "resume" && (
                 <div className="dms-node-skip">
                     {resumeBoardName !== undefined ? (
-                        <CardButton label={`📜 Previously on ${resumeBoardName}`} title="Show what happened last time" onClick={onShowRecap} />
+                        <CardButton label={`Previously on ${resumeBoardName}`} title="Show what happened last time" onClick={onShowRecap} />
                     ) : (
                         <span className="dms-node-npc-meta">Pick a board to resume</span>
                     )}
@@ -1693,7 +1693,7 @@ function NodeInspector({
                             ))}
                         </select>
                     </label>
-                    {event && <p className="dms-inspector-help">🕒 {eventWhen(data.calendar, event)}</p>}
+                    {event && <p className="dms-inspector-help">{eventWhen(data.calendar, event)}</p>}
                     <TimeSkipField node={node} update={update} onTimeSkip={onTimeSkip} />
                     <div className="dms-inspector-buttons">
                         {event ? (
@@ -1733,7 +1733,7 @@ function NodeInspector({
                             <label className="dms-field">
                                 <span>Stage</span>
                                 <select value={node.questStage ?? "begin"} onChange={(e) => update({ questStage: e.target.value as QuestStageId })}>
-                                    {QUEST_STAGES.map((s) => <option key={s.value} value={s.value}>{s.icon} {s.label}</option>)}
+                                    {QUEST_STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                                 </select>
                             </label>
                             <label className="dms-field">
@@ -1864,10 +1864,10 @@ function NodeInspector({
                             {node.recap ? "↻ Update recap" : "■ End story"}
                         </button>
                         <button type="button" className="dms-button dms-button--ghost" onClick={onShowRecap}>
-                            📜 {node.recap ? "Show recap" : "Preview recap"}
+                            {node.recap ? "Show recap" : "Preview recap"}
                         </button>
                         <button type="button" className={recapName ? "dms-button dms-button--ghost" : "dms-button"} onClick={onWriteRecap}>
-                            {recapName ? `🎬 Open ${recapName}` : "✍ Write session recap"}
+                            {recapName ? `Open ${recapName}` : "Write session recap"}
                         </button>
                         <button type="button" className="dms-button dms-button--ghost" onClick={onStartNextBoard}>
                             + Carry on in a new board →
@@ -1901,7 +1901,7 @@ function NodeInspector({
                     </label>
                     {node.resumeBoardId && (
                         <div className="dms-inspector-buttons">
-                            <button type="button" className="dms-button" onClick={onShowRecap}>📜 Previously on…</button>
+                            <button type="button" className="dms-button" onClick={onShowRecap}>Previously on…</button>
                             <button type="button" className="dms-button dms-button--ghost" onClick={() => onSwitchBoard(node.resumeBoardId!)}>
                                 Go to that board →
                             </button>

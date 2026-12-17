@@ -50,7 +50,7 @@ export default function DeathSaveTracker({ target, onChange }: DeathSaveTrackerP
 
     return (
         <div className={state === "stable" ? "dms-death-saves dms-death-saves--stable" : "dms-death-saves"}>
-            <span className="dms-death-saves-title">💀 Death saves · {STATE_LABELS[state]}</span>
+            <span className="dms-death-saves-title">Death saves · {STATE_LABELS[state]}</span>
             {row("successes", "Successes")}
             {row("failures", "Failures")}
             {state === "rolling" ? (

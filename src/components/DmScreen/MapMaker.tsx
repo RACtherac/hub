@@ -888,10 +888,10 @@ export default function MapMaker({ data, setData, playerViewUrl }: MapMakerProps
                     {map.fog.enabled && (
                         <>
                             <button type="button" className={chip(tool === "fog-reveal")} aria-pressed={tool === "fog-reveal"} onClick={() => setTool("fog-reveal")}>
-                                ☀ Reveal
+                                Reveal
                             </button>
                             <button type="button" className={chip(tool === "fog-hide")} aria-pressed={tool === "fog-hide"} onClick={() => setTool("fog-hide")}>
-                                ☁ Hide
+                                Hide
                             </button>
                             {isFogTool(tool) && (
                                 <span className="dms-map-brush-options">
@@ -921,7 +921,7 @@ export default function MapMaker({ data, setData, playerViewUrl }: MapMakerProps
                     )}
                     <span className="dms-map-player-buttons">
                         <button type="button" className="dms-button dms-button--ghost" onClick={openPlayerView} title="Open a window to show on the players' screen">
-                            Open player view ↗
+                            Open player view
                         </button>
                         <button type="button" className="dms-button dms-button--ghost" onClick={sendViewToPlayers} title="Make the player view show what you see now">
                             Show players this view
@@ -1260,7 +1260,7 @@ function RoomInspector({ room, fogEnabled, onChange, onReveal, onDelete }: RoomI
                 </select>
             </label>
             {fogEnabled && (
-                <button type="button" className="dms-button" onClick={onReveal}>☀ Reveal room to players</button>
+                <button type="button" className="dms-button" onClick={onReveal}>Reveal room to players</button>
             )}
             <p className="dms-inspector-help">Drag the room to move it. Overlap or touch another room to join them.</p>
             <button type="button" className="dms-button dms-button--danger" onClick={onDelete}>Delete room</button>

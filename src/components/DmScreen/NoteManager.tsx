@@ -131,7 +131,7 @@ function NoteSheet({ note, data, setData, onShowCard, onOpenRecap, onOpenLore }:
                         onOpenRecap(moved.recapId);
                     }}
                 >
-                    🎬 Make session recap
+                    Make session recap
                 </button>
                 <ConfirmButton label="Delete note" onConfirm={() => setData((current) => removeNote(current, note.id))} />
             </div>
@@ -140,10 +140,10 @@ function NoteSheet({ note, data, setData, onShowCard, onOpenRecap, onOpenLore }:
                 <div className="dms-recap-main">
                     <div className="dms-item-filters" role="group" aria-label="Write or read">
                         <button type="button" className={mode === "write" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "write"} onClick={() => setMode("write")}>
-                            ✍ Write
+                            Write
                         </button>
                         <button type="button" className={mode === "read" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "read"} onClick={() => setMode("read")}>
-                            📖 Read
+                            Read
                         </button>
                     </div>
 
@@ -159,7 +159,7 @@ function NoteSheet({ note, data, setData, onShowCard, onOpenRecap, onOpenLore }:
                             {note.updatedAt > 0 && <small className="dms-inspector-help">Edited {relativeTime(new Date(note.updatedAt), new Date())}</small>}
                         </label>
                     ) : (
-                        <LinkedBody text={note.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to ✍ Write to start." />
+                        <LinkedBody text={note.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to Write to start." />
                     )}
                 </div>
 

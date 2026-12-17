@@ -51,7 +51,7 @@ export default function Portfolio() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub <span className="link-arrow">↗</span>
+              GitHub <span className="link-arrow">→</span>
             </a>
           </div>
           <div className="portfolio-links">
@@ -60,7 +60,7 @@ export default function Portfolio() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Linkedin <span className="link-arrow">↗</span>
+              Linkedin <span className="link-arrow">→</span>
             </a>
           </div>
           <div className="portfolio-links">
@@ -204,7 +204,7 @@ export default function Portfolio() {
             >
               <h3>{project.name}</h3>
               <p>{project.description}</p>
-              <button className="open-btn">Open ↗</button>
+              <button className="open-btn">Open →</button>
             </article>
           ))}
         </div>

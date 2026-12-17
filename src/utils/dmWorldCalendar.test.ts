@@ -125,7 +125,7 @@ test("holidays fall on the same day every year, moved into short months", () => 
     assert.equal(holidayDate(c, world.holidays[2], 4), null);
     assert.deepEqual(holidaysOn(world, c, { year: 9, month: 0, day: 10 }).map((h) => h.name), ["Founding Day"]);
     const entries = worldEntriesOn(world, c, { year: 2, month: 11, day: 30 });
-    assert.deepEqual(entries.map((e) => [e.icon, e.title, e.section]), [["🕯", "Night of Tides", "religions"]]);
+    assert.deepEqual(entries.map((e) => [e.title, e.section]), [["Night of Tides", "religions"]]);
 });
 
 test("holidaysBetween finds the holidays passed over, across the new year", () => {

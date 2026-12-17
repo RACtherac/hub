@@ -56,16 +56,16 @@ import {
 // calendar, or the default calendar while no campaign is connected.
 
 const SECTIONS = [
-    { id: "overview", label: "🌍 Overview" },
-    { id: "factions", label: "⚔ Factions" },
-    { id: "regions", label: "🗺 Regions" },
-    { id: "religions", label: "🕯 Religions" },
-    { id: "holidays", label: "🎉 Holidays" },
-    { id: "history", label: "📜 History" },
-    { id: "cultures", label: "🗣 Peoples" },
-    { id: "dynasties", label: "👑 Houses" },
-    { id: "economy", label: "💰 Economy" },
-    { id: "rumours", label: "🍺 Rumours" },
+    { id: "overview", label: "Overview" },
+    { id: "factions", label: "Factions" },
+    { id: "regions", label: "Regions" },
+    { id: "religions", label: "Religions" },
+    { id: "holidays", label: "Holidays" },
+    { id: "history", label: "History" },
+    { id: "cultures", label: "Peoples" },
+    { id: "dynasties", label: "Houses" },
+    { id: "economy", label: "Economy" },
+    { id: "rumours", label: "Rumours" },
 ] as const;
 
 type SectionId = typeof SECTIONS[number]["id"];
@@ -231,7 +231,7 @@ export default function WorldBuilderPage() {
                         className="dms-button dms-button--ghost dms-topbar-action"
                         onClick={() => navigate(`/dm-screen?campaign=${encodeURIComponent(calendarCampaign.id)}`)}
                     >
-                        🛡 Open DM screen
+                        Open DM screen
                     </button>
                 )}
             </header>
@@ -353,7 +353,7 @@ function WorldsHome({ worlds, campaigns, campaignsIn, campaignLabel, onOpen, onC
                         const inWorld = campaignsIn(w.id);
                         return (
                             <li key={w.id} className="dms-panel dms-campaign-card">
-                                <h2 className="dms-campaign-name">🌍 {w.name || "Untitled world"}</h2>
+                                <h2 className="dms-campaign-name">{w.name || "Untitled world"}</h2>
                                 {w.pitch && <p className="dms-campaign-description">{w.pitch}</p>}
                                 <p className="dms-campaign-meta">
                                     <span>{inWorld.length ? inWorld.map((c) => c.name || "Untitled campaign").join(", ") : "No campaign yet"}</span>
@@ -416,7 +416,7 @@ function NewWorldForm({ campaigns, campaignLabel, onCreate }: NewWorldFormProps)
                     {campaigns.map((c) => <option key={c.id} value={c.id}>{campaignLabel(c)}</option>)}
                 </select>
             </label>
-            <button type="submit" className="dms-button">🌍 Create world</button>
+            <button type="submit" className="dms-button">Create world</button>
         </form>
     );
 }
@@ -452,7 +452,7 @@ function CampaignWithoutWorld({ campaign, worlds, onCreate, onUse, onShowAll }: 
                     <span>Pitch</span>
                     <input value={pitch} placeholder="One line: what is this world about?" onChange={(e) => setPitch(e.target.value)} />
                 </label>
-                <button type="submit" className="dms-button">🌍 Create world for this campaign</button>
+                <button type="submit" className="dms-button">Create world for this campaign</button>
             </form>
 
             {worlds.length > 0 && (

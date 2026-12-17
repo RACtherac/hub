@@ -1,3 +1,4 @@
+import { normalizeCrest, type Crest } from "./dmCrest";
 import type { World } from "./dmWorld";
 import { makeId } from "./makeId";
 
@@ -26,6 +27,10 @@ export interface Dynasty {
     name: string;
     color: string;
     motto: string;
+    // The coat of arms as a picture (uploaded or from the crest maker), and the
+    // crest maker's settings when it was made there, so it can be edited again.
+    symbolImage: string;
+    crest: Crest | null;
     // Where they rule from, and the faction they belong to.
     seatId: string;
     factionId: string;
@@ -40,7 +45,7 @@ export function createMember(fields: Partial<DynastyMember> = {}): DynastyMember
 }
 
 export function createDynasty(fields: Partial<Dynasty> = {}): Dynasty {
-    return { id: makeId(), name: "New house", color: DYNASTY_COLORS[0], motto: "", seatId: "", factionId: "", notes: "", members: [], ...fields };
+    return { id: makeId(), name: "New house", color: DYNASTY_COLORS[0], motto: "", symbolImage: "", crest: null, seatId: "", factionId: "", notes: "", members: [], ...fields };
 }
 
 // ---- Reading saved data
@@ -92,6 +97,8 @@ export function normalizeDynasties(value: unknown, known: { regions: Set<string>
             name: text(d.name),
             color: text(d.color) || DYNASTY_COLORS[0],
             motto: text(d.motto),
+            symbolImage: text(d.symbolImage).startsWith("data:image/") ? text(d.symbolImage) : "",
+            crest: normalizeCrest(d.crest),
             seatId: known.regions.has(text(d.seatId)) ? text(d.seatId) : "",
             factionId: known.factions.has(text(d.factionId)) ? text(d.factionId) : "",
             notes: text(d.notes),

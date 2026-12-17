@@ -146,28 +146,27 @@ export function seasonOf(calendar: Calendar, month: number): Season {
 }
 
 export interface Weather {
-    icon: string;
     label: string;
 }
 
 // Each season's weather and how likely it is.
 const WEATHER: Record<Season, [Weather, number][]> = {
     winter: [
-        [{ icon: "☀️", label: "Cold and clear" }, 3], [{ icon: "☁️", label: "Overcast" }, 3], [{ icon: "🌨️", label: "Snow" }, 3],
-        [{ icon: "❄️", label: "Blizzard" }, 1], [{ icon: "🌫️", label: "Freezing fog" }, 2], [{ icon: "🌬️", label: "Bitter wind" }, 2],
-        [{ icon: "🌧️", label: "Sleet" }, 1],
+        [{ label: "Cold and clear" }, 3], [{ label: "Overcast" }, 3], [{ label: "Snow" }, 3],
+        [{ label: "Blizzard" }, 1], [{ label: "Freezing fog" }, 2], [{ label: "Bitter wind" }, 2],
+        [{ label: "Sleet" }, 1],
     ],
     spring: [
-        [{ icon: "☀️", label: "Clear" }, 3], [{ icon: "⛅", label: "Cloudy" }, 3], [{ icon: "🌧️", label: "Rain" }, 4],
-        [{ icon: "⛈️", label: "Thunderstorm" }, 1], [{ icon: "🌫️", label: "Morning fog" }, 2], [{ icon: "🌬️", label: "Windy" }, 2],
+        [{ label: "Clear" }, 3], [{ label: "Cloudy" }, 3], [{ label: "Rain" }, 4],
+        [{ label: "Thunderstorm" }, 1], [{ label: "Morning fog" }, 2], [{ label: "Windy" }, 2],
     ],
     summer: [
-        [{ icon: "☀️", label: "Clear" }, 6], [{ icon: "🥵", label: "Hot" }, 3], [{ icon: "⛅", label: "Cloudy" }, 2],
-        [{ icon: "⛈️", label: "Thunderstorm" }, 2], [{ icon: "🌦️", label: "Showers" }, 1], [{ icon: "🔥", label: "Heatwave" }, 1],
+        [{ label: "Clear" }, 6], [{ label: "Hot" }, 3], [{ label: "Cloudy" }, 2],
+        [{ label: "Thunderstorm" }, 2], [{ label: "Showers" }, 1], [{ label: "Heatwave" }, 1],
     ],
     autumn: [
-        [{ icon: "☀️", label: "Crisp and clear" }, 3], [{ icon: "☁️", label: "Overcast" }, 3], [{ icon: "🌧️", label: "Rain" }, 3],
-        [{ icon: "🌫️", label: "Fog" }, 3], [{ icon: "🍂", label: "Windy" }, 3], [{ icon: "⛈️", label: "Storm" }, 1],
+        [{ label: "Crisp and clear" }, 3], [{ label: "Overcast" }, 3], [{ label: "Rain" }, 3],
+        [{ label: "Fog" }, 3], [{ label: "Windy" }, 3], [{ label: "Storm" }, 1],
     ],
 };
 
@@ -238,14 +237,14 @@ export function weekday(calendar: Calendar, date: CalendarDate): string {
 }
 
 export const MOON_PHASES = [
-    { icon: "🌑", label: "New moon" },
-    { icon: "🌒", label: "Waxing crescent" },
-    { icon: "🌓", label: "First quarter" },
-    { icon: "🌔", label: "Waxing gibbous" },
-    { icon: "🌕", label: "Full moon" },
-    { icon: "🌖", label: "Waning gibbous" },
-    { icon: "🌗", label: "Last quarter" },
-    { icon: "🌘", label: "Waning crescent" },
+    { label: "New moon" },
+    { label: "Waxing crescent" },
+    { label: "First quarter" },
+    { label: "Waxing gibbous" },
+    { label: "Full moon" },
+    { label: "Waning gibbous" },
+    { label: "Last quarter" },
+    { label: "Waning crescent" },
 ];
 
 export function moonPhase(calendar: Calendar, date: CalendarDate): typeof MOON_PHASES[number] | null {

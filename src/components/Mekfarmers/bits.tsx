@@ -15,7 +15,7 @@ export function Cost({ cost, stock, prefix }: { cost: Partial<Resources>; stock?
                 const short = stock && stock[r.id] < (cost[r.id] ?? 0);
                 return (
                     <span key={r.id} className={short ? "mek-cost-item short" : "mek-cost-item"} title={`${r.label}${short ? ` (you have ${stock![r.id]})` : ""}`}>
-                        <span aria-hidden="true">{r.icon}</span> {cost[r.id]}
+                        <span className="mek-dot" style={{ background: r.color }} aria-hidden="true" />{cost[r.id]}
                         <span className="mek-sr-only"> {r.label}</span>
                     </span>
                 );
@@ -53,7 +53,7 @@ export function StatBlock({ stats }: { stats: MekStats }) {
             </dl>
             <div className={over ? "mek-energy over" : "mek-energy"}>
                 <div className="mek-energy-label">
-                    <span>⚡ Energy</span>
+                    <span>Energy</span>
                     <span>
                         {stats.energyDraw} used of {stats.energySupply}
                     </span>

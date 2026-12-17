@@ -19,6 +19,12 @@ export interface Currency {
     // Worth in base units: 1 for the base coin, 10 for one worth ten of it.
     value: number;
     notes: string;
+    // A picture of the coin (or shell, bead, bar...), kept small.
+    image: string;
+    // Where it's used: regions (and everything inside them) and factions
+    // (and the regions they hold). Both empty means used everywhere.
+    regionIds: string[];
+    factionIds: string[];
 }
 
 export interface TradeGood {
@@ -38,7 +44,7 @@ export const PRODUCED_FACTOR = 0.6;
 export const NEEDED_FACTOR = 1.6;
 
 export function createCurrency(fields: Partial<Currency> = {}): Currency {
-    return { id: makeId(), name: "New coin", symbol: "", value: 1, notes: "", ...fields };
+    return { id: makeId(), name: "New coin", symbol: "", value: 1, notes: "", image: "", regionIds: [], factionIds: [], ...fields };
 }
 
 export function createGood(fields: Partial<TradeGood> = {}): TradeGood {
@@ -51,12 +57,24 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 const records = (value: unknown) => (Array.isArray(value) ? value : []).filter((v): v is Record<string, unknown> => !!v && typeof v === "object");
 const positive = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback);
 
-export function normalizeCurrencies(value: unknown): Currency[] {
+const knownIds = (value: unknown, known: Set<string> | undefined) =>
+    [...new Set((Array.isArray(value) ? value : []).filter((id): id is string => typeof id === "string" && (!known || known.has(id))))];
+
+export function normalizeCurrencies(value: unknown, known?: { regions: Set<string>; factions: Set<string> }): Currency[] {
     const currencies: Currency[] = [];
     for (const c of records(value)) {
         const id = text(c.id);
         if (!id || currencies.some((x) => x.id === id)) continue;
-        currencies.push({ id, name: text(c.name), symbol: text(c.symbol), value: positive(c.value, 1), notes: text(c.notes) });
+        currencies.push({
+            id,
+            name: text(c.name),
+            symbol: text(c.symbol),
+            value: positive(c.value, 1),
+            notes: text(c.notes),
+            image: text(c.image).startsWith("data:image/") ? text(c.image) : "",
+            regionIds: knownIds(c.regionIds, known?.regions),
+            factionIds: knownIds(c.factionIds, known?.factions),
+        });
     }
     return currencies;
 }
@@ -91,6 +109,26 @@ export const removeGood = (world: World, id: string): World => ({
 export const findGood = (world: World, id: string | null | undefined) => (id ? world.goods.find((g) => g.id === id) : undefined);
 export const sortedGoods = (goods: readonly TradeGood[]) => [...goods].sort((a, b) => (a.name || "Untitled").localeCompare(b.name || "Untitled"));
 /** Cheapest first. */
+/** True when a coin is tied to no region and no faction, so it's used everywhere. */
+export const usedEverywhere = (currency: Currency) => !currency.regionIds.length && !currency.factionIds.length;
+
+/**
+ * The coins used in a region: ones tied to it or to a region it lies in, ones
+ * tied to the faction holding it (or holding a region it lies in), and ones
+ * used everywhere.
+ */
+export function currenciesIn(world: World, regionId: string): Currency[] {
+    const path = [findRegion(world, regionId), ...regionPath(world, regionId)].filter((r): r is NonNullable<typeof r> => !!r);
+    const regionIds = new Set(path.map((r) => r.id));
+    const factionIds = new Set(path.map((r) => r.factionId).filter(Boolean));
+    return sortedCurrencies(world.currencies).filter(
+        (c) => usedEverywhere(c) || c.regionIds.some((id) => regionIds.has(id)) || c.factionIds.some((id) => factionIds.has(id)),
+    );
+}
+
+/** The coins a faction uses. */
+export const currenciesOfFaction = (world: World, factionId: string) => sortedCurrencies(world.currencies).filter((c) => c.factionIds.includes(factionId));
+
 export const sortedCurrencies = (currencies: readonly Currency[]) => [...currencies].sort((a, b) => a.value - b.value || a.name.localeCompare(b.name));
 
 /** Makes a region make a good, want it, or neither. */

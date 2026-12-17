@@ -129,9 +129,9 @@ function EventSheet({ event, world, onChangeWorld }: { event: HistoryEvent; worl
     const set = (fields: Partial<Omit<HistoryEvent, "id">>) => onChangeWorld((w) => updateHistoryEvent(w, event.id, fields));
     const era = eraOf(world, event.year);
     const links = [
-        ...event.factionIds.map((id) => ({ id, label: world.factions.find((f) => f.id === id)?.name, open: openFaction, icon: "⚔" })),
-        ...event.regionIds.map((id) => ({ id, label: findRegion(world, id)?.name, open: openRegion, icon: "🗺" })),
-        ...event.religionIds.map((id) => ({ id, label: world.religions.find((r) => r.id === id)?.name, open: openReligion, icon: "🕯" })),
+        ...event.factionIds.map((id) => ({ id, label: world.factions.find((f) => f.id === id)?.name, open: openFaction })),
+        ...event.regionIds.map((id) => ({ id, label: findRegion(world, id)?.name, open: openRegion })),
+        ...event.religionIds.map((id) => ({ id, label: world.religions.find((r) => r.id === id)?.name, open: openReligion })),
     ].filter((l) => l.label !== undefined);
 
     return (
@@ -211,7 +211,7 @@ function EventSheet({ event, world, onChangeWorld }: { event: HistoryEvent; worl
                                 {links.map((l) => (
                                     <li key={l.id}>
                                         <button type="button" className="dms-link-button" onClick={() => l.open(l.id)}>
-                                            {l.icon} {l.label || "Untitled"} →
+                                            {l.label || "Untitled"} →
                                         </button>
                                     </li>
                                 ))}

@@ -58,7 +58,7 @@ export default function SiteBackup() {
                     className={`site-backup-reminder${reminder.overdue ? " is-overdue" : ""}`}
                     title="Everything is saved only in this browser. Export all data now and then so it can't be lost."
                 >
-                    {reminder.overdue ? "⚠ " : ""}{reminder.text}
+                    {reminder.overdue ? "" : ""}{reminder.text}
                 </span>
             )}
             <button
