@@ -24,6 +24,7 @@ export const PROJECT_KEYS: Record<string, string> = {
     "dm-campaigns-v1": "DM Screen",
     "dm-worlds-v1": "World Builder",
     "town-builder-v1": "Town Builder",
+    "mekfarmers-v1": "Mekfarmers",
     "tools-json-draft": "Dev Tools",
 };
 

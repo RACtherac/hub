@@ -24,7 +24,7 @@ const projects = [
   { name: "Roleplaying Sheets", description: "Manage party characters, stats, inventory, attacks, and notes for tabletop sessions.", path: "/roleplaying-sheets" },
   { name: "DM Screen", description: "Pick a campaign, then run encounters with initiative, HP and conditions, and map your story as connected cards.", path: "/campaigns" },
   { name: "World Builder", description: "Build the world a campaign is set in, and share it between campaigns.", path: "/world-builder" },
-  { name: "Town Builder", description: "EARLY VERSION: Build a little 3D town with roads, houses, shops, parks and water.", path: "/town-builder" },
+  { name: "Mekfarmers", description: "A homebrew D&D system: build a mek from parts, and upgrade the farm whose harvests pay for it.", path: "/mekfarmers" },
   { name: "Dev Tools", description: "Browser tools: a JSON converter, Base64/URL encoding, a JWT decoder, a regex tester, timestamps, colours, text case and UUID/hash generators.", path: "/tools" },
 ];
 

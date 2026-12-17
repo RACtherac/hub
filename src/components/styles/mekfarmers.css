@@ -1,0 +1,736 @@
+/* =====================================
+   Mekfarmers
+   =====================================
+   Builds on dm-screen.css (top bar, hero, fields, buttons, chips, tabs). */
+
+.mek-page {
+    --mek-good: #5fd39a;
+    --mek-bad: #ff6b6b;
+    padding-bottom: 3rem;
+}
+
+.mek-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.mek-pilots,
+.mek-stockpile,
+.mek-main,
+.mek-empty {
+    padding: 0 clamp(1rem, 4vw, 2.5rem);
+}
+
+.mek-main {
+    padding-top: 1.25rem;
+}
+
+.mek-card {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    min-width: 0;
+}
+
+.mek-card h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+.mek-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+/* ---------- Pilots ---------- */
+
+.mek-pilot-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.mek-new-pilot {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: auto;
+}
+
+.mek-new-pilot input {
+    width: 11rem;
+    max-width: 45vw;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border-2);
+    border-radius: 0.5rem;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+}
+
+.mek-pilot-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mek-pilot-edit > label {
+    flex: 1 1 12rem;
+}
+
+.mek-pilot-edit > :last-child {
+    margin-left: auto;
+}
+
+.mek-colors {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.35rem 0;
+}
+
+.mek-color {
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.mek-color.active {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* ---------- Stockpile ---------- */
+
+.mek-stockpile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.mek-stock {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.mek-stock-label {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+}
+
+.mek-stock input {
+    width: 4.2rem;
+    padding: 0.2rem 0.35rem;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* ---------- Costs and tags ---------- */
+
+.mek-cost {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+}
+
+.mek-cost-item.short {
+    color: var(--mek-bad);
+    text-decoration: underline dotted;
+}
+
+.mek-tag {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+}
+
+/* ---------- Mek builder ---------- */
+
+.mek-builder {
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.mek-overview {
+    position: sticky;
+    top: 1rem;
+}
+
+/* The mek on an 80s vector display: green phosphor lines, glow and scanlines. */
+.mek-screen {
+    --mek-phosphor: #4dff7a;
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #1d5c30;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 45%, #0a2412 0%, #040c07 70%, #020503 100%);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85), 0 0 18px rgba(77, 255, 122, 0.08);
+}
+
+/* Scanlines and a faint flicker over the picture. */
+.mek-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+    animation: mek-flicker 4s steps(2) infinite;
+}
+
+@keyframes mek-flicker {
+    0%, 92%, 100% { opacity: 1; }
+    95% { opacity: 0.8; }
+}
+
+.mek-sprite {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mek-line,
+.mek-line-bright,
+.mek-line-faint,
+.mek-line-floor {
+    stroke: var(--mek-phosphor);
+    vector-effect: non-scaling-stroke;
+}
+
+.mek-line {
+    stroke-width: 0.85;
+    opacity: 0.9;
+}
+
+.mek-line-bright {
+    stroke: #c9ffd6;
+    stroke-width: 1.2;
+}
+
+.mek-line-faint {
+    stroke-width: 0.8;
+    opacity: 0.35;
+}
+
+.mek-line-floor {
+    stroke-width: 0.7;
+    opacity: 0.22;
+}
+
+.mek-hud text {
+    fill: var(--mek-phosphor);
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+}
+
+.mek-hud-frame {
+    fill: none;
+    stroke: var(--mek-phosphor);
+    stroke-width: 1;
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mek-screen::after {
+        animation: none;
+    }
+}
+
+.mek-name {
+    margin: 0.25rem 0 0.75rem;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.mek-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+}
+
+.mek-stats > div {
+    padding: 0.4rem;
+    border-radius: 8px;
+    background: var(--surface-2);
+    text-align: center;
+}
+
+.mek-stats dt {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+}
+
+.mek-stats dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.mek-stats .mek-stat-rating {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    background: var(--accent-dim);
+}
+
+.mek-stats .mek-stat-rating dd {
+    color: var(--accent);
+    font-size: 1.4rem;
+}
+
+.mek-energy {
+    margin-bottom: 0.75rem;
+}
+
+.mek-energy-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.mek-energy-bar,
+.mek-bar {
+    height: 0.5rem;
+    margin: 0.3rem 0;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+}
+
+.mek-energy-bar span,
+.mek-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mek-good);
+}
+
+.mek-energy.over .mek-energy-bar span {
+    background: var(--mek-bad);
+}
+
+.mek-energy.over small {
+    color: var(--mek-bad);
+}
+
+.mek-weapons,
+.mek-abilities {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.mek-abilities {
+    margin-top: 0.6rem;
+    color: var(--text-dim);
+}
+
+.mek-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.mek-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.mek-slot.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.mek-part-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+
+.mek-part.installed {
+    border-color: var(--mek-good);
+}
+
+.mek-part p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.mek-part .mek-part-ability {
+    color: var(--text);
+}
+
+.mek-part-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.mek-rating-change {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.mek-rating-change.good,
+.mek-part-stats .good {
+    color: var(--mek-good);
+}
+
+.mek-rating-change.bad,
+.mek-part-stats .bad {
+    color: var(--mek-bad);
+}
+
+.mek-part-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+
+.mek-part-stats li {
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    background: var(--surface);
+}
+
+.mek-part-stats .cost {
+    color: #f0b429;
+}
+
+.mek-part-stats .mek-part-damage {
+    color: var(--text);
+}
+
+.mek-part-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.3rem;
+}
+
+.mek-part-foot .dms-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ---------- Farm ---------- */
+
+.mek-harvest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.mek-harvest h2 {
+    margin-bottom: 0.3rem;
+}
+
+.mek-harvest p {
+    margin: 0;
+    color: var(--text-dim);
+}
+
+.mek-harvest-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mek-harvest-button {
+    padding: 0.7rem 1.6rem;
+    font-size: 1.1rem;
+}
+
+.mek-harvest-log {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-harvest-log li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 0.85rem;
+}
+
+.mek-buildings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-building {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mek-building p {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 0.88rem;
+}
+
+.mek-building .mek-building-yield {
+    color: var(--text);
+}
+
+.mek-building-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.mek-building-icon {
+    font-size: 1.8rem;
+}
+
+.mek-level {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.2rem;
+}
+
+.mek-level span {
+    width: 0.9rem;
+    height: 0.4rem;
+    border-radius: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+}
+
+.mek-level span.on {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.mek-level small {
+    margin-left: 0.35rem;
+}
+
+/* ---------- Stats board ---------- */
+
+.mek-stats-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.mek-everyone {
+    grid-column: 1 / -1;
+}
+
+.mek-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+
+.mek-tile strong {
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+}
+
+.mek-tile span {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.mek-strength-body {
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.mek-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.mek-table caption {
+    margin-bottom: 0.4rem;
+    color: var(--text-dim);
+    text-align: left;
+}
+
+.mek-table th,
+.mek-table td {
+    padding: 0.45rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.mek-table th {
+    color: var(--text-dim);
+    font-weight: 400;
+    font-size: 0.8rem;
+}
+
+.mek-table tr.current td {
+    background: var(--accent-dim);
+}
+
+.mek-rating-cell {
+    min-width: 8rem;
+}
+
+.mek-rating-cell span {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.mek-everyone {
+    overflow-x: auto;
+}
+
+/* ---------- Messages ---------- */
+
+.mek-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 2rem);
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--mek-bad);
+    border-radius: 10px;
+    background: var(--surface-2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 50;
+}
+
+@media (max-width: 860px) {
+    .mek-builder,
+    .mek-stats-board {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mek-overview {
+        position: static;
+    }
+
+    .mek-harvest {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mek-new-pilot {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .mek-new-pilot input {
+        flex: 1;
+        max-width: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .mek-strength-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mek-strength-body .mek-screen {
+        max-width: 220px;
+    }
+}

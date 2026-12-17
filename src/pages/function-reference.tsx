@@ -84,7 +84,7 @@ const PROJECTS: Project[] = [
       {
         name: "FunctionReference()",
         description: "This page: a searchable, filterable index of every project's components and functions, with component trees and improvement ideas.",
-        detail: "PROJECTS is one hand-written array of Project objects, each with a route, a description, an optional component tree, improvements and FnEntry items (name, description, detail, file, props, state). The search box matches project labels and descriptions, and function names, descriptions, details and files, and shows only the matching functions and improvements unless the project itself matches. Tag buttons filter by project tag and the list can be sorted A → Z. The left nav scrolls to a section, and a scroll listener highlights the section nearest the top. Clicking a function card expands its detail, file, props and state; only one card is open at a time. 'Open project ↗' navigates to the project's route.",
+        detail: "PROJECTS is one hand-written array of Project objects, each with a route, a description, an optional component tree, improvements and FnEntry items (name, description, detail, file, props, state). The search box matches project labels and descriptions, and function names, descriptions, details and files, and shows only the matching functions and improvements unless the project itself matches. Tag buttons filter by project tag and the list can be sorted A → Z. The left nav scrolls to a section, and a scroll listener highlights the section nearest the top. Clicking a function card expands its detail, file, props and state; only one card is open at a time. 'Open project ↗' navigates to the project's route; projects with an empty route (removed or hidden ones) don't show it.",
         file: "src/pages/function-reference.tsx",
         state: ["active: string", "expandedFn: string | null", "search: string", "sortBy: 'default' | 'az'", "tagFilter: string | null"],
       },
@@ -1965,11 +1965,91 @@ const PROJECTS: Project[] = [
     ],
   },
   {
-    id: "townbuilder",
-    label: "Town Builder",
+    id: "mekfarmers",
+    label: "Mekfarmers",
     tag: "game",
-    route: "/town-builder",
-    description: "An early 3D town builder: lay roads, homes, shops, parks and water on a grid, turn the camera around the town, and save, export or take a picture of it.",
+    route: "/mekfarmers",
+    description: "A homebrew D&D system: every pilot builds a mek from parts (legs, cockpit, power core, two arm weapons and a specialty) and upgrades a farm whose harvests pay for them, with a stats board for farm earnings and mek strength.",
+    tree: {
+      name: "Mekfarmers()",
+      children: [
+        { name: "MekBuilder()", children: [{ name: "MekSprite()" }, { name: "StatBlock()" }, { name: "Cost()" }] },
+        { name: "FarmView()", children: [{ name: "Cost()" }] },
+        { name: "StatsBoard()", children: [{ name: "MekSprite()" }, { name: "StatBlock()" }, { name: "Cost()" }] },
+      ],
+    },
+    improvements: [
+      "Let the DM add and edit parts and buildings in the page, instead of in the PARTS and BUILDINGS lists in mekfarmers.ts.",
+      "A shared party farm, or trading resources between pilots.",
+      "Mek damage and repairs between fights, costing scrap.",
+      "Upgrade levels for parts (e.g. a Scrap cannon +1).",
+      "Export a mek as a printable stat card.",
+      "Link pilots to Roleplaying Sheets characters or a DM screen campaign.",
+    ],
+    functions: [
+      {
+        name: "Mekfarmers()",
+        description: "The page: pilots (add, pick, rename, mek name, paint colour, delete), the open pilot's stockpile, and the three tabs.",
+        detail: "Saved to localStorage under mekfarmers-v1 on every change (update()). The stockpile numbers can be edited by hand for DM rewards or fixes. Changes that can fail (building a part, upgrading) return a Result; apply() shows the error in a toast that fades after 4 seconds. ?tab= keeps the open tab (mek, farm or stats).",
+        file: "src/pages/mekfarmers.tsx",
+        state: ["data: MekfarmersData", "message: string", "newName: string"],
+      },
+      {
+        name: "MekBuilder()",
+        description: "The Mek builder tab: the mek's picture and stat block beside the six slots, and every part for the picked slot.",
+        detail: "Each part card shows its stats, damage and range, ability, and how much it changes the power rating. Owned parts say 'In the barn' and fit for free; others show their price after the Workshop discount (short resources underlined in red) and 'Build and fit' is disabled until you can afford it.",
+        file: "src/components/Mekfarmers/MekBuilder.tsx",
+        props: ["pilot: Pilot", "onApply: (change: (pilot) => Result) => void"],
+        state: ["slot: SlotId"],
+      },
+      {
+        name: "MekSprite()",
+        description: "The mek on an 80s sci-fi vector display: a green 3D wireframe built from its parts, slowly turning above a grid floor, with glow, scanlines and HUD text.",
+        detail: "buildMekModel() (mekModel.ts) makes the 3D line segments once per loadout; every 40 ms the angle moves (a full turn every 24 seconds) and projectSegments() redraws four paths: floor, faint (shield bubble), main lines and bright bits (core, lenses, flames). An SVG blur filter gives the glow; .mek-screen::after draws the scanlines. With prefers-reduced-motion it stands still. The pilot's paint colour shows as the HUD's square.",
+        file: "src/components/Mekfarmers/MekSprite.tsx",
+        props: ["loadout: Loadout", "color: string", "title: string"],
+      },
+      {
+        name: "mekModel.ts",
+        description: "The mek as 3D line segments: a small Pen that lofts cross-sections into bevelled armour (stack(), segment(), limb() tapering joint to joint), plus joints, tubes, pistons, springs, spheres and domes, and a parts-to-model builder.",
+        detail: "The body is a chamfered chest that widens and leans forward, a waist and pelvis, hip joints, curved shoulder plates, upper arms, elbows and forearms that hold the weapon. Legs are jointed: humanoid stompers with knee guards and pistons, reverse-jointed striders, grasshopper hoppers with a coil spring, spider legs, or a bevelled track unit; walkers get three-toed feet. y is up, the floor is y = 0 and the mek faces +z. Legs and weapons are built for the right side and mirrored (Pen with side −1). projectPoint() turns the model around y, tips it 0.34 rad towards the viewer and applies perspective into a 200 × 200 box. No hidden lines are removed, on purpose. Tested in mekModel.test.ts (every part changes the model; everything stays on screen at every angle).",
+        file: "src/components/Mekfarmers/mekModel.ts",
+      },
+      {
+        name: "StatBlock() / Cost()",
+        description: "StatBlock() shows HP, AC, speed, to hit, power rating, an energy bar (warns when overloaded), and the weapons. Cost() lists resources, marking ones you're short of.",
+        detail: "The energy bar turns red when the parts draw more than the core gives; the rules for that are up to the DM. Cost() shows 'Free' for an empty price, and each short resource's title says how much you have.",
+        file: "src/components/Mekfarmers/bits.tsx",
+        props: ["stats: MekStats (StatBlock)", "cost, stock?, prefix? (Cost)"],
+      },
+      {
+        name: "FarmView()",
+        description: "The Farm tab: Harvest (with what it makes, the last harvests and Undo), and a card per building with its level, yield, and Build / Upgrade cost.",
+        detail: "Harvest adds harvestYield() to the stockpile and logs it (the last 50 are kept, 6 shown). Undo takes the latest one back. Each card shows what the building makes now and at the next level; the Workshop shows its discount instead.",
+        file: "src/components/Mekfarmers/FarmView.tsx",
+        props: ["pilot: Pilot", "onApply"],
+      },
+      {
+        name: "StatsBoard()",
+        description: "The Stats board tab: farm earnings per resource (per harvest, in store, harvested in all, by building), the mek's strength, and with two or more pilots a table of every pilot by power rating.",
+        detail: "The resource bars are scaled to the most any pilot makes of one resource, and the rating bars to the strongest mek, so pilots compare at a glance. Clicking a pilot in the table opens them.",
+        file: "src/components/Mekfarmers/StatsBoard.tsx",
+        props: ["pilot: Pilot", "pilots: Pilot[]", "onOpenPilot: (id) => void"],
+      },
+      {
+        name: "mekfarmers.ts",
+        description: "The rules as data and pure functions: RESOURCES, BUILDINGS, PARTS and SLOTS; harvestYield(), upgradeCost(), upgradeBuilding(), harvest() / undoHarvest(), partCost(), installPart(), mekStats(), and loading and saving.",
+        detail: "Balance lives in the lists at the top: change a part's stats or cost there. A bare frame is 20 HP, AC 12, +3 to hit; parts add to it. Building costs go up with each level (baseCost × next level, up to level 5), and each Workshop level takes 10% off parts (rounded up). Starter parts are free and always owned; bought parts stay owned when swapped out. mekStats() sums the parts, energy supply vs draw, and a power rating (HP/2 + 3 per AC over 10 + speed/5 + 3 per to hit + 2 × weapons' average damage + 3 per ability). normalizeData() drops unknown parts and clamps levels and stock. Tested in mekfarmers.test.ts.",
+        file: "src/utils/mekfarmers.ts",
+      },
+    ],
+  },
+  {
+    id: "townbuilder",
+    label: "Town Builder -currently hidden-",
+    tag: "game",
+    route: "",
+    description: "Hidden for now: its home page card is removed and its route is commented out in App.tsx (uncomment the lazy import and the /town-builder route to bring it back); the code, tests and any saved town are kept. An early 3D town builder: lay roads, homes, shops, parks and water on a grid, turn the camera around the town, and save, export or take a picture of it.",
     tree: {
       name: "TownBuilder()",
       children: [
@@ -2358,12 +2438,14 @@ export default function FunctionReference() {
                     >
                       {project.tag}
                     </span>
-                    <button
-                      className="fr-open-btn"
-                      onClick={() => navigate(project.route)}
-                    >
-                      Open project ↗
-                    </button>
+                    {project.route && (
+                      <button
+                        className="fr-open-btn"
+                        onClick={() => navigate(project.route)}
+                      >
+                        Open project ↗
+                      </button>
+                    )}
                   </div>
                   <p className="fr-section-desc">{project.description}</p>
                 </div>

@@ -25,7 +25,9 @@ const DmScreen = lazy(() => import("./pages/dm-screen"));
 const Campaigns = lazy(() => import("./pages/campaigns"));
 const WorldBuilder = lazy(() => import("./pages/world-builder"));
 const Tools = lazy(() => import("./pages/tools"));
-const TownBuilder = lazy(() => import("./pages/town-builder"));
+const Mekfarmers = lazy(() => import("./pages/mekfarmers"));
+// Town Builder is hidden for now; its code stays in src/pages/town-builder.tsx. Uncomment this and its route to bring it back.
+// const TownBuilder = lazy(() => import("./pages/town-builder"));
 const NotFound = lazy(() => import("./pages/not-found"));
 
 export default function App() {
@@ -57,7 +59,8 @@ export default function App() {
           <Route path="/dm-screen" element={<DmScreen />} />
           <Route path="/world-builder" element={<WorldBuilder />} />
           <Route path="/tools" element={<Tools />} />
-          <Route path="/town-builder" element={<TownBuilder />} />
+          <Route path="/mekfarmers" element={<Mekfarmers />} />
+          {/* <Route path="/town-builder" element={<TownBuilder />} /> */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
