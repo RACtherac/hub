@@ -576,7 +576,6 @@ export default function ProjectTree() {
                     )
                   }
                 >
-                  <span>📝</span>
 
                  <div className="block-add-info">
     <strong>Text</strong>
@@ -596,7 +595,6 @@ export default function ProjectTree() {
                     )
                   }
                 >
-                  <span>📒</span>
 
                   <div>
                     <strong>Note</strong>
@@ -616,7 +614,6 @@ export default function ProjectTree() {
                     )
                   }
                 >
-                  <span>🔗</span>
 
                   <div>
                     <strong>Link</strong>
@@ -636,7 +633,6 @@ export default function ProjectTree() {
                     )
                   }
                 >
-                  <span>🖼</span>
 
                   <div className="block-add-info">
     <strong>Image</strong>
@@ -692,7 +688,7 @@ export default function ProjectTree() {
                               )
                             }
                           >
-                            📄
+                            Duplicate
                           </button>
 
                           <button
@@ -740,7 +736,7 @@ export default function ProjectTree() {
                               )
                             }
                           >
-                            🗑
+                            Delete
                           </button>
                         </div>
                       </div>
@@ -855,9 +851,7 @@ export default function ProjectTree() {
                             </>
                           ) : (
                             <div className="image-upload-card">
-                              <div className="image-upload-icon">
-                                🖼
-                              </div>
+                              <div className="image-upload-icon">+</div>
 
                               <h3>No image selected</h3>
 
@@ -872,7 +866,7 @@ export default function ProjectTree() {
     imageInputRef.current?.click();
   }}
 >
-  🖼 Update Image
+  Update Image
 </button>
                             </div>
                           )}

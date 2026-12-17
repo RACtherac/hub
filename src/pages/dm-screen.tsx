@@ -283,7 +283,7 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
                     className="dms-button dms-button--ghost dms-topbar-action"
                     onClick={() => openWorld()}
                 >
-                    🌍 {world ? world.name || "World" : "Start making a world for this campaign"}
+                    {world ? world.name || "World" : "Start making a world for this campaign"}
                 </button>
             </header>
 
@@ -333,7 +333,6 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
 
             {passedEvents(data.calendar).length > 0 && (
                 <div className="dms-time-alert" role="status">
-                    <span className="dms-time-alert-icon" aria-hidden="true">⏰</span>
                     <p>
                         <strong>Time passed:</strong> you reached{" "}
                         {passedEvents(data.calendar).map((event, i, all) => (
@@ -360,13 +359,12 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
 
             {worldNews && hasNews(worldNews) && (
                 <div className="dms-time-alert dms-world-news" role="status">
-                    <span className="dms-time-alert-icon" aria-hidden="true">🌍</span>
                     <div>
                         <strong>The world moved on.</strong>
                         <ul>
                             {worldNews.changes.map(({ faction, clock, from, to }) => (
                                 <li key={clock.id}>
-                                    ⏳{" "}
+                                    {" "}
                                     <button type="button" className="dms-link-button" onClick={() => openWorld({ section: "factions", targetId: faction.id })}>
                                         {faction.name || "Untitled faction"}
                                     </button>
@@ -376,7 +374,7 @@ function DmScreen({ campaign, storageKey }: { campaign: Campaign; storageKey: st
                             ))}
                             {worldNews.holidays.map(({ holiday, date }) => (
                                 <li key={`${holiday.id}-${date.year}`}>
-                                    {holiday.religionId ? "🕯" : "🎉"} {holiday.name || "Untitled holiday"}{" "}
+                                    {holiday.religionId ? "" : ""} {holiday.name || "Untitled holiday"}{" "}
                                     <button type="button" className="dms-link-button" onClick={() => openCalendar(date)}>
                                         ({formatDate(data.calendar, date)})
                                     </button>

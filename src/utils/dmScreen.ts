@@ -130,7 +130,7 @@ export interface RecapStep {
     // Ticked as the branch the players took; `passedOver` are the other branches.
     taken: boolean;
     passedOver: string[];
-    // e.g. "⚔ Goblin ambush: Players won", "⏩ Skipped 3 h".
+    // e.g. "Goblin ambush: Players won", "Skipped 3 h".
     details: string[];
 }
 
@@ -356,11 +356,11 @@ export interface SessionRecap {
 
 export type QuestStageId = "begin" | "middle" | "end" | "reward";
 
-export const QUEST_STAGES: { value: QuestStageId; label: string; icon: string; hint: string }[] = [
-    { value: "begin", label: "Beginning", icon: "📜", hint: "The hook: who gives the quest and what the party is asked to do." },
-    { value: "middle", label: "Midway", icon: "🧭", hint: "The twist or obstacle halfway: what they learn, who helps or gets in the way." },
-    { value: "end", label: "End", icon: "⚔", hint: "The climax: the final confrontation, choice or discovery." },
-    { value: "reward", label: "Finished & reward", icon: "🏆", hint: "Wrapping up: who thanks them, and what they get." },
+export const QUEST_STAGES: { value: QuestStageId; label: string; hint: string }[] = [
+    { value: "begin", label: "Beginning", hint: "The hook: who gives the quest and what the party is asked to do." },
+    { value: "middle", label: "Midway", hint: "The twist or obstacle halfway: what they learn, who helps or gets in the way." },
+    { value: "end", label: "End", hint: "The climax: the final confrontation, choice or discovery." },
+    { value: "reward", label: "Finished & reward", hint: "Wrapping up: who thanks them, and what they get." },
 ];
 
 export interface QuestDialog {
@@ -1475,12 +1475,12 @@ export function storyRecap(data: DmScreenData, board: NamedBoard, endId: string)
         const encounter = data.encounters.find((e) => e.id === node.encounterId);
         if (encounter) {
             const outcome = encounterOutcome(encounter);
-            details.push(`⚔ ${encounter.name || "Untitled"}${outcome ? `: ${OUTCOME_LABELS[outcome]}` : ""}`);
+            details.push(`${encounter.name || "Untitled"}${outcome ? `: ${OUTCOME_LABELS[outcome]}` : ""}`);
         }
-        if (node.skipped && node.skipMinutes) details.push(`⏩ Skipped ${formatDuration(node.skipMinutes)}`);
+        if (node.skipped && node.skipMinutes) details.push(`Skipped ${formatDuration(node.skipMinutes)}`);
         if (node.kind === "resume") {
             const from = data.boards.find((b) => b.id === node.resumeBoardId);
-            if (from) details.push(`↪ Carried on from ${from.name || "Untitled"}`);
+            if (from) details.push(`Carried on from ${from.name || "Untitled"}`);
         }
         return {
             kind: node.kind,

@@ -332,12 +332,10 @@ function ModeSelect({ onSelect }: { onSelect: (m: GameMode) => void }) {
     <div className="wt-setup">
       <div className="wt-mode-cards">
         <button className="wt-mode-card" onClick={() => onSelect("1vPC")}>
-          <span className="wt-mode-icon">🤖</span>
           <span className="wt-mode-label">1 vs PC</span>
           <span className="wt-mode-desc">Solo challenge against the PC</span>
         </button>
         <button className="wt-mode-card" onClick={() => onSelect("1v1")}>
-          <span className="wt-mode-icon">⚔️</span>
           <span className="wt-mode-label">1 vs 1</span>
           <span className="wt-mode-desc">Pass &amp; play with a friend</span>
         </button>
@@ -452,13 +450,13 @@ function UnitSelect({ player, army, onDeploy }: { player: 1 | 2; army: Army; onD
                   <span className="wt-unit-select-name">{unit.name}</span>
                   <span className="wt-unit-select-desc">{unit.description}</span>
                   <div className="wt-unit-select-stats">
-                    <span title="HP">♥ {unit.hp}</span>
+                    <span title="HP">{unit.hp}</span>
                     <span title="Move">⊕ {unit.move}</span>
-                    <span title="Attack">⚔ {unit.attack}</span>
+                    <span title="Attack">{unit.attack}</span>
                     <span title="Range">◎ {unit.range}</span>
                   </div>
                   <div className={`wt-unit-select-ability wt-unit-select-ability--${unit.ability.type}`}>
-                    <span className="wt-ability-pip">{unit.ability.type === "active" ? "⚡" : "◆"}</span>
+                    <span className="wt-ability-pip">{unit.ability.type === "active" ? "" : "◆"}</span>
                     <span className="wt-ability-name">{unit.ability.name}</span>
                     <span className="wt-ability-desc">{unit.ability.description}</span>
                   </div>
@@ -506,7 +504,7 @@ function CoinFlip({ winnerLabel, onDone }: { winnerLabel: string; onDone: () => 
   return (
     <div className="wt-coinflip">
       <p className="wt-eyebrow">// initiative</p>
-      <span className={`wt-coinflip-icon${revealed ? "" : " wt-coinflip-icon--spin"}`}>⚔️</span>
+      <span className={`wt-coinflip-icon${revealed ? "" : " wt-coinflip-icon--spin"}`}>VS</span>
       {revealed ? (
         <div className="wt-coinflip-reveal">
           <h2 className="wt-title"><em>{winnerLabel}</em> strikes first!</h2>
@@ -822,21 +820,21 @@ export default function TacticsGame() {
                 <div className="wt-card-body">
                   <div className="wt-card-name-row">
                     <span className="wt-card-name">{u.name}</span>
-                    {u.shielded && <span className="wt-card-status">🛡</span>}
-                    {u.undyingUsed && <span className="wt-card-status">💀</span>}
+                    {u.shielded && <span className="wt-card-status">Shielded</span>}
+                    {u.undyingUsed && <span className="wt-card-status">Undying used</span>}
                   </div>
                   <div className="wt-card-hp-bar">
                     <div className="wt-card-hp-fill" style={{ width: `${(u.hp / u.maxHp) * 100}%`, background: u.armyColor }} />
                   </div>
                   <div className="wt-card-stats">
-                    <span>♥{u.hp}/{u.maxHp}</span>
+                    <span>{u.hp}/{u.maxHp}</span>
                     <span>⊕{u.move}</span>
-                    <span>⚔{u.attack}</span>
+                    <span>{u.attack}</span>
                     <span>◎{u.range}</span>
                   </div>
                   {isSel && (
                     <div className={`wt-card-ability wt-card-ability--${u.ability.type}`}>
-                      <span>{u.ability.type === "active" ? "⚡" : "◆"}</span>
+                      <span>{u.ability.type === "active" ? "" : "◆"}</span>
                       <span>{u.ability.name}</span>
                     </div>
                   )}
@@ -847,7 +845,7 @@ export default function TacticsGame() {
                     onClick={e => { e.stopPropagation(); handleAbilityClick(u); }}
                     title={u.ability.description}
                   >
-                    ⚡
+                    Use
                   </button>
                 )}
               </div>

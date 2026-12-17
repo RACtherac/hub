@@ -99,8 +99,8 @@ export default function PlayerManager({ data, setData, onOpenEncounter, onOpenLo
                     <div className="dms-inspector-section dms-party-rest">
                         <span className="dms-subtitle">Party rest</span>
                         <div className="dms-inspector-buttons">
-                            <ConfirmButton label="☕ Short rest" confirmLabel="Rest everyone?" onConfirm={() => rest("short")} />
-                            <ConfirmButton label="🌙 Long rest" confirmLabel="Rest everyone?" onConfirm={() => rest("long")} />
+                            <ConfirmButton label="Short rest" confirmLabel="Rest everyone?" onConfirm={() => rest("short")} />
+                            <ConfirmButton label="Long rest" confirmLabel="Rest everyone?" onConfirm={() => rest("long")} />
                         </div>
                         {rested && <p className="dms-inspector-help" role="status">{rested}</p>}
                         <p className="dms-inspector-help">Rest lengths are set in the Settings tab.</p>
@@ -253,7 +253,7 @@ function PlayerSheet({ player, data, setData, onOpenEncounter, onOpenLore }: Pla
                     </div>
                     {linkedEncounters.length > 0 && (
                         <p className="dms-shared-note">
-                            🔗 HP, AC and trackers are shared with this player in {linkedEncounters.join(", ")}: a change here or there shows in both.
+                            HP, AC and trackers are shared with this player in {linkedEncounters.join(", ")}: a change here or there shows in both.
                         </p>
                     )}
                     <label className="dms-field dms-notes">

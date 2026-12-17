@@ -17,12 +17,12 @@ interface RumoursViewProps {
 }
 
 const SOURCE_LABEL: Record<Rumour["section"], string> = {
-    factions: "⚔ faction",
-    regions: "🗺 region",
-    religions: "🕯 religion",
-    holidays: "🎉 holiday",
-    history: "📜 history",
-    economy: "💰 trade",
+    factions: "faction",
+    regions: "region",
+    religions: "religion",
+    holidays: "holiday",
+    history: "history",
+    economy: "trade",
 };
 
 export default function RumoursView({ world }: RumoursViewProps) {
@@ -70,7 +70,7 @@ export default function RumoursView({ world }: RumoursViewProps) {
                     />
                     Let secrets slip
                 </label>
-                <button type="button" className="dms-button" onClick={() => setRumours(roll())}>🎲 New rumours</button>
+                <button type="button" className="dms-button" onClick={() => setRumours(roll())}>New rumours</button>
             </div>
             {rumours.length === 0 ? (
                 <p className="dms-empty">
@@ -84,7 +84,7 @@ export default function RumoursView({ world }: RumoursViewProps) {
                             <li key={r.id} className={r.truth === "secret" ? "dms-rumour dms-rumour-secret" : "dms-rumour"}>
                                 <p>“{r.text}”</p>
                                 <small>
-                                    {r.truth === "secret" && <strong>🔒 leaks a secret · </strong>}
+                                    {r.truth === "secret" && <strong>leaks a secret · </strong>}
                                     {r.section === "holidays" || r.section === "economy" ? (
                                         SOURCE_LABEL[r.section]
                                     ) : (
@@ -97,7 +97,7 @@ export default function RumoursView({ world }: RumoursViewProps) {
                         ))}
                     </ul>
                     <p className="dms-inspector-help">
-                        {rumours.length} of {total} possible rumours{regionId ? ", the ones about this place first" : ""}. On the DM screen, the 🌍 button
+                        {rumours.length} of {total} possible rumours{regionId ? ", the ones about this place first" : ""}. On the DM screen, the button
                         next to a location's rumour picks one heard there.
                     </p>
                 </>

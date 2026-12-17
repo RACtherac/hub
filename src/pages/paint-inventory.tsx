@@ -159,7 +159,7 @@ export default function PaintInventory() {
                   title="Running low: puts it on the shopping list"
                   onClick={() => toggleLow(it.id)}
                 >
-                  {it.low ? "🛒 running low" : "🛒 low?"}
+                  {it.low ? "running low" : "low?"}
                 </button>
                 <button className="pt-remove-collection-btn" onClick={() => removeItem(it.id)}>×</button>
               </li>

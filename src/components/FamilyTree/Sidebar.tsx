@@ -120,7 +120,6 @@ export default function Sidebar(props: SidebarProps) {
                                 onClick={() => toggleGroup(branch.id)}
                                 title="Highlight this family on the tree"
                             >
-                                <span className="ft-group-icon">🌳</span>
                                 <span className="ft-group-label">{branch.label}</span>
                                 <span className="ft-count">{branch.memberIds.length}</span>
                             </button>
@@ -151,7 +150,6 @@ export default function Sidebar(props: SidebarProps) {
                                     onClick={() => toggleGroup(folder.id)}
                                     title="Highlight this group on the tree"
                                 >
-                                    <span className="ft-group-icon">📁</span>
                                     <span className="ft-group-label">{folder.name}</span>
                                     <span className="ft-count">{folder.memberIds.length}</span>
                                 </button>
@@ -166,7 +164,7 @@ export default function Sidebar(props: SidebarProps) {
                                         { divider: true },
                                         {
                                             label: "Delete group",
-                                            icon: "🗑",
+                                            icon: "×",
                                             danger: true,
                                             onSelect: () => {
                                                 if (window.confirm(`Delete the group "${folder.name}"? The people in it stay in the tree.`)) props.onDeleteFolder(folder.id);

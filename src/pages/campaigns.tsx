@@ -121,7 +121,7 @@ export default function CampaignsPage() {
                 </button>
                 <span className="dms-topbar-title">Campaigns</span>
                 <button type="button" className="dms-button dms-button--ghost dms-topbar-action" onClick={() => navigate("/world-builder")}>
-                    🌍 World Builder
+                    World Builder
                 </button>
             </header>
 
@@ -248,13 +248,13 @@ function CampaignCard({ campaign, worldName, onOpen, onOpenWorld, onChange, onDe
                     <h2 className="dms-campaign-name">{campaign.name || "Untitled campaign"}</h2>
                     {campaign.description && <p className="dms-campaign-description">{campaign.description}</p>}
                     <p className="dms-campaign-meta">
-                        <span>{worldName ? `🌍 ${worldName}` : "No world yet"}</span>
+                        <span>{worldName ? `${worldName}` : "No world yet"}</span>
                         {campaign.updatedAt > 0 && <small>Played {relativeTime(new Date(campaign.updatedAt), new Date())}</small>}
                     </p>
                     <div className="dms-inspector-buttons">
                         <button type="button" className="dms-button" onClick={onOpen}>Open DM screen →</button>
                         <button type="button" className="dms-button dms-button--ghost" onClick={onOpenWorld}>
-                            {worldName ? "🌍 World" : "🌍 Start making a world for this campaign"}
+                            {worldName ? "World" : "Start making a world for this campaign"}
                         </button>
                     </div>
                     <div className="dms-campaign-actions">

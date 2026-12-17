@@ -34,7 +34,7 @@ function PartStatsList({ part }: { part: Part }) {
     if (!shown.length && !part.damage) return null;
     return (
         <ul className="mek-part-stats">
-            {part.damage && <li className="mek-part-damage">⚔ {part.damage} · {part.range}</li>}
+            {part.damage && <li className="mek-part-damage">{part.damage} · {part.range}</li>}
             {shown.map((s) => {
                 const value = part.stats[s.key]!;
                 return (
@@ -115,7 +115,7 @@ export default function MekBuilder({ pilot, onApply }: MekBuilderProps) {
                                 {part.ability && <p className="mek-part-ability">✦ {part.ability}</p>}
                                 <div className="mek-part-foot">
                                     {installed ? (
-                                        <span className="mek-tag">✔ Fitted</span>
+                                        <span className="mek-tag">Fitted</span>
                                     ) : owned ? (
                                         <span className="mek-tag">In the barn</span>
                                     ) : (

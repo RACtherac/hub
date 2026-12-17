@@ -182,7 +182,7 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
                                 aria-label="Generate a name"
                                 onClick={() => set({ name: cultureNpcName(cultures) })}
                             >
-                                🎲
+                                Roll
                             </button>
                         )}
                     </div>
@@ -242,7 +242,7 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
                     </label>
                     {linkedEncounters.length > 0 && (
                         <p className="dms-shared-note">
-                            🔗 Attacks and loot are shared with this NPC in {linkedEncounters.join(", ")}: a change here or there shows in both.
+                            Attacks and loot are shared with this NPC in {linkedEncounters.join(", ")}: a change here or there shows in both.
                         </p>
                     )}
                     <label className="dms-field">
@@ -300,7 +300,7 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
                                 {carrying.map((item) => (
                                     <li key={item.id}>
                                         <button type="button" className="dms-link-button" onClick={() => onOpenItem(item.id)}>
-                                            🎒 {item.name || "Unnamed"}
+                                            {item.name || "Unnamed"}
                                         </button>
                                         <button
                                             type="button"
@@ -334,7 +334,7 @@ function NpcSheet({ npc, data, setData, onShowCard, onOpenItem, onOpenQuest, onO
                                 {quests.map(({ quest, stages }) => (
                                     <li key={quest.id}>
                                         <button type="button" className="dms-link-button" onClick={() => onOpenQuest(quest.id)}>
-                                            📜 {quest.title || "Untitled quest"} ({stages.map((s) => questStageInfo(s).label.toLowerCase()).join(", ")}) →
+                                            {quest.title || "Untitled quest"} ({stages.map((s) => questStageInfo(s).label.toLowerCase()).join(", ")}) →
                                         </button>
                                     </li>
                                 ))}

@@ -238,7 +238,7 @@ export default function TownBuilder() {
                     <div className="tb-tools" role="group" aria-label="Tool">
                         {(["build", "erase", "rotate"] as Tool[]).map((t) => (
                             <button key={t} type="button" className={tool === t ? "active" : ""} aria-pressed={tool === t} onClick={() => setTool(t)}>
-                                {t === "build" ? "🏗 Build" : t === "erase" ? "🧹 Erase" : "↻ Rotate"}
+                                {t === "build" ? "Build" : t === "erase" ? "Erase" : "↻ Rotate"}
                             </button>
                         ))}
                     </div>

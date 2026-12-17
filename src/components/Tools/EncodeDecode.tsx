@@ -8,7 +8,7 @@ type Direction = "encode" | "decode";
 export default function EncodeDecode() {
     const [codec, setCodec] = useState<Codec>("base64");
     const [direction, setDirection] = useState<Direction>("encode");
-    const [input, setInput] = useState("Hello, världen! 👋");
+    const [input, setInput] = useState("Hello, världen!");
 
     const outcome = useMemo(() => {
         try {

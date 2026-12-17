@@ -72,7 +72,7 @@ export default function RecapManager({ data, setData, onShowCard, onOpenLore }: 
                                     onClick={() => setData((current) => ({ ...current, activeRecapId: r.id }))}
                                 >
                                     <span>{recapLabel(r)}</span>
-                                    <small>{[playedLabel(r.playedOn), r.boardId ? "📜 linked" : ""].filter(Boolean).join(" · ") || preview(r.body)}</small>
+                                    <small>{[playedLabel(r.playedOn), r.boardId ? "linked" : ""].filter(Boolean).join(" · ") || preview(r.body)}</small>
                                 </button>
                             </li>
                         ))}
@@ -93,7 +93,7 @@ export default function RecapManager({ data, setData, onShowCard, onOpenLore }: 
                             No session recaps yet. Write up what happened after each session, so you (and the players) can catch up before the next one.
                         </p>
                         <p className="dms-inspector-help">
-                            Tip: end a session on the story board with an End story card and press <strong>✍ Write recap</strong> on it. You'll get a recap
+                            Tip: end a session on the story board with an End story card and press <strong>Write recap</strong> on it. You'll get a recap
                             here with what happened on the board already listed, ready to tidy up.
                         </p>
                     </div>
@@ -163,16 +163,16 @@ function RecapSheet({ recap, ordered, data, setData, onShowCard, onOpenLore }: R
                             title="Use the calendar's current date"
                             onClick={() => set({ inGameDate: formatDate(data.calendar, data.calendar.today) })}
                         >
-                            📅 Today in game
+                            Today in game
                         </button>
                     </div>
 
                     <div className="dms-item-filters" role="group" aria-label="Write or read">
                         <button type="button" className={mode === "write" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "write"} onClick={() => setMode("write")}>
-                            ✍ Write
+                            Write
                         </button>
                         <button type="button" className={mode === "read" ? "dms-chip active" : "dms-chip"} aria-pressed={mode === "read"} onClick={() => setMode("read")}>
-                            📖 Read
+                            Read
                         </button>
                     </div>
 
@@ -188,7 +188,7 @@ function RecapSheet({ recap, ordered, data, setData, onShowCard, onOpenLore }: R
                             {recap.updatedAt > 0 && <small className="dms-inspector-help">Edited {relativeTime(new Date(recap.updatedAt), new Date())}</small>}
                         </label>
                     ) : (
-                        <LinkedBody text={recap.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to ✍ Write to start." />
+                        <LinkedBody text={recap.body} data={data} onOpenLore={onOpenLore} emptyText="Nothing written yet. Switch to Write to start." />
                     )}
 
                     <nav className="dms-recap-pager" aria-label="Other sessions">
@@ -218,7 +218,7 @@ function RecapSheet({ recap, ordered, data, setData, onShowCard, onOpenLore }: R
                                 </p>
                                 <div className="dms-inspector-buttons">
                                     <button type="button" className="dms-button dms-button--ghost" onClick={() => setBoardRecapShown(true)}>
-                                        📜 What happened on the board
+                                        What happened on the board
                                     </button>
                                     <button type="button" className="dms-button dms-button--ghost" onClick={insertDraft}>
                                         + Add board summary to the text

@@ -824,11 +824,6 @@
     font-size: 1.05rem;
 }
 
-.dms-calendar-day-weather {
-    font-size: 0.7rem;
-    line-height: 1;
-}
-
 .dms-check-field {
     display: flex;
     align-items: center;
@@ -4378,4 +4373,81 @@ span.dms-region-fold {
         width: min(200px, 100%);
         margin: 0 auto;
     }
+}
+
+/* ---- World Builder: coin cards ---- */
+.dms-coin-list {
+    list-style: none;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.dms-coin {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 0.6rem;
+    border: 1px solid var(--dms-border, rgba(255, 255, 255, 0.12));
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.dms-coin .dms-religion-symbol {
+    flex: none;
+}
+
+.dms-coin-body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.4rem;
+}
+
+.dms-coin-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.dms-coin-row .dms-field {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.dms-coin-row .dms-coin-short {
+    flex: 0 1 5rem;
+}
+
+.dms-coin-where summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0.8;
+    overflow-wrap: anywhere;
+}
+
+.dms-coin-where[open] summary {
+    margin-bottom: 0.4rem;
+}
+
+/* A small colour dot in front of a faction stance or a world calendar entry. */
+.dms-stance-dot {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    vertical-align: 0.05em;
+}
+
+/* Keep the crest's Change / Remove / Crest maker links from squeezing into each other. */
+.dms-faction-crest-field {
+    flex: none;
+}
+
+.dms-religion-symbol-actions > * {
+    flex: none;
+    white-space: nowrap;
 }

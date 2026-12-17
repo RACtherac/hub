@@ -7,8 +7,8 @@ import "../components/styles/pokemon.css";
 const ALL_ENERGIES: EnergyType[] = ["Fire", "Water", "Electric", "Grass", "Psychic", "Fighting"];
 
 const ENERGY_ICONS: Record<EnergyType, string> = {
-  Fire: "🔥", Water: "💧", Electric: "⚡",
-  Grass: "🌿", Psychic: "🔮", Fighting: "🥊",
+  Fire: "R", Water: "W", Electric: "L",
+  Grass: "G", Psychic: "P", Fighting: "F",
 };
 
 function drawOne(picks: EnergyType[]): EnergyType {
@@ -269,7 +269,7 @@ export default function PokemonTCGTool() {
                   <button className="pkm-attack-cancel-btn" onClick={() => setAttackMode(false)}>Cancel</button>
                 </>
               ) : (
-                <button className="pkm-attack-btn" onClick={() => setAttackMode(true)}>⚔ Attack</button>
+                <button className="pkm-attack-btn" onClick={() => setAttackMode(true)}>Attack</button>
               )}
             </div>
             <button className="pkm-end-turn-btn" onClick={endTurn}>

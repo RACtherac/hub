@@ -103,7 +103,7 @@ export function normalizeWorlds(value: unknown): WorldList {
             history: normalizeHistory(w.history, { factions: factionIds, regions: regionIds, religions: religionIds }),
             cultures,
             dynasties: normalizeDynasties(w.dynasties, { regions: regionIds, factions: factionIds }),
-            currencies: normalizeCurrencies(w.currencies),
+            currencies: normalizeCurrencies(w.currencies, { regions: regionIds, factions: factionIds }),
             goods,
             createdAt: time(w.createdAt),
             updatedAt: time(w.updatedAt),

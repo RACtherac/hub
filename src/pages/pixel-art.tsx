@@ -17,8 +17,8 @@ const STORAGE_KEY = "pixel-art-data";
 const MAX_UNDO = 20;
 
 const TOOLS: { id: Tool; label: string; icon: string }[] = [
-  { id: "pencil",     label: "Pencil",     icon: "✏" },
-  { id: "eraser",     label: "Eraser",     icon: "◻" },
+  { id: "pencil",     label: "Pencil",     icon: "✎" },
+  { id: "eraser",     label: "Eraser",     icon: "▭" },
   { id: "fill",       label: "Fill",       icon: "▣" },
   { id: "eyedropper", label: "Pick",       icon: "◈" },
 ];

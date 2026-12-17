@@ -182,7 +182,7 @@ export default function CustomImagesManager({ factionLabel, entries, armyModels,
                   <div style={{ ...mono, fontSize: "10px", color: resolved.kind === "default" ? "var(--text-dim)" : "var(--accent)", marginTop: "3px" }}>{status}</div>
                   {mismatch && (
                     <div style={{ ...mono, fontSize: "10px", color: "#e0a052", marginTop: "3px", lineHeight: 1.5 }}>
-                      ⚠ {mismatch}
+                      {mismatch}
                     </div>
                   )}
                 </div>

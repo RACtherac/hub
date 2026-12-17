@@ -25,12 +25,12 @@ export default function StatsBoard({ pilot, pilots, onOpenPilot }: StatsBoardPro
     return (
         <div className="mek-stats-board">
             <section className="mek-card" aria-label="Farm earnings">
-                <h2>🌾 Farm earnings</h2>
+                <h2>Farm earnings</h2>
                 <ul className="mek-tiles">
                     {RESOURCES.map((r) => (
                         <li key={r.id} className="mek-tile">
                             <small>
-                                {r.icon} {r.label}
+                                <span className="mek-dot" style={{ background: r.color }} aria-hidden="true" />{r.label}
                             </small>
                             <strong>+{perHarvest[r.id]}</strong>
                             <span>a harvest</span>
@@ -58,7 +58,7 @@ export default function StatsBoard({ pilot, pilots, onOpenPilot }: StatsBoardPro
                             return (
                                 <tr key={b.id}>
                                     <td>
-                                        {b.icon} {b.label}
+                                        {b.label}
                                     </td>
                                     <td>{pilot.levels[b.id] || "–"}</td>
                                     <td>{pilot.levels[b.id] ? <Cost cost={made} /> : <small>Not built</small>}</td>
@@ -71,7 +71,7 @@ export default function StatsBoard({ pilot, pilots, onOpenPilot }: StatsBoardPro
             </section>
 
             <section className="mek-card mek-strength" aria-label="Mek strength">
-                <h2>🤖 Mek strength</h2>
+                <h2>Mek strength</h2>
                 <div className="mek-strength-body">
                     <MekSprite loadout={pilot.loadout} color={pilot.color} title={pilot.mekName || "The mek"} />
                     <StatBlock stats={stats} />
@@ -84,7 +84,7 @@ export default function StatsBoard({ pilot, pilots, onOpenPilot }: StatsBoardPro
 
             {pilots.length > 1 && (
                 <section className="mek-card mek-everyone" aria-label="All pilots">
-                    <h2>👥 Every pilot</h2>
+                    <h2>Every pilot</h2>
                     <table className="mek-table">
                         <thead>
                             <tr>

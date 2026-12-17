@@ -28,9 +28,10 @@ import { sortedReligions } from "../../utils/dmReligions";
 import type { World } from "../../utils/dmWorld";
 import { culturesOfRegion, sortedCultures } from "../../utils/dmCultures";
 import { dynastiesSeatedIn } from "../../utils/dmDynasties";
-import { formatPrice, priceAt } from "../../utils/dmEconomy";
+import { currenciesIn, formatPrice, priceAt, usedEverywhere } from "../../utils/dmEconomy";
 import AutoTextarea from "./AutoTextarea";
 import { ReligionSymbol } from "./ReligionsView";
+import { InlineSymbol } from "./SymbolPicker";
 import { HistorySection, ToggleChips } from "./WorldLinks";
 import { useWorldNav } from "./worldNav";
 
@@ -170,6 +171,8 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
     const houses = dynastiesSeatedIn(world, region.id);
     const makes = world.goods.filter((g) => region.produces.includes(g.id));
     const wants = world.goods.filter((g) => region.needs.includes(g.id));
+    // Only worth listing once some coin is tied to a place or faction.
+    const coins = world.currencies.some((c) => !usedEverywhere(c)) ? currenciesIn(world, region.id) : [];
 
     const others = regionTree(world).filter((e) => e.region.id !== region.id);
     const [routeTo, setRouteTo] = useState("");
@@ -290,7 +293,7 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                         <textarea rows={4} value={region.description} placeholder="What travellers see, hear and smell when they arrive" onChange={(e) => set({ description: e.target.value })} />
                     </label>
                     <label className="dms-field dms-faction-secret">
-                        <span>🔒 Secret (DM only)</span>
+                        <span>Secret (DM only)</span>
                         <textarea rows={3} value={region.secret} placeholder="What the locals hide" onChange={(e) => set({ secret: e.target.value })} />
                     </label>
                     <label className="dms-field">
@@ -341,7 +344,8 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                                     ))}
                                 {houses.map((d) => (
                                     <li key={d.id}>
-                                        👑 Seat of{" "}
+                                        <InlineSymbol symbol="" image={d.symbolImage} />
+                                        Seat of{" "}
                                         <button type="button" className="dms-link-button" onClick={() => openDynasty(d.id)}>{d.name || "Untitled house"} →</button>
                                     </li>
                                 ))}
@@ -353,8 +357,23 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                         <div className="dms-inspector-section">
                             <span className="dms-subtitle">Trade</span>
                             <ul className="dms-connection-list">
-                                {makes.map((g) => <li key={g.id}>📦 Makes {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
-                                {wants.map((g) => <li key={g.id}>💰 Wants {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
+                                {makes.map((g) => <li key={g.id}>Makes {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
+                                {wants.map((g) => <li key={g.id}>Wants {g.name || "Untitled good"} <small>· {formatPrice(world, priceAt(world, g, region.id))}</small></li>)}
+                            </ul>
+                            <p className="dms-inspector-help">Change these in the Economy section.</p>
+                        </div>
+                    )}
+
+                    {coins.length > 0 && (
+                        <div className="dms-inspector-section">
+                            <span className="dms-subtitle">Coins used here</span>
+                            <ul className="dms-connection-list">
+                                {coins.map((c) => (
+                                    <li key={c.id}>
+                                        <InlineSymbol symbol="" image={c.image} />
+                                        {c.name || "Untitled coin"}{c.symbol && <small> · {c.symbol}</small>}
+                                    </li>
+                                ))}
                             </ul>
                             <p className="dms-inspector-help">Change these in the Economy section.</p>
                         </div>
@@ -395,7 +414,7 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                                     <li key={route.id} className="dms-relation dms-route">
                                         <div className="dms-relation-head">
                                             <button type="button" className="dms-link-button" onClick={() => onOpenRegion(otherId)}>
-                                                {kind.icon} {name(otherId)}
+                                                {kind.label}: {name(otherId)}
                                             </button>
                                             <button
                                                 type="button"
@@ -425,7 +444,7 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                                                 aria-label="Kind of route"
                                                 onChange={(e) => onChangeWorld((w) => updateRoute(w, route.id, { kind: e.target.value as RouteKind }))}
                                             >
-                                                {ROUTE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.icon} {k.label}</option>)}
+                                                {ROUTE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
                                             </select>
                                         </div>
                                         <AutoTextarea
@@ -474,7 +493,7 @@ function RegionSheet({ region, world, onChangeWorld, onDelete, onNewInside, onOp
                                                 const kind = ROUTE_KINDS.find((k) => k.value === step.route.kind) ?? ROUTE_KINDS[0];
                                                 return (
                                                     <li key={step.route.id}>
-                                                        {kind.icon} {kind.label} to {name(step.to)}, {formatDays(step.route.days)}
+                                                        {kind.label} to {name(step.to)}, {formatDays(step.route.days)}
                                                         {step.route.note && <small> ({step.route.note})</small>}
                                                     </li>
                                                 );

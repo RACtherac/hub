@@ -15,7 +15,6 @@ import type { World } from "./dmWorld";
 export interface WorldEntry {
     id: string;
     kind: "holiday" | "clock";
-    icon: string;
     title: string;
     detail: string;
     color: string;
@@ -29,7 +28,6 @@ function holidayEntry(world: World, holiday: Holiday): WorldEntry {
     return {
         id: `holiday:${holiday.id}`,
         kind: "holiday",
-        icon: religion ? "🕯" : "🎉",
         title: holiday.name || "Untitled holiday",
         detail: [religion ? `Holy day of ${religion.name || "an untitled religion"}` : "Civic holiday", holiday.description].filter(Boolean).join(" · "),
         color: religion?.color ?? "#e88bd4",
@@ -50,7 +48,6 @@ export function clockDueDates(world: World, calendar: Calendar): { entry: WorldE
                 entry: {
                     id: `clock:${clock.id}`,
                     kind: "clock" as const,
-                    icon: "⏳",
                     title: `${faction.name || "Untitled faction"}: ${clock.label || "a plan"}`,
                     detail: `Fills if nothing stops it (${clock.filled}/${clock.segments}, one segment every ${clock.everyDays} day${clock.everyDays === 1 ? "" : "s"})`,
                     color: faction.color,

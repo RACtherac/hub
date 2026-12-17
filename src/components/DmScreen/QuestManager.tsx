@@ -33,7 +33,7 @@ interface QuestManagerProps {
 
 const questStatus = (quest: Quest) => {
     const stage = currentQuestStage(quest);
-    return stage ? `${questStageInfo(stage).icon} ${questStageInfo(stage).label}` : "✓ Finished";
+    return stage ? questStageInfo(stage).label : "✓ Finished";
 };
 
 export default function QuestManager({ data, setData, onShowCard, onOpenNpc, onOpenItem, onOpenLore }: QuestManagerProps) {
@@ -179,7 +179,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem, o
                                 onClick={() => setStageId(s.value)}
                             >
                                 <span className="dms-quest-stage-label">
-                                    {st.done ? "✓" : s.icon} {s.label}
+                                    {st.done && "✓ "}{s.label}
                                 </span>
                                 <span className="dms-quest-stage-text">
                                     {st.description.trim().split("\n")[0]?.slice(0, 70) || "Nothing written yet"}
@@ -198,7 +198,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem, o
                 {/* ---------------- Selected stage ---------------- */}
                 <div className="dms-npc-fields">
                     <div className="dms-quest-stage-header">
-                        <h3 className="dms-subtitle">{info.icon} {info.label}</h3>
+                        <h3 className="dms-subtitle">{info.label}</h3>
                         <button
                             type="button"
                             className={stage.done ? "dms-button" : "dms-button dms-button--ghost"}
@@ -230,7 +230,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem, o
                                 {stage.npcIds.map((id) => (
                                     <li key={id}>
                                         <button type="button" className="dms-link-button" onClick={() => onOpenNpc(id)}>
-                                            👤 {npcName(id)}
+                                            {npcName(id)}
                                         </button>
                                         <button
                                             type="button"
@@ -336,7 +336,7 @@ function QuestSheet({ quest, data, setData, onShowCard, onOpenNpc, onOpenItem, o
                                     {rewardItems.map((item) => (
                                         <li key={item.id}>
                                             <button type="button" className="dms-link-button" onClick={() => onOpenItem(item.id)}>
-                                                🎒 {item.name || "Unnamed"}
+                                                {item.name || "Unnamed"}
                                             </button>
                                             <button
                                                 type="button"

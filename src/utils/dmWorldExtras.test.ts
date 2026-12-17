@@ -4,10 +4,11 @@ import assert from "node:assert/strict";
 import { createCalendar, MINUTES_PER_DAY } from "./dmCalendar";
 import { addCulture, createCulture, culturesOfRegion, generatePersonName, generatePlaceName, nameList, removeCulture } from "./dmCultures";
 import { addMember, createDynasty, createMember, memberTree, removeMember, updateMember } from "./dmDynasties";
-import { addCurrency, addGood, createCurrency, createGood, formatPrice, marketOf, priceAt, removeGood, setMarket, tradeRuns } from "./dmEconomy";
-import { addFaction, createClock, createFaction } from "./dmFactions";
+import { addCurrency, addGood, createCurrency, createGood, currenciesIn, currenciesOfFaction, formatPrice, marketOf, priceAt, removeGood, setMarket, tradeRuns } from "./dmEconomy";
+import { createCrest } from "./dmCrest";
+import { addFaction, createClock, createFaction, removeFaction } from "./dmFactions";
 import { createEra, createHistoryEvent, eraOf, historyByEra, historyOf, yearsAgo } from "./dmHistory";
-import { addRegion, addRoute, createRegion, createRoute } from "./dmRegions";
+import { addRegion, addRoute, createRegion, createRoute, removeRegion, updateRegion } from "./dmRegions";
 import { pickRumours, rumourSeeds } from "./dmRumours";
 import { createDefaultData, parseData } from "./dmScreen";
 import { partyTravelPlan, travelParty } from "./dmTravel";
@@ -199,4 +200,40 @@ test("rumours about the party's region come first", () => {
     const [first] = pickRumours(world, { regionId: isle.id, count: 1, random: seq(0.9, 0.1, 0.5, 0.2, 0.3, 0.7) });
     assert.ok(first.regionIds.includes(isle.id));
     assert.ok(rumourSeeds(world, createCalendar()).some((s) => s.id === `held:${port.id}`));
+});
+
+test("a house keeps its crest and picture when loaded, and drops a picture that isn't one", () => {
+    const crest = { ...createCrest(), motto: "Ours is the fury" };
+    const good = createDynasty({ name: "Stark", symbolImage: "data:image/png;base64,AAAA", crest });
+    const bad = { ...createDynasty({ name: "Bolton" }), symbolImage: "https://example.com/x.png", crest: "nonsense" };
+    const world = { ...createWorld(), dynasties: [good, bad] };
+    const [loaded] = normalizeWorlds({ version: 1, worlds: [world] }).worlds;
+    assert.equal(loaded.dynasties[0].symbolImage, good.symbolImage);
+    assert.equal(loaded.dynasties[0].crest?.motto, "Ours is the fury");
+    assert.equal(loaded.dynasties[1].symbolImage, "");
+    assert.equal(loaded.dynasties[1].crest, null);
+});
+
+test("coins tied to a region, a faction or both show where they're used", () => {
+    const { world: base, kingdom, port, isle } = sample();
+    const crown = createFaction({ name: "Crown" });
+    let world = updateRegion(addFaction(base, crown), isle.id, { factionId: crown.id });
+    const gold = createCurrency({ name: "Gold", value: 100 });
+    const crown$ = createCurrency({ name: "Crown mark", value: 10, factionIds: [crown.id] });
+    const shell = createCurrency({ name: "Shell", value: 1, regionIds: [kingdom.id], factionIds: [crown.id], image: "data:image/png;base64,AAAA" });
+    world = [gold, crown$, shell].reduce(addCurrency, world);
+
+    // Port lies in the Kingdom; the Isle is held by the Crown.
+    assert.deepEqual(currenciesIn(world, port.id).map((c) => c.name), ["Shell", "Gold"]);
+    assert.deepEqual(currenciesIn(world, isle.id).map((c) => c.name), ["Shell", "Crown mark", "Gold"]);
+    assert.deepEqual(currenciesOfFaction(world, crown.id).map((c) => c.name), ["Shell", "Crown mark"]);
+
+    // Deleting the region or faction unties the coin, and loading drops unknown ids.
+    const untied = removeFaction(removeRegion(world, kingdom.id), crown.id);
+    assert.deepEqual(untied.currencies.find((c) => c.id === shell.id)?.regionIds, []);
+    assert.deepEqual(untied.currencies.find((c) => c.id === shell.id)?.factionIds, []);
+    const stale = { ...world, factions: [], regions: [] };
+    const [loaded] = normalizeWorlds({ version: 1, worlds: [stale] }).worlds;
+    const shellLoaded = loaded.currencies.find((c) => c.id === shell.id)!;
+    assert.deepEqual([shellLoaded.regionIds, shellLoaded.factionIds, shellLoaded.image], [[], [], shell.image]);
 });

@@ -67,7 +67,6 @@ export default function PersonEditor(props: PersonEditorProps) {
         return (
             <aside className="ft-editor ft-editor--empty">
                 <div className="ft-empty-state">
-                    <span className="ft-empty-icon">🌳</span>
                     <h2>No one selected</h2>
                     <p>Click a card on the tree or a name in the list to see and edit their details.</p>
                 </div>
@@ -132,7 +131,7 @@ export default function PersonEditor(props: PersonEditorProps) {
                         { label: "Center on tree", icon: "◎", onSelect: props.onCenter },
                         { label: "Close", icon: "✕", onSelect: props.onClose },
                         { divider: true },
-                        { label: "Delete person", icon: "🗑", danger: true, onSelect: props.onDelete },
+                        { label: "Delete person", icon: "×", danger: true, onSelect: props.onDelete },
                     ]}
                 />
             </header>
@@ -153,7 +152,7 @@ export default function PersonEditor(props: PersonEditorProps) {
                         >
                             {person.image
                                 ? <img src={person.image} alt="" />
-                                : <span className="ft-photo-placeholder">{photoBusy ? "…" : "📷"}</span>}
+                                : <span className="ft-photo-placeholder">{photoBusy ? "…" : ""}</span>}
                         </button>
                         <div className="ft-photo-actions">
                             <span className="ft-field-label">Photo</span>

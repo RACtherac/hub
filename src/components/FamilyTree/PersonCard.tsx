@@ -8,7 +8,7 @@ interface PersonCardProps {
     dimmed: boolean;
 }
 
-const GENDER_ICON: Record<FamilyMember["gender"], string> = { male: "♂", female: "♀", other: "•" };
+const GENDER_ICON: Record<FamilyMember["gender"], string> = { male: "", female: "", other: "•" };
 
 export default function PersonCard({ person, selected, dimmed }: PersonCardProps) {
     const name = getFullName(person) || "Unnamed";
@@ -32,9 +32,9 @@ export default function PersonCard({ person, selected, dimmed }: PersonCardProps
             <div className="ft-info">
                 <strong>{name}</strong>
                 <span className="ft-info-meta">
-                    <span className="ft-gender" aria-label={person.gender}>{GENDER_ICON[person.gender]}</span>
+                    {GENDER_ICON[person.gender] && <span className="ft-gender" aria-label={person.gender}>{GENDER_ICON[person.gender]}</span>}
                     {lifespan}
-                    {deceased && <span className="ft-deceased-mark" aria-label="deceased"> ✝</span>}
+                    {deceased && <span className="ft-deceased-mark" aria-label="deceased">†</span>}
                 </span>
                 {person.occupation && <span className="ft-info-occupation">{person.occupation}</span>}
             </div>

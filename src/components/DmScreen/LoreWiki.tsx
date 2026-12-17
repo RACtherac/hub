@@ -112,17 +112,15 @@ export default function LoreWiki({ data, setData, onEdit, onShowCard }: LoreWiki
                         </ul>
                     )
                 ) : (
-                    LORE_KINDS.map(({ value, label, icon }) => {
+                    LORE_KINDS.map(({ value, label }) => {
                         const pages = index.pages.filter((p) => p.kind === value).sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
                         if (pages.length === 0) return null;
                         return (
                             <details key={value} className="dms-lore-group" open={pages.some((p) => p.ref === page?.ref) || pages.length <= 8}>
-                                <summary>
-                                    <span aria-hidden="true">{icon}</span> {label} <small>{pages.length}</small>
-                                </summary>
+                                <summary>{label} <small>{pages.length}</small></summary>
                                 <ul>
                                     {pages.map((p) => (
-                                        <PageListItem key={p.ref} page={p} active={p.ref === page?.ref} onOpen={goTo} hideIcon />
+                                        <PageListItem key={p.ref} page={p} active={p.ref === page?.ref} onOpen={goTo} />
                                     ))}
                                 </ul>
                             </details>
@@ -152,12 +150,11 @@ export default function LoreWiki({ data, setData, onEdit, onShowCard }: LoreWiki
     );
 }
 
-function PageListItem({ page, active, onOpen, hideIcon }: { page: LorePage; active: boolean; onOpen: (ref: LoreRef) => void; hideIcon?: boolean }) {
+function PageListItem({ page, active, onOpen}: { page: LorePage; active: boolean; onOpen: (ref: LoreRef) => void }) {
     return (
         <li>
             <button type="button" className={active ? "dms-encounter-item active" : "dms-encounter-item"} aria-current={active} onClick={() => onOpen(page.ref)}>
                 <span>
-                    {!hideIcon && <span aria-hidden="true">{kindInfo(page.kind).icon} </span>}
                     {page.title}
                 </span>
             </button>
@@ -219,7 +216,7 @@ function LorePageView({ page, index, data, onOpen, onEdit, onShowCard, onCreate 
             <header className="dms-lore-header">
                 <div>
                     <p className="dms-lore-kind">
-                        <span aria-hidden="true">{info.icon}</span> {info.label.replace(/s$/, "")}
+                        {info.label.replace(/s$/, "")}
                     </p>
                     <h2 className="dms-lore-title">{page.title}</h2>
                 </div>
@@ -336,7 +333,6 @@ function LinkList({ links, side, index, onOpen }: { links: LoreLink[]; side: "fr
                             <Fragment key={p.ref}>
                                 {i > 0 && ", "}
                                 <button type="button" className="dms-lore-link" onClick={() => onOpen(p.ref)}>
-                                    <span aria-hidden="true">{kindInfo(p.kind).icon} </span>
                                     {p.title}
                                 </button>
                             </Fragment>
@@ -376,7 +372,7 @@ function CreatePrompt({ name, onCreate, onCancel }: { name: string; onCreate: (n
             </span>
             {CREATE_AS.map(({ kind, label }) => (
                 <button key={kind} type="button" className="dms-chip" onClick={() => onCreate(name, kind)}>
-                    {kindInfo(kind).icon} {label}
+                    {label}
                 </button>
             ))}
             <button type="button" className="dms-icon-button" aria-label="Cancel" title="Cancel" onClick={onCancel}>
@@ -434,9 +430,8 @@ function LoreHome({ index, onOpen, onCreate, onHelp }: LoreHomeProps) {
             </p>
 
             <div className="dms-lore-stats">
-                {LORE_KINDS.map(({ value, label, icon }) => (
+                {LORE_KINDS.map(({ value, label }) => (
                     <div key={value} className="dms-lore-stat">
-                        <span aria-hidden="true">{icon}</span>
                         <strong>{index.pages.filter((p) => p.kind === value).length}</strong>
                         <small>{label}</small>
                     </div>
@@ -450,7 +445,6 @@ function LoreHome({ index, onOpen, onCreate, onHelp }: LoreHomeProps) {
                         {popular.map(({ p, count }) => (
                             <li key={p.ref}>
                                 <button type="button" className="dms-lore-link" onClick={() => onOpen(p.ref)}>
-                                    <span aria-hidden="true">{kindInfo(p.kind).icon} </span>
                                     {p.title}
                                 </button>
                                 <small>
@@ -495,12 +489,12 @@ function LoreHome({ index, onOpen, onCreate, onHelp }: LoreHomeProps) {
 // ---------------- How it works ----------------
 
 const AUTO_LINKS: { from: string; reason: string; to: string; how: string }[] = [
-    { from: "🧑 NPC / 🛡 Player", reason: "carries", to: "💎 Item", how: "the item's “Who has it” is that NPC, or the party with that player as “Carried by”" },
-    { from: "📍 Location", reason: "holds", to: "💎 Item", how: "the item's holder is a location with that name" },
-    { from: "🧑 NPC", reason: "is found at", to: "📍 Location", how: "the NPC's Location field matches a location's name" },
-    { from: "📍 Location", reason: "is home to", to: "🧑 NPC", how: "the location's “Who's there” matches an NPC's name" },
-    { from: "📜 Quest", reason: "involves", to: "🧑 NPC", how: "the NPC is in one of the quest's stages or speaks one of its dialog lines" },
-    { from: "📜 Quest", reason: "rewards", to: "💎 Item", how: "the item is one of the quest's reward items" },
+    { from: "NPC / Player", reason: "carries", to: "Item", how: "the item's “Who has it” is that NPC, or the party with that player as “Carried by”" },
+    { from: "Location", reason: "holds", to: "Item", how: "the item's holder is a location with that name" },
+    { from: "NPC", reason: "is found at", to: "Location", how: "the NPC's Location field matches a location's name" },
+    { from: "Location", reason: "is home to", to: "NPC", how: "the location's “Who's there” matches an NPC's name" },
+    { from: "Quest", reason: "involves", to: "NPC", how: "the NPC is in one of the quest's stages or speaks one of its dialog lines" },
+    { from: "Quest", reason: "rewards", to: "Item", how: "the item is one of the quest's reward items" },
 ];
 
 // Explains the Lore tab in a modal: what a page is and where its links come from.

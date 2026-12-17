@@ -93,7 +93,7 @@ export default function TreeNode({
         <button
           onClick={() => onToggle(node.id)}
         >
-          {node.collapsed ? "▶" : "▼"}
+          {node.collapsed ? "▸" : "▼"}
         </button>
 
         {editing ? (
@@ -167,7 +167,7 @@ export default function TreeNode({
       onDelete(node.id)
     }
   >
-    🗑
+    Delete
   </button>
 </div>
       </div>

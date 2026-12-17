@@ -44,7 +44,7 @@ function insertInside(
 }
 
 /**
- * ✅ SINGLE MOVE FUNCTION (USE THIS EVERYWHERE)
+ * SINGLE MOVE FUNCTION (USE THIS EVERYWHERE)
  */
 export function moveTreeNode(
   tree: TreeNodeData,

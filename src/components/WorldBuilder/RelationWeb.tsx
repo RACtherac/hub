@@ -280,7 +280,7 @@ export default function RelationWeb({ factions, onOpenFaction, onMoveFaction, on
                             <strong>
                                 {name(side.from)} → {name(side.to)}
                             </strong>{" "}
-                            · {stanceInfo(side.relation.stance).icon} {stanceInfo(side.relation.stance).label}
+                            · <span className="dms-stance-dot" style={{ background: stanceInfo(side.relation.stance).color }} aria-hidden="true" />{stanceInfo(side.relation.stance).label}
                             <p>{side.relation.note || <em>No reason written yet. Add one on {name(side.from)}'s sheet.</em>}</p>
                         </div>
                     ))}
@@ -299,7 +299,7 @@ export default function RelationWeb({ factions, onOpenFaction, onMoveFaction, on
                 {STANCES.map((s) => (
                     <li key={s.value}>
                         <span className="dms-web-swatch" style={{ background: s.color }} aria-hidden="true" />
-                        {s.icon} {s.label}
+                        {s.label}
                     </li>
                 ))}
                 <li><small>Arrows point from who feels it to who it's about. Bigger circles are more powerful. Hover a faction to focus on it, click it to open it, drag it to move it. Click a line to see why.</small></li>

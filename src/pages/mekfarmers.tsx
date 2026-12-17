@@ -19,9 +19,9 @@ import { PILOT_COLORS, RESOURCES, createPilot, loadData, saveData, type Mekfarme
 // a stats board. Everything is saved in this browser.
 
 const TABS = [
-    { id: "mek", label: "🤖 Mek builder" },
-    { id: "farm", label: "🌾 Farm" },
-    { id: "stats", label: "📊 Stats board" },
+    { id: "mek", label: "Mek builder" },
+    { id: "farm", label: "Farm" },
+    { id: "stats", label: "Stats board" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -166,7 +166,7 @@ export default function Mekfarmers() {
                         <strong>{pilot.name || "This pilot"}'s stockpile</strong>
                         {RESOURCES.map((r) => (
                             <label key={r.id} className="mek-stock" title={`${r.label}: the DM can change this by hand`}>
-                                <span aria-hidden="true">{r.icon}</span>
+                                <span className="mek-dot" style={{ background: r.color }} aria-hidden="true" />
                                 <span className="mek-stock-label">{r.label}</span>
                                 <input
                                     type="number"
