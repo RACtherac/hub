@@ -25,6 +25,8 @@ interface Project {
   functions: FnEntry[];
   tree?: TreeNode;
   improvements: string[];
+  // Passwords that unlock hidden features, shown in their own block under the improvements.
+  secretCodes?: { where: string; codes: { code: string; unlocks: string }[] };
 }
 
 const PROJECTS: Project[] = [
@@ -84,7 +86,7 @@ const PROJECTS: Project[] = [
       {
         name: "FunctionReference()",
         description: "This page: a searchable, filterable index of every project's components and functions, with component trees and improvement ideas.",
-        detail: "PROJECTS is one hand-written array of Project objects, each with a route, a description, an optional component tree, improvements and FnEntry items (name, description, detail, file, props, state). The search box matches project labels and descriptions, and function names, descriptions, details and files, and shows only the matching functions and improvements unless the project itself matches. Tag buttons filter by project tag and the list can be sorted A → Z. The left nav scrolls to a section, and a scroll listener highlights the section nearest the top. Clicking a function card expands its detail, file, props and state; only one card is open at a time. 'Open project →' navigates to the project's route; projects with an empty route (removed or hidden ones) don't show it.",
+        detail: "PROJECTS is one hand-written array of Project objects, each with a route, a description, an optional component tree, improvements, optional secretCodes (shown in their own block under the improvements) and FnEntry items (name, description, detail, file, props, state). The search box matches project labels and descriptions, function names, descriptions, details and files, improvements and secret codes, and shows only the matching ones unless the project itself matches. Tag buttons filter by project tag and the list can be sorted A → Z. The left nav scrolls to a section, and a scroll listener highlights the section nearest the top. Clicking a function card expands its detail, file, props and state; only one card is open at a time. 'Open project →' navigates to the project's route; projects with an empty route (removed or hidden ones) don't show it.",
         file: "src/pages/function-reference.tsx",
         state: ["active: string", "expandedFn: string | null", "search: string", "sortBy: 'default' | 'az'", "tagFilter: string | null"],
       },
@@ -690,14 +692,14 @@ const PROJECTS: Project[] = [
     },
     {
       name: "PersonCard()",
-      description: "One card on the tree: initials or photo, name, gender, lifespan and occupation.",
+      description: "One card on the tree: initials or photo, name, gender, lifespan and the pinned jobs (pinnedJobTitles()).",
       detail: "The top border is blue, pink or gold by gender, or the person's line colour. Deceased people get a † and a greyed photo; the selected card gets a gold ring and cards outside the highlighted family or group are dimmed.",
       file: "src/components/FamilyTree/PersonCard.tsx",
     },
     {
       name: "PersonEditor()",
-      description: "Right-hand panel for the selected person, in collapsible sections: Details, Relationships, Line from parents, Contact & notes.",
-      detail: "Details starts with the photo: click the box or Upload photo, or drop an image on it, and it's shrunk by resizeImageToDataUrl() and shown on the card; Change and Remove replace or clear it. The header has an Add relative menu (a new parent, child, spouse, ex-spouse, sibling or cousin, already linked) and a ⋯ menu (Center, Close, Delete). Each relationship row has the person's name (click to open them), a dropdown that changes the kind of link in place, and × to remove it; cousins worked out through parents are listed read-only. The Link row connects someone already in the tree and shows connectRelation()'s error or a confirmation. Warns when the death date is before the birth date.",
+      description: "Right-hand panel for the selected person, in collapsible sections: Details, Birth & death, Occupations, Relationships, Line from parents, Contact & notes.",
+      detail: "Details starts with the photo: click the box or Upload photo, or drop an image on it, and it's shrunk by resizeImageToDataUrl() and shown on the card; Change and Remove replace or clear it. The header has an Add relative menu (a new parent, child, spouse, ex-spouse, sibling or cousin, already linked) and a ⋯ menu (Center, Close, Delete). Each relationship row has the person's name (click to open them), a dropdown that changes the kind of link in place, and × to remove it; cousins worked out through parents are listed read-only. The Link row connects someone already in the tree and shows connectRelation()'s error or a confirmation. Warns when the death date is before the birth date. Birth & death holds the born and died dates, where they were born, cause of death and where they're buried. Occupations (JobList()) lists every job with a title, place and from/to years, oldest first, with how long it lasted (jobSpan(): to the end year, else to their death or this year); Pin shows a job on the card, the first job added is pinned, and removing one asks first, as do removing a link and a photo. Saves from before jobs had one occupation field, which normalizeTree() turns into a pinned job.",
       file: "src/components/FamilyTree/PersonEditor.tsx",
     },
     {
@@ -715,7 +717,7 @@ const PROJECTS: Project[] = [
     {
       name: "getFamilyBranches()",
       description: "Lists one family per founding couple for the sidebar.",
-      detail: "A founder has no parents in the tree and at least one child; their spouses without parents join them, so 'Jane & John Smith' is one entry and an in-law isn't a family of their own. Each family holds the founders, all their descendants and those descendants' spouses.",
+      detail: "A founder has no parents in the tree and at least one child; their spouses without parents join them, so 'Jane & John Smith' is one entry and an in-law isn't a family of their own. Each family holds the founders, all their descendants and those descendants' spouses, plus brothers and sisters linked by hand who have no parents in the tree (and their spouses), so their sibling lines show when the family is highlighted or exported. A hand-linked sibling with parents in the tree stays in their parents' family.",
       file: "src/utils/FamilyTreeUtils.ts",
     },
     {
@@ -760,7 +762,7 @@ const PROJECTS: Project[] = [
         "Turns the members and their card positions into SVG paths for every relationship line on the canvas.",
 
       detail:
-        "Draws lines the way a paper family tree does. Spouses get a horizontal marriage line 40px below the top of the cards (an elbow when they sit on different rows), and ex-spouses get the same line with their own CSS class. Children with the same set of visible parents share one horizontal bus halfway between the rows, fed from the middle of the marriage line when the parents sit side by side with no card between them, or from the bottom of each parent's card otherwise. Buses between the same two rows are staggered by 8px so they don't overlap. A child with a lineColor gets its own full line in that colour on a separate lane next to the bus, and coloured lines are returned last so they are drawn on top. Siblings who don't share a visible parent, and cousins added by hand (not those already implied by linked parents, via getDerivedCousinIds()), get a bracket above their cards. With the 'curved' LineStyle, each parent-to-child link is instead an S-curve ending in an arrowhead, and brackets become arches. FamilyTree() calls it whenever the tree, positions or line style change and stores the chosen style under 'family-tree-line-style' in localStorage.",
+        "Draws lines the way a paper family tree does. Spouses get a horizontal marriage line 40px below the top of the cards (an elbow when they sit on different rows), and ex-spouses get the same line with their own CSS class. Children with the same set of visible parents share one horizontal bus halfway between the rows, fed from the middle of the marriage line when the parents sit side by side with no card between them, or from the bottom of each parent's card otherwise. Buses between the same two rows are staggered by 8px so they don't overlap. A child with a lineColor gets its own full line in that colour on a separate lane next to the bus, and coloured lines are returned last so they are drawn on top. Siblings who don't share a visible parent, and cousins added by hand (not those already implied by linked parents, via getDerivedCousinIds()), get a bracket above their cards. With the 'curved' LineStyle, each parent-to-child link is instead an S-curve ending in an arrowhead, and brackets become arches. FamilyTree() calls it whenever the tree, positions or line style change and stores the chosen style under 'family-tree-line-style' in localStorage. Three View settings change what's drawn: sibling lines (only when parents don't connect them, or always: each group of brothers and sisters joined neighbour to neighbour), cousin lines (only hand-added ones the tree can't work out, or always: one arch per pair of cousin families, between their nearest cards, counting cousins through shared grandparents), and step-family lines (show or hide). Step lines come from getStepFamily(): a parent's spouse who isn't your parent is a step-parent (orange dashed line down to the child, crossing just below the step-parent in its own lane), and a step-parent's children who share no parent with you are step-siblings (orange arc above the sibling and cousin arcs). Step family can also be linked by hand (Step-parent, Step-child and Step-sibling in the link type list, stored two-way as stepParents / stepChildren / stepSiblings) for when it can't be worked out, e.g. when the remarriage isn't in the tree; hand-linked step-parents also count when working out step-siblings. The person panel lists hand-linked ones with a type picker, and worked-out ones as '(via marriage)'.",
 
       file: "src/utils/familyTreeLines.ts",
     },
@@ -1776,7 +1778,7 @@ const PROJECTS: Project[] = [
         {
           name: "WorldSheet()",
           children: [
-            { name: "WorldOverview()" },
+            { name: "WorldOverview()", children: [{ name: "WorldMapDialog()" }] },
             { name: "FactionsView()", children: [{ name: "FactionSheet()", children: [{ name: "SymbolPicker()" }, { name: "CrestMaker()", children: [{ name: "CrestSvg()" }] }, { name: "ClockRow()", children: [{ name: "ClockFace()" }] }] }, { name: "RelationWeb()" }] },
             { name: "RegionsView()", children: [{ name: "RegionSheet()" }] },
             { name: "ReligionsView()", children: [{ name: "ReligionSheet()", children: [{ name: "SymbolPicker()" }, { name: "HolidayRow()" }] }] },
@@ -1793,7 +1795,7 @@ const PROJECTS: Project[] = [
     improvements: [
       "A map view of regions: upload a world map, pin regions on it and draw routes between the pins.",
       "Mark each fact as DM only, known to players or rumour, and make a player handbook page of what the party has found out.",
-      "Search everything in a world, and export or import one world as a file.",
+      "Search everything in a world.",
       "Let trade prices drift over time, so a faction clock or a holiday can change what goods cost.",
     ],
     functions: [
@@ -1806,10 +1808,10 @@ const PROJECTS: Project[] = [
       },
       {
         name: "WorldsHome() / NewWorldForm()",
-        description: "All worlds as cards (pitch, connected campaigns, how many factions, religions and holidays), and a form to make a new one.",
-        detail: "The form's campaign picker defaults to 'No campaign, connect one later', so a world can be made on its own. Picking a campaign that is already in another world says so, and moves it.",
+        description: "All worlds as cards (pitch, connected campaigns, how many factions, religions and holidays), a form to make a new one, and an Import a world panel.",
+        detail: "The form's campaign picker defaults to 'No campaign, connect one later', so a world can be made on its own. Picking a campaign that is already in another world says so, and moves it. 'Import world from JSON' opens a hidden file input and hands the file to onImport; the page reads it with parseWorldExport(), adds it as a new world with no campaign and opens it, or shows \"That file isn't a world export.\"",
         file: "src/pages/world-builder.tsx",
-        props: ["worlds: World[]", "campaigns: Campaign[]", "campaignsIn: (worldId) => Campaign[]", "campaignLabel", "onOpen", "onCreate: (fields, campaignId) => void"],
+        props: ["worlds: World[]", "campaigns: Campaign[]", "campaignsIn: (worldId) => Campaign[]", "campaignLabel", "onOpen", "onCreate: (fields, campaignId) => void", "onImport: (file) => void"],
         state: ["name: string", "pitch: string", "campaignId: string"],
       },
       {
@@ -1822,10 +1824,10 @@ const PROJECTS: Project[] = [
       },
       {
         name: "WorldSheet() / WorldOverview()",
-        description: "The open world: its name, Delete world, and the section chips (Overview, Factions, Regions, Religions, Holidays, History, Peoples, Houses, Economy, Rumours); the Overview edits the pitch, tone, themes, summary and notes.",
+        description: "The open world: its name, Export world, Delete world, and the section chips (Overview, Factions, Regions, Religions, Holidays, History, Peoples, Houses, Economy, Rumours); the Overview edits the pitch, tone, themes, summary and notes.",
         detail: "When two or more campaigns are in the world, a 'Dates from' select picks whose calendar the dates use. WorldOverview() lists the campaigns in the world, each with a link to its DM screen and an Unlink ConfirmButton, and '+ Connect' adds any other campaign (one in another world moves here). A world with no campaign works on its own. 'Delete world' warns when several campaigns use it.",
         file: "src/pages/world-builder.tsx",
-        props: ["world: World", "usedBy: Campaign[]", "otherCampaigns: Campaign[]", "campaignLabel", "calendarCampaignId", "onPickCalendar", "onChange", "onChangeWorld", "section", "onSection", "calendar", "calendarName", "activeFactionId", "onOpenFaction", "activeReligionId", "onOpenReligion", "onConnect", "onUnlink", "onDelete", "onOpenCampaign"],
+        props: ["world: World", "usedBy: Campaign[]", "otherCampaigns: Campaign[]", "campaignLabel", "calendarCampaignId", "onPickCalendar", "onChange", "onChangeWorld", "section", "onSection", "calendar", "calendarName", "activeFactionId", "onOpenFaction", "activeReligionId", "onOpenReligion", "onConnect", "onUnlink", "onDelete", "onExport", "onOpenCampaign"],
         state: ["picked: string (WorldOverview)"],
       },
       {
@@ -1839,7 +1841,7 @@ const PROJECTS: Project[] = [
       {
         name: "ReligionsView()",
         description: "The Religions section: a list of religions and a sheet for the open one, with its gods, tenets, clergy, followers, holy sites, secret, the faction that speaks for it, and its holy days.",
-        detail: "Holy days are holidays with this religionId, edited with HolidayRow(). Deleting a religion keeps its holy days as civic holidays (removeReligion()). A faction picked as speaking for it shows the religion on its own sheet (religionsOfFaction()). The symbol is either typed text or an uploaded picture (SymbolPicker() in SymbolPicker.tsx, shrunk to 160px PNG with resizeImageToDataUrl(..., keepTransparency) and saved as symbolImage); ReligionSymbol() shows it in lists and on faction sheets.",
+        detail: "Holy days are holidays with this religionId, edited with HolidayRow(). Deleting a religion keeps its holy days as civic holidays (removeReligion()). Several factions can follow one religion (factionIds, picked as chips under 'Factions that follow it'); each shows it under 'Follows' on its own sheet (religionsOfFaction()), and the religion lists them under 'Followed by'. Saves from before this held one factionId and load as a list of one. The symbol is either typed text or an uploaded picture (SymbolPicker() in SymbolPicker.tsx, shrunk to 160px PNG with resizeImageToDataUrl(..., keepTransparency) and saved as symbolImage); ReligionSymbol() shows it in lists and on faction sheets.",
         file: "src/components/WorldBuilder/ReligionsView.tsx",
         props: ["world: World", "calendar: Calendar", "onChangeWorld", "activeReligionId: string | null", "onOpenReligion", "onOpenFaction"],
       },
@@ -1957,9 +1959,23 @@ const PROJECTS: Project[] = [
         file: "src/utils/dmHistory.ts",
       },
       {
+        name: "WorldMapDialog()",
+        description: "The world map window, opened from the Overview's Map card: import a picture of the world, draw region borders freehand and adjust their corner dots; factions show on the regions they hold, and landless factions get a marker.",
+        detail: "Import shrinks the picture to at most 1600 px on its long side (MAP_MAX_SIDE) and saves it as a JPEG data URL on world.map, so it travels with world exports. An SVG layer over the picture uses the picture's own pixel size, so markers and names scale with it. Borders tab: pick a region and press-drag to draw its outline; on release simplifyStroke() turns it into corner dots (drag one to move it, double-click to remove it); a short click adds one corner at the end, and drawing again replaces the outline. The stroke is collected in a ref so fast pointer events don't drop points. Undo last corner and Clear border fix mistakes. Factions tab: a faction that holds a region has no marker of its own (any old one is hidden) and is listed as 'On <regions>'; a faction with no land is placed with Place and dragged. Settings tab (map.style): held regions show the holder's colour, crest (its picture, or a dot in its colour) or both, and region names can be hidden. Replace image keeps borders and markers; Remove map deletes it. Save errors show inside the window. The Overview shows a thumbnail and how many factions are on the map and regions drawn.",
+        file: "src/components/WorldBuilder/WorldMapDialog.tsx",
+        props: ["world: World", "onChangeWorld", "saveError: string", "onClose"],
+        state: ["mode: 'regions' | 'factions' | 'settings'", "placing: string | null", "regionId: string", "importError: string", "drag", "stroke (and strokeRef)"],
+      },
+      {
+        name: "dmWorldMap.ts",
+        description: "Pure helpers for the world map: normalizeWorldMap(), setMapImage(), placeFaction() / removeFaction(), addRegionPoint() / moveRegionPoint() / removeRegionPoint() / undoRegionPoint() / setRegionBorder() / clearRegion(), simplifyStroke(), borderCentre() and fitMapSize().",
+        detail: "Positions are fractions (0 to 1) of the picture's width and height, so they don't move when the picture is shown bigger or smaller, or replaced. normalizeWorldMap() keeps only data:image pictures and drops markers and borders for factions and regions that no longer exist. Worlds saved before maps load with map: null. Tested in dmWorldMap.test.ts.",
+        file: "src/utils/dmWorldMap.ts",
+      },
+      {
         name: "dmWorld.ts",
-        description: "Pure helpers for worlds: create, normalize, load, save, change, update, remove and sort.",
-        detail: "All worlds live under WORLDS_KEY \"dm-worlds-v1\". Campaigns point at a world with Campaign.worldId, so one world can be shared. changeWorld() applies a change to one world (like adding a faction) and bumps its updatedAt; worlds saved before factions existed load with none. Worlds also hold eras, history, cultures, dynasties, currencies and goods; regions hold cultureIds, produces and needs; factions hold leaderCampaignId and leaderNpcId. Worlds saved before these start empty.",
+        description: "Pure helpers for worlds: create, normalize, load, save, change, update, remove, sort, export and import.",
+        detail: "All worlds live under WORLDS_KEY \"dm-worlds-v1\". Campaigns point at a world with Campaign.worldId, so one world can be shared. changeWorld() applies a change to one world (like adding a faction) and bumps its updatedAt; worlds saved before factions existed load with none. Worlds also hold eras, history, cultures, dynasties, currencies and goods; regions hold cultureIds, produces and needs; factions hold leaderCampaignId and leaderNpcId. Worlds saved before these start empty. exportWorld() writes one world as JSON marked kind \"hub-world\" (WORLD_EXPORT_KIND), named by worldFileName() like world-the-shattered-coast-2026-12-18.json; campaign links aren't in it, since campaigns point at worlds. parseWorldExport() reads one back through normalizeWorlds() with a new id and fresh dates, adds \"(imported)\" (then \"(imported 2)\" and so on) when a world has that name, and returns null for anything that isn't a world export.",
         file: "src/utils/dmWorld.ts",
       },
     ],
@@ -1973,26 +1989,38 @@ const PROJECTS: Project[] = [
     tree: {
       name: "Mekfarmers()",
       children: [
+        { name: "NewPilotForm()" },
         { name: "MekBuilder()", children: [{ name: "MekSprite()" }, { name: "StatBlock()" }, { name: "Cost()" }] },
+        { name: "ClassUpgrades()", children: [{ name: "Cost()" }] },
         { name: "FarmView()", children: [{ name: "Cost()" }] },
-        { name: "StatsBoard()", children: [{ name: "MekSprite()" }, { name: "StatBlock()" }, { name: "Cost()" }] },
+        { name: "StatsBoard()", children: [{ name: "MekSprite()" }, { name: "StatBlock()" }, { name: "Cost()" }, { name: "SecretCodes()" }] },
       ],
     },
     improvements: [
       "Let the DM add and edit parts and buildings in the page, instead of in the PARTS and BUILDINGS lists in mekfarmers.ts.",
       "A shared party farm, or trading resources between pilots.",
       "Mek damage and repairs between fights, costing scrap.",
-      "Upgrade levels for parts (e.g. a Scrap cannon +1).",
       "Export a mek as a printable stat card.",
       "Link pilots to Roleplaying Sheets characters or a DM screen campaign.",
+      "Real syncing between computers, so a backpack on another computer could be read directly instead of handed over by hand.",
     ],
+    secretCodes: {
+      where:
+        "Type them in the Stats board's Secret codes box (any case, spaces ignored); each unlock has a Remove button, and a higher level replaces a lower one. The PACKMULE codes give a backpack on another computer: it fills the mek for free like your own backpack (Refuel, Rearm and Fill all from it, in the Farm tab's Fill up the mek card). Separate computers don't share saves, so its owner ticks off what was taken with Give from your backpack, and the other side adjusts its bars with − 1 / + 1. Codes live in SECRET_CODES in mekfarmers.ts and are also listed in the README.",
+      codes: [
+        { code: "PACKMULELV1", unlocks: "Backpack on another computer, level 1: 4 energy, 6 ammo (a plain supply backpack)." },
+        { code: "PACKMULELV2", unlocks: "Backpack on another computer, level 2: 6 energy, 8 ammo (upgraded once)." },
+        { code: "PACKMULELV3", unlocks: "Backpack on another computer, level 3: 8 energy, 10 ammo (upgraded twice)." },
+        { code: "PACKMULELV4", unlocks: "Backpack on another computer, level 4: 10 energy, 14 ammo (fully upgraded)." },
+      ],
+    },
     functions: [
       {
         name: "Mekfarmers()",
         description: "The page: pilots (add, pick, rename, mek name, paint colour, delete), the open pilot's stockpile, and the three tabs.",
         detail: "Saved to localStorage under mekfarmers-v1 on every change (update()). The stockpile numbers can be edited by hand for DM rewards or fixes. Changes that can fail (building a part, upgrading) return a Result; apply() shows the error in a toast that fades after 4 seconds. ?tab= keeps the open tab (mek, farm or stats).",
         file: "src/pages/mekfarmers.tsx",
-        state: ["data: MekfarmersData", "message: string", "newName: string"],
+        state: ["data: MekfarmersData", "message: string", "creating: boolean"],
       },
       {
         name: "MekBuilder()",
@@ -2028,6 +2056,14 @@ const PROJECTS: Project[] = [
         detail: "Harvest adds harvestYield() to the stockpile and logs it (the last 50 are kept, 6 shown). Undo takes the latest one back. Each card shows what the building makes now and at the next level; the Workshop shows its discount instead.",
         file: "src/components/Mekfarmers/FarmView.tsx",
         props: ["pilot: Pilot", "onApply"],
+      },
+      {
+        name: "SecretCodes()",
+        description: "The Stats board's Secret codes card: an 'Enter a secret code' button that opens a code box, and the list of features already unlocked.",
+        detail: "Submitting calls onRedeem(code), which runs redeemCode() and returns the problem to show ('That code does nothing.', or already unlocked) or null when it worked; the page then saves data.unlocked and shows a toast. Unlocks are saved with the rest of Mekfarmers, so they stay on in that browser.",
+        file: "src/components/Mekfarmers/SecretCodes.tsx",
+        props: ["unlocked: SecretFeature[]", "onRedeem: (code) => string | null"],
+        state: ["open: boolean", "code: string", "error: string"],
       },
       {
         name: "StatsBoard()",
@@ -2300,11 +2336,13 @@ export default function FunctionReference() {
       const matchingImprovements = project.improvements.filter(imp =>
         matches(q, imp)
       );
-      if (!projectMatches && matchingFns.length === 0 && matchingImprovements.length === 0) return [];
+      const matchingCodes = project.secretCodes?.codes.filter(c => matches(q, c.code, c.unlocks)) ?? [];
+      if (!projectMatches && matchingFns.length === 0 && matchingImprovements.length === 0 && matchingCodes.length === 0) return [];
       return [{
         ...project,
         functions: projectMatches ? project.functions : matchingFns,
         improvements: projectMatches ? project.improvements : matchingImprovements,
+        secretCodes: project.secretCodes && (projectMatches ? project.secretCodes : { ...project.secretCodes, codes: matchingCodes }),
       }];
     });
 
@@ -2513,6 +2551,21 @@ export default function FunctionReference() {
                         <li key={i} className="fr-improvements-item">
                           <span className="fr-improvements-bullet">→</span>
                           {imp}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {project.secretCodes && project.secretCodes.codes.length > 0 && (
+                  <div className="fr-improvements fr-secret-codes">
+                    <p className="fr-improvements-label">// secret codes</p>
+                    <p className="fr-secret-where">{project.secretCodes.where}</p>
+                    <ul className="fr-improvements-list">
+                      {project.secretCodes.codes.map((c) => (
+                        <li key={c.code} className="fr-improvements-item">
+                          <code className="fr-secret-code">{c.code}</code>
+                          <span>{c.unlocks}</span>
                         </li>
                       ))}
                     </ul>

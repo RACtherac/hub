@@ -552,6 +552,28 @@
   padding-top: 2px;
 }
 
+/* ── Secret codes ── */
+.fr-secret-codes {
+  margin-top: 12px;
+  border-style: dashed;
+}
+
+.fr-secret-where {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.fr-secret-code {
+  flex-shrink: 0;
+  min-width: 8.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
 /* ── Empty state ── */
 .fr-empty {
   padding: 60px 0;
