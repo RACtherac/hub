@@ -11,6 +11,7 @@ import { loadCustomImages, saveCustomImages, loadPaintedMinis, withCustomImage, 
 import { armyProgress, loadProgressRecords, progressBreakdown, type ArmyEntry } from "../../../utils/paintProgress";
 import { readSettings, writeSettings, DisplaySettingsContext, type BuilderSettings, type ListSort } from "../builderSettings";
 import type { UnitCategory, Faction, SuperFaction, Unit } from "../../../types/warhammer";
+import { effectiveWarlord, warlordRule, type WarlordRule, type WarlordSlot } from "../../../utils/warlord";
 
 interface ArmyUnit {
   id: number;
@@ -29,6 +30,8 @@ interface ArmyUnit {
   noteSlotSelections: Record<string, string[]>;
   noteCounts: Record<string, number>;
   transportedUnits: string[];
+  // Which model in this entry is the army's Warlord, if any.
+  warlord?: "unit" | "character" | "character2";
   // Game tracking (only shown when the matching setting is on).
   used?: boolean;
   woundsLost?: number;
@@ -38,6 +41,7 @@ interface ArmyCharacter {
   id: number;
   characterId: string;
   wargear: string[];
+  warlord?: boolean;
   used?: boolean;
   woundsLost?: number;
 }
@@ -117,8 +121,20 @@ function Stepper({ label, value, onChange, min = 0, max }: { label: string; valu
   );
 }
 
-/** Strip above a list card with the in-game trackers (used box, wounds left). */
-function CardStrip({ showUsed, used, onUsedChange, woundsTotal, woundsLost, onWoundsLostChange }: {
+/** A Warlord button for one character on a list card. */
+interface WarlordToggle {
+  key: string;
+  label: string;
+  rule: WarlordRule;
+  active: boolean;
+  // A "must be your Warlord" character in the army holds the title.
+  locked: boolean;
+}
+
+/** Strip above a list card with the Warlord buttons and the in-game trackers (used box, wounds left). */
+function CardStrip({ warlords = [], onWarlordToggle, showUsed, used, onUsedChange, woundsTotal, woundsLost, onWoundsLostChange }: {
+  warlords?: WarlordToggle[];
+  onWarlordToggle?: (key: string) => void;
   showUsed: boolean;
   used: boolean;
   onUsedChange: (used: boolean) => void;
@@ -127,7 +143,10 @@ function CardStrip({ showUsed, used, onUsedChange, woundsTotal, woundsLost, onWo
   onWoundsLostChange: (lost: number) => void;
 }) {
   const showWounds = woundsTotal !== null;
-  if (!showUsed && !showWounds) return null;
+  // Characters that cannot be Warlord get no button; others lose theirs while a must-be-Warlord holds the title.
+  const shownWarlords = warlords.filter((w) => w.active || (w.rule === "can" && !w.locked));
+  const anyActive = shownWarlords.some((w) => w.active);
+  if (!showUsed && !showWounds && !shownWarlords.length) return null;
   const woundsLeft = showWounds ? Math.max(0, woundsTotal - woundsLost) : 0;
   return (
     <div
@@ -135,12 +154,33 @@ function CardStrip({ showUsed, used, onUsedChange, woundsTotal, woundsLost, onWo
       style={{
         display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap",
         padding: "4px 10px",
-        border: `1px solid ${showUsed && used ? "var(--accent)" : "var(--border-2)"}`,
+        border: `1px solid ${(showUsed && used) || anyActive ? "var(--accent)" : "var(--border-2)"}`,
         borderBottom: "none",
         background: showUsed && used ? "rgba(232,197,71,0.12)" : "var(--surface)",
         width: "fit-content",
       }}
     >
+      {shownWarlords.map((w) => {
+        const required = w.rule === "must";
+        return (
+          <button
+            key={w.key}
+            onClick={() => { if (!required) onWarlordToggle?.(w.key); }}
+            aria-pressed={w.active}
+            title={required ? "This character must be your Warlord" : w.active ? "Click to remove the Warlord title" : "Make this character your Warlord"}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: "6px",
+              background: w.active ? "var(--accent)" : "none",
+              color: w.active ? "var(--bg)" : "var(--text-dim)",
+              border: `1px solid ${w.active ? "var(--accent)" : "var(--border-2)"}`,
+              fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.15em", textTransform: "uppercase",
+              padding: "3px 8px", cursor: required ? "default" : "pointer", fontWeight: w.active ? 700 : 400,
+            }}
+          >
+            ♛ {w.active ? "Warlord" : "Make Warlord"}{w.label ? ` · ${w.label}` : ""}{required ? " (required)" : ""}
+          </button>
+        );
+      })}
       {showUsed && (
         <label style={{
           display: "flex", alignItems: "center", gap: "8px",
@@ -661,6 +701,45 @@ export default function ArmyBuilder() {
 
   // Which copy of its datasheet each entry is, for "3rd+ unit costs more" pricing.
   const ordinals = datasheetOrdinals({ armyUnits, armyCharacters });
+
+  // ── Warlord ── Every character can be Warlord unless its datasheet says it cannot (no button)
+  // or must (it takes the title from everyone else). Keys: c:<entry>, u:<entry>:unit|character|character2.
+  const characterRule = (id?: string): WarlordRule | null => {
+    const c = id ? characters.find((x) => x.id === id) : undefined;
+    return c ? warlordRule(c) : null;
+  };
+  const warlordSlots: (WarlordSlot & { label: string })[] = [
+    ...armyCharacters.flatMap((c) => {
+      const rule = characterRule(c.characterId);
+      return rule ? [{ key: `c:${c.id}`, rule, chosen: !!c.warlord, label: "" }] : [];
+    }),
+    ...armyUnits.flatMap((u) => {
+      const slots: (WarlordSlot & { label: string })[] = [];
+      const unit = units.find((x) => x.id === u.unitId);
+      // Epic Hero units are characters too.
+      if (unit && epicHeroKey(unit.id)) slots.push({ key: `u:${u.id}:unit`, rule: warlordRule(unit), chosen: u.warlord === "unit", label: unit.name });
+      ([["character", u.attachedCharacter], ["character2", u.attachedCharacter2]] as const).forEach(([slot, id]) => {
+        const rule = characterRule(id);
+        if (rule) slots.push({ key: `u:${u.id}:${slot}`, rule, chosen: u.warlord === slot, label: characters.find((x) => x.id === id)?.name ?? "" });
+      });
+      return slots;
+    }),
+  ];
+  const warlordKey = effectiveWarlord(warlordSlots);
+  const warlordLocked = warlordSlots.some((s) => s.rule === "must");
+  const warlordTogglesFor = (prefix: string): WarlordToggle[] =>
+    warlordSlots
+      .filter((s) => s.key === prefix || s.key.startsWith(`${prefix}:`))
+      .map((s) => ({ key: s.key, label: s.label, rule: s.rule, active: s.key === warlordKey, locked: warlordLocked }));
+  // Picking a Warlord takes the title from every other character; clicking the Warlord again clears it.
+  const toggleWarlord = (key: string) => {
+    const next = key === warlordKey ? null : key;
+    setArmyCharacters(armyCharacters.map((c) => ({ ...c, warlord: next === `c:${c.id}` })));
+    setArmyUnits(armyUnits.map((u) => {
+      const prefix = `u:${u.id}:`;
+      return { ...u, warlord: next?.startsWith(prefix) ? (next.slice(prefix.length) as ArmyUnit["warlord"]) : undefined };
+    }));
+  };
 
   const calculateUnitPoints = (armyUnit: ArmyUnit) => {
     const unit = units.find((u) => u.id === armyUnit.unitId && u.faction === selectedFaction);
@@ -1619,6 +1698,8 @@ export default function ArmyBuilder() {
                 return (
                   <div key={armyChar.id}>
                     <CardStrip
+                      warlords={warlordTogglesFor(`c:${armyChar.id}`)}
+                      onWarlordToggle={toggleWarlord}
                       showUsed={settings.trackUsedUnits}
                       used={!!armyChar.used}
                       onUsedChange={(used) => updateCharacter(armyChar.id, { used })}
@@ -1679,6 +1760,8 @@ export default function ArmyBuilder() {
                 return (
                   <div key={armyUnit.id}>
                   <CardStrip
+                    warlords={warlordTogglesFor(`u:${armyUnit.id}`)}
+                    onWarlordToggle={toggleWarlord}
                     showUsed={settings.trackUsedUnits}
                     used={!!armyUnit.used}
                     onUsedChange={(used) => updateUnit(armyUnit.id, { used })}
@@ -1709,9 +1792,9 @@ export default function ArmyBuilder() {
                     points={calculateUnitPoints(armyUnit)}
                     onModelCountChange={(count) => updateUnit(armyUnit.id, { modelCount: count })}
                     onWargearChange={(gear) => updateUnit(armyUnit.id, { wargear: gear })}
-                    onCharacterChange={(char) => updateUnit(armyUnit.id, { attachedCharacter: char, characterWargear: defaultCharacterWargear(char), attachedCharacter2: undefined, characterWargear2: [] })}
+                    onCharacterChange={(char) => updateUnit(armyUnit.id, { attachedCharacter: char, characterWargear: defaultCharacterWargear(char), attachedCharacter2: undefined, characterWargear2: [], ...(armyUnit.warlord && armyUnit.warlord !== "unit" ? { warlord: undefined } : {}) })}
                     onCharacterWargearChange={(gear) => updateUnit(armyUnit.id, { characterWargear: gear })}
-                    onCharacter2Change={(char) => updateUnit(armyUnit.id, { attachedCharacter2: char, characterWargear2: defaultCharacterWargear(char) })}
+                    onCharacter2Change={(char) => updateUnit(armyUnit.id, { attachedCharacter2: char, characterWargear2: defaultCharacterWargear(char), ...(armyUnit.warlord === "character2" ? { warlord: undefined } : {}) })}
                     onCharacterWargear2Change={(gear) => updateUnit(armyUnit.id, { characterWargear2: gear })}
                     onAttachedUnitChange={(unitId) => updateUnit(armyUnit.id, { attachedUnit: unitId, attachedUnitWargear: [] })}
                     onAttachedUnitWargearChange={(gear) => updateUnit(armyUnit.id, { attachedUnitWargear: gear })}

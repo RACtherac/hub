@@ -169,6 +169,9 @@ export interface Unit {
   defaultSelectedWargear?: string[];
   ledBy?: string[];
 
+  // Epic Hero units only: overrides what the datasheet text says about being the Warlord.
+  warlord?: "never" | "must";
+
   transportCapacity?: number;
   transportSlots?: number;
   monsterTransportCapacity?: number;
@@ -200,6 +203,9 @@ export interface Character {
   maxPerArmy?: number;
   // Listed in the Summoned tab instead of the Characters / Epic Heroes menus.
   summoned?: boolean;
+
+  // Overrides what the datasheet text says about being the Warlord (see utils/warlord.ts).
+  warlord?: "never" | "must";
 
   allowsSecondCharacter?: boolean;
   secondCharacterOptions?: string[];
