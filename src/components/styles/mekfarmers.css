@@ -90,7 +90,8 @@
     flex: 1 1 12rem;
 }
 
-.mek-pilot-edit > :last-child {
+/* The delete button, just before the notes. */
+.mek-pilot-edit > :nth-last-child(2) {
     margin-left: auto;
 }
 
@@ -729,4 +730,371 @@
     .mek-strength-body .mek-screen {
         max-width: 220px;
     }
+}
+
+/* ---------------- Pilot classes and the new pilot form ---------------- */
+
+.mek-pilot-notes {
+    flex: 1 1 100%;
+}
+
+.mek-new-pilot-form {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mek-new-pilot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.mek-new-pilot-row > label {
+    flex: 1 1 12rem;
+}
+
+.mek-new-pilot-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.mek-new-pilot-form legend {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.mek-class-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.6rem;
+}
+
+.mek-class {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--border-2);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mek-class span,
+.mek-class small {
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.mek-class em {
+    color: var(--text);
+    font-style: normal;
+    font-weight: 600;
+}
+
+.mek-class .mek-class-bonus {
+    color: var(--mek-good);
+}
+
+.mek-class.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+}
+
+.mek-new-pilot-kit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+}
+
+.mek-new-pilot-kit fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.6rem;
+    align-content: start;
+}
+
+.mek-new-pilot-kit legend {
+    grid-column: 1 / -1;
+}
+
+.mek-new-pilot-preview {
+    grid-column: 1 / -1;
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+
+.mek-new-pilot-preview .bad {
+    color: var(--mek-bad);
+}
+
+.mek-new-pilot-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* ---------------- Class upgrade track ---------------- */
+
+.mek-class-upgrades {
+    margin-top: 1.25rem;
+}
+
+.mek-upgrade-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-upgrade.bought {
+    border-color: var(--mek-good);
+}
+
+.mek-upgrade.next {
+    border-color: var(--accent);
+}
+
+.mek-upgrade.locked {
+    opacity: 0.6;
+}
+
+.mek-part .mek-upgrade-effects {
+    color: var(--mek-good);
+}
+
+/* ---------------- Parts a class can't use ---------------- */
+
+.mek-part.forbidden {
+    opacity: 0.45;
+}
+
+.mek-class .mek-class-forbidden {
+    color: var(--mek-bad);
+}
+
+/* ---------------- Refuel and rearm ---------------- */
+
+.mek-resupply {
+    margin-bottom: 1.25rem;
+}
+
+.mek-supplies {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mek-supply {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+
+.mek-supply-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.mek-supply-count {
+    font-family: var(--font-mono);
+    color: var(--text);
+}
+
+.mek-supply-count.empty {
+    color: var(--mek-bad);
+}
+
+.mek-supply-buttons {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.mek-supply-buttons .dms-button {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.mek-supply-buttons .dms-button:disabled,
+.mek-resupply .dms-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.mek-resupply-actions {
+    align-items: end;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+}
+
+.mek-part-stats .mek-part-ammo {
+    color: var(--text);
+}
+
+.mek-ammo-tag {
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--border-2);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+}
+
+/* ---------------- Part upgrades and the backpack ---------------- */
+
+.mek-part-upgrades {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-2);
+}
+
+.mek-part .mek-part-next {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.45;
+}
+
+.mek-part .mek-part-next strong {
+    color: var(--text);
+}
+
+.mek-pack {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-2);
+}
+
+.mek-pack h3 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.mek-pack .mek-supply-buttons {
+    margin-bottom: 0.75rem;
+}
+
+/* ---------------- Secret codes and backpacks on other computers ---------------- */
+
+.mek-secret {
+    grid-column: 1 / -1;
+}
+
+.mek-secret-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.mek-secret-head h2 {
+    margin: 0;
+}
+
+.mek-secret-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.mek-secret-form .dms-field {
+    flex: 1 1 12rem;
+}
+
+.mek-secret-form input {
+    font-family: var(--font-mono);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.mek-secret-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--mek-bad);
+    font-size: 0.85rem;
+}
+
+.mek-secret-list {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.mek-handover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.mek-handover {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+
+.mek-handover h4 {
+    margin: 0 0 0.25rem;
+    font-size: 0.9rem;
+}
+
+.mek-handover-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.mek-handover-fields .dms-field {
+    flex: 1 1 7rem;
+}
+
+.mek-handover .dms-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.mek-secret-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+}
+
+.mek-secret-list small {
+    color: var(--text-dim);
+}
+
+.mek-remote-pack > .mek-supply-buttons {
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
 }

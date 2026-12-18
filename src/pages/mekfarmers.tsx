@@ -5,10 +5,12 @@ import "../components/styles/dm-screen.css";
 import "../components/styles/mekfarmers.css";
 
 import ConfirmButton from "../components/DmScreen/ConfirmButton";
+import ClassUpgrades from "../components/Mekfarmers/ClassUpgrades";
 import FarmView from "../components/Mekfarmers/FarmView";
 import MekBuilder from "../components/Mekfarmers/MekBuilder";
+import NewPilotForm from "../components/Mekfarmers/NewPilotForm";
 import StatsBoard from "../components/Mekfarmers/StatsBoard";
-import { PILOT_COLORS, RESOURCES, createPilot, loadData, saveData, type MekfarmersData, type Pilot, type Result } from "../utils/mekfarmers";
+import { PILOT_CLASSES, adjustRemotePack, changeClass, drawFromPack, drawFromRemotePack, featureLevel, redeemCode, remotePackDonor, removeFeature, type PackDraw, PILOT_COLORS, RESOURCES, loadData, saveData, type MekfarmersData, type Pilot, type PilotClassId, type Result } from "../utils/mekfarmers";
 
 // =====================================
 // Mekfarmers
@@ -31,8 +33,10 @@ export default function Mekfarmers() {
     const tab: Tab = TABS.some((t) => t.id === params.get("tab")) ? (params.get("tab") as Tab) : "mek";
     const [data, setData] = useState<MekfarmersData>(() => loadData(localStorage));
     const [message, setMessage] = useState("");
-    const [newName, setNewName] = useState("");
+    const [creating, setCreating] = useState(false);
     const pilot = data.pilots.find((p) => p.id === data.activePilotId) ?? null;
+    // With no pilots yet, the form is open straight away so the page is never empty.
+    const showForm = creating || data.pilots.length === 0;
 
     useEffect(() => {
         if (!message) return;
@@ -61,12 +65,38 @@ export default function Mekfarmers() {
         else setPilot(pilot.id, () => result.pilot);
     };
 
+    // Fill the open pilot's mek from another pilot's backpack: both pilots change.
+    const drawFromOtherPack = (donorId: string, kind: PackDraw) => {
+        const donor = data.pilots.find((p) => p.id === donorId);
+        if (!pilot || !donor) return;
+        const result = drawFromPack(pilot, donor, kind);
+        if ("error" in result) return setMessage(result.error);
+        update((d) => ({ ...d, pilots: d.pilots.map((p) => (p.id === result.receiver.id ? result.receiver : p.id === result.donor.id ? result.donor : p)) }));
+    };
+
+    // A secret code from the Stats board. Returns the problem, or null when it worked.
+    const redeem = (code: string): string | null => {
+        const result = redeemCode(data, code);
+        if ("error" in result) return result.error;
+        update(() => result.data);
+        setMessage(`Unlocked: ${result.label}.`);
+        return null;
+    };
+
+    // The backpack on another computer (unlocked with a secret code), and filling up from it.
+    const remoteDonor = remotePackDonor(data);
+    const drawFromRemote = (kind: PackDraw) => {
+        if (!pilot) return;
+        const result = drawFromRemotePack(data, pilot, kind);
+        if ("error" in result) return setMessage(result.error);
+        update((d) => ({ ...result.data, pilots: d.pilots.map((p) => (p.id === result.pilot.id ? result.pilot : p)) }));
+    };
+
     const showTab = (id: Tab) => setParams((p) => { p.set("tab", id); return p; }, { replace: true });
 
-    const addPilot = () => {
-        const fresh = createPilot({ name: newName.trim() || `Pilot ${data.pilots.length + 1}`, color: PILOT_COLORS[data.pilots.length % PILOT_COLORS.length] });
+    const addPilot = (fresh: Pilot) => {
         update((d) => ({ ...d, pilots: [...d.pilots, fresh], activePilotId: fresh.id }));
-        setNewName("");
+        setCreating(false);
     };
 
     return (
@@ -101,21 +131,16 @@ export default function Mekfarmers() {
                             {p.name || "Unnamed pilot"}
                         </button>
                     ))}
-                    <form
-                        className="mek-new-pilot"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            addPilot();
-                        }}
-                    >
-                        <input value={newName} placeholder="New pilot's name" aria-label="New pilot's name" onChange={(e) => setNewName(e.target.value)} />
-                        <button type="submit" className="dms-button dms-button--ghost">
-                            + Pilot
+                    {!showForm && (
+                        <button type="button" className="dms-button dms-button--ghost mek-new-pilot" onClick={() => setCreating(true)}>
+                            + New pilot
                         </button>
-                    </form>
+                    )}
                 </div>
 
-                {pilot && (
+                {showForm && <NewPilotForm pilotCount={data.pilots.length} onCreate={addPilot} onCancel={data.pilots.length ? () => setCreating(false) : undefined} />}
+
+                {pilot && !showForm && (
                     <div className="mek-pilot-edit">
                         <label className="dms-field">
                             <span>Pilot</span>
@@ -124,6 +149,17 @@ export default function Mekfarmers() {
                         <label className="dms-field">
                             <span>Mek name</span>
                             <input value={pilot.mekName} placeholder="Old Bessie" onChange={(e) => setPilot(pilot.id, (p) => ({ ...p, mekName: e.target.value }))} />
+                        </label>
+                        <label className="dms-field" title="Changing class changes the bonus, ability and upgrade track. Fitted parts the new class can't use go back to the barn.">
+                            <span>Class</span>
+                            <select value={pilot.classId} onChange={(e) => setPilot(pilot.id, (p) => changeClass(p, e.target.value as PilotClassId | ""))}>
+                                <option value="">No class</option>
+                                {PILOT_CLASSES.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.label}
+                                    </option>
+                                ))}
+                            </select>
                         </label>
                         <div className="dms-field">
                             <span>Paint</span>
@@ -148,18 +184,15 @@ export default function Mekfarmers() {
                                 return { ...d, pilots, activePilotId: pilots[0]?.id ?? null };
                             })}
                         />
+                        <label className="dms-field mek-pilot-notes">
+                            <span>Backstory and notes</span>
+                            <textarea rows={2} value={pilot.notes} onChange={(e) => setPilot(pilot.id, (p) => ({ ...p, notes: e.target.value }))} />
+                        </label>
                     </div>
                 )}
             </section>
 
-            {!pilot ? (
-                <section className="mek-empty">
-                    <p className="dms-empty">
-                        No pilots yet. Add one for each player above: everyone starts with a rusty mek, a small wheat field, a scrap yard, and 10 grain and
-                        10 scrap.
-                    </p>
-                </section>
-            ) : (
+            {!pilot ? null : (
                 <>
                     {/* ---------------- Stockpile ---------------- */}
                     <section className="mek-stockpile" aria-label="Stockpile">
@@ -190,9 +223,33 @@ export default function Mekfarmers() {
                     </div>
 
                     <main className="mek-main" role="tabpanel">
-                        {tab === "mek" && <MekBuilder key={pilot.id} pilot={pilot} onApply={apply} />}
-                        {tab === "farm" && <FarmView pilot={pilot} onApply={apply} />}
-                        {tab === "stats" && <StatsBoard pilot={pilot} pilots={data.pilots} onOpenPilot={(id) => update((d) => ({ ...d, activePilotId: id }))} />}
+                        {tab === "mek" && (
+                            <>
+                                <MekBuilder key={pilot.id} pilot={pilot} onApply={apply} />
+                                <ClassUpgrades pilot={pilot} onApply={apply} />
+                            </>
+                        )}
+                        {tab === "farm" && (
+                            <FarmView
+                                pilot={pilot}
+                                pilots={data.pilots}
+                                onApply={apply}
+                                onDrawFromPack={drawFromOtherPack}
+                                remotePack={remoteDonor ? { donor: remoteDonor, level: featureLevel(data, "remote-backpack") } : null}
+                                onRemoteDraw={drawFromRemote}
+                                onRemoteAdjust={(kind, remove) => update((d) => adjustRemotePack(d, kind, remove))}
+                            />
+                        )}
+                        {tab === "stats" && (
+                            <StatsBoard
+                                pilot={pilot}
+                                pilots={data.pilots}
+                                onOpenPilot={(id) => update((d) => ({ ...d, activePilotId: id }))}
+                                unlocked={data.unlocked}
+                                onRedeem={redeem}
+                                onRemoveFeature={(feature) => update((d) => removeFeature(d, feature))}
+                            />
+                        )}
                     </main>
                 </>
             )}

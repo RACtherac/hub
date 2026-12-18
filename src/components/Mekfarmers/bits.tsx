@@ -67,6 +67,7 @@ export function StatBlock({ stats }: { stats: MekStats }) {
                 {stats.weapons.map((w) => (
                     <li key={w.slot}>
                         <strong>{w.part.name}</strong> · +{w.attack} to hit · {w.part.damage} · {w.part.range}
+                        {w.ammo ? <span className="mek-ammo-tag">Ammo {w.ammo}</span> : null}
                     </li>
                 ))}
             </ul>

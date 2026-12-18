@@ -460,6 +460,16 @@ function specialty(id: string, pen: Pen, bright: Pen, faint: Pen) {
                 bright.polyline([[x - 0.2, 3.45, -1.6], [x, 2.5, -1.75], [x + 0.2, 3.45, -1.6]]);
             }
             break;
+        case "backpack":
+            // A pack on the back: a crate, two fuel cells on its sides, and an ammo belt drum on top.
+            pen.segment([0, 4.3, -1.6], [0, 6.1, -1.6], chamfer(1.5, 1.1));
+            for (const x of [-0.95, 0.95]) {
+                pen.tube([x, 4.4, -1.6], [x, 5.8, -1.6], 0.22, 0.22, 8);
+                bright.ring([x, 5.1, -1.6], 0.23, "y", 8);
+            }
+            pen.tube([-0.5, 6.35, -1.6], [0.5, 6.35, -1.6], 0.28, 0.28, 10);
+            bright.polyline([[0.5, 6.2, -1.45], [0.8, 5.6, -1.1], [0.75, 5, -1]]);
+            break;
         case "shield":
             pen.tube([0, 5.6, -1.1], [0, 6.6, -1.1], 0.12, 0.12, 6);
             bright.ring([0, 6.7, -1.1], 0.3, "y", 10);
