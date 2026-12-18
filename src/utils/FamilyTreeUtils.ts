@@ -6,6 +6,7 @@ import type {
     FamilyTreeData,
     FamilyStatistics,
     GridPosition,
+    Job,
     RelationshipType,
 } from "../types/FamilyTreeTypes";
 
@@ -35,7 +36,11 @@ export function createPerson(): FamilyMember {
         birthDate: "",
         deathDate: "",
 
-        occupation: "",
+        birthPlace: "",
+        burialPlace: "",
+        causeOfDeath: "",
+
+        jobs: [],
         email: "",
         phone: "",
 
@@ -49,6 +54,9 @@ export function createPerson(): FamilyMember {
         exSpouses: [],
         siblings: [],
         cousins: [],
+        stepParents: [],
+        stepChildren: [],
+        stepSiblings: [],
 
         created: now,
         updated: now,
@@ -120,6 +128,9 @@ const RELATION_KEYS = [
     "exSpouses",
     "siblings",
     "cousins",
+    "stepParents",
+    "stepChildren",
+    "stepSiblings",
 ] as const;
 
 export function deletePerson(
@@ -420,6 +431,52 @@ export function getDerivedCousinIds(
 }
 
 // =====================================
+// Step family (worked out, never stored)
+// =====================================
+//
+// A step-parent is a parent's husband or wife who isn't your own parent.
+// Step-children are the other way round. Step-siblings are a step-parent's
+// children who share no parent with you (half-siblings share one, so they
+// stay ordinary siblings).
+
+export interface StepFamily {
+    stepParents: string[];
+    stepChildren: string[];
+    stepSiblings: string[];
+}
+
+export function getStepFamily(members: FamilyMember[], member: FamilyMember): StepFamily {
+    const byId = new Map(members.map((m) => [m.id, m]));
+    // Linked by hand, plus worked out from marriages.
+    const stepParents = new Set<string>(member.stepParents.filter((id) => byId.has(id)));
+    member.parents.forEach((parentId) => {
+        byId.get(parentId)?.spouses.forEach((spouseId) => {
+            if (spouseId !== member.id && !member.parents.includes(spouseId) && byId.has(spouseId)) stepParents.add(spouseId);
+        });
+    });
+
+    const stepChildren = new Set<string>(member.stepChildren.filter((id) => byId.has(id)));
+    member.spouses.forEach((spouseId) => {
+        byId.get(spouseId)?.children.forEach((childId) => {
+            const child = byId.get(childId);
+            if (child && childId !== member.id && !child.parents.includes(member.id)) stepChildren.add(childId);
+        });
+    });
+
+    const stepSiblings = new Set<string>(member.stepSiblings.filter((id) => byId.has(id)));
+    stepParents.forEach((stepParentId) => {
+        byId.get(stepParentId)?.children.forEach((childId) => {
+            const child = byId.get(childId);
+            if (!child || childId === member.id) return;
+            if (child.parents.some((p) => member.parents.includes(p))) return;
+            stepSiblings.add(childId);
+        });
+    });
+
+    return { stepParents: [...stepParents], stepChildren: [...stepChildren], stepSiblings: [...stepSiblings] };
+}
+
+// =====================================
 // One relationship per pair
 // =====================================
 
@@ -430,6 +487,9 @@ export const RELATIONSHIP_TYPES: { value: RelationshipType; label: string }[] = 
     { value: "ex-spouse", label: "Ex-spouse" },
     { value: "sibling", label: "Sibling" },
     { value: "cousin", label: "Cousin" },
+    { value: "step-parent", label: "Step-parent" },
+    { value: "step-child", label: "Step-child" },
+    { value: "step-sibling", label: "Step-sibling" },
 ];
 
 // How `other` is related to `member` ("parent" means other is member's
@@ -441,6 +501,9 @@ export function relationBetween(member: FamilyMember, otherId: string): Relation
     if (member.exSpouses.includes(otherId)) return "ex-spouse";
     if (member.siblings.includes(otherId)) return "sibling";
     if (member.cousins.includes(otherId)) return "cousin";
+    if (member.stepParents.includes(otherId)) return "step-parent";
+    if (member.stepChildren.includes(otherId)) return "step-child";
+    if (member.stepSiblings.includes(otherId)) return "step-sibling";
     return null;
 }
 
@@ -482,6 +545,25 @@ export function clearRelationsBetween(tree: FamilyTreeData, firstId: string, sec
     };
 }
 
+// Adds b to a's `keyA` list and a to b's `keyB` list, e.g. a step-parent and step-child.
+function linkBothWays(
+    tree: FamilyTreeData,
+    aId: string,
+    keyA: typeof RELATION_KEYS[number],
+    bId: string,
+    keyB: typeof RELATION_KEYS[number]
+): FamilyTreeData {
+    const now = new Date().toISOString();
+    return {
+        ...tree,
+        members: tree.members.map((member) =>
+            member.id === aId ? { ...member, [keyA]: unique([...member[keyA], bId]), updated: now }
+                : member.id === bId ? { ...member, [keyB]: unique([...member[keyB], aId]), updated: now }
+                    : member
+        ),
+    };
+}
+
 export type ConnectResult = { tree: FamilyTreeData; error?: string };
 
 // Links `targetId` to `memberId` as their `type` ("parent" makes the target
@@ -514,6 +596,13 @@ export function connectRelation(
         }
         return { tree: connectParentChild(cleared, parentId, childId) };
     }
+
+    if (type === "step-parent" || type === "step-child") {
+        const parentId = type === "step-parent" ? targetId : memberId;
+        const childId = type === "step-parent" ? memberId : targetId;
+        return { tree: linkBothWays(cleared, childId, "stepParents", parentId, "stepChildren") };
+    }
+    if (type === "step-sibling") return { tree: linkBothWays(cleared, memberId, "stepSiblings", targetId, "stepSiblings") };
 
     switch (type) {
         case "spouse": return { tree: connectSpouses(cleared, memberId, targetId) };
@@ -559,7 +648,8 @@ export interface FamilyBranch {
     // The first root's id, so it stays the same while people are added.
     id: string;
     label: string;
-    // The root couple, everyone descended from them, and their spouses.
+    // The root couple, everyone descended from them, their spouses, and
+    // brothers and sisters linked by hand who have no parents in the tree.
     memberIds: string[];
 }
 
@@ -581,6 +671,14 @@ export function getFamilyBranches(members: FamilyMember[]): FamilyBranch[] {
         const ids = new Set(roots.map((root) => root.id));
         roots.forEach((root) => getDescendantIds(members, root.id).forEach((id) => ids.add(id)));
         [...ids].forEach((id) => byId.get(id)?.spouses.forEach((spouseId) => ids.add(spouseId)));
+        // Siblings linked by hand belong here too, unless they have parents in
+        // the tree (then they belong to their parents' family). Their spouses come along.
+        [...ids].forEach((id) => byId.get(id)?.siblings.forEach((siblingId) => {
+            const sibling = byId.get(siblingId);
+            if (!sibling || sibling.parents.some((p) => byId.has(p))) return;
+            ids.add(sibling.id);
+            sibling.spouses.forEach((spouseId) => ids.add(spouseId));
+        }));
 
         const lastNames = [...new Set(roots.map((root) => root.lastName).filter(Boolean))];
         const label = roots.length > 1 && lastNames.length === 1
@@ -607,6 +705,60 @@ export function formatLifespan(member: FamilyMember): string {
     if (born) return `b. ${born}`;
     if (died) return `d. ${died}`;
     return "";
+}
+
+// =====================================
+// Jobs
+// =====================================
+
+export function createJob(fields: Partial<Job> = {}): Job {
+    return { id: generateId(), title: "", place: "", from: "", to: "", pinned: false, ...fields };
+}
+
+const asYear = (value: string) => (/^\d{3,4}$/.test(value.trim()) ? Number(value.trim()) : null);
+
+// How long a job lasted: "1950 – 1972 · 22 years", "since 2010 · 14 years", "until 1972", or "".
+// With no end year it runs to their death, or to this year if they're alive.
+export function jobSpan(job: Job, person: FamilyMember, thisYear = new Date().getFullYear()): string {
+    const from = asYear(job.from);
+    const to = asYear(job.to);
+    const died = asYear(yearOf(person.deathDate));
+    const years = (end: number) => {
+        const n = end - from!;
+        return n < 0 ? "" : n === 0 ? " · under a year" : ` · ${n} ${n === 1 ? "year" : "years"}`;
+    };
+    if (from !== null && to !== null) return `${from} – ${to}${years(to)}`;
+    if (from !== null) return died !== null ? `from ${from}${years(died)}` : `since ${from}${years(thisYear)}`;
+    if (to !== null) return `until ${to}`;
+    return "";
+}
+
+// Jobs in the order they were held; ones with no start year go last.
+export function sortedJobs(jobs: readonly Job[] = []): Job[] {
+    return [...jobs].sort((a, b) => (asYear(a.from) ?? Infinity) - (asYear(b.from) ?? Infinity));
+}
+
+// The pinned jobs' titles, oldest first, for the card.
+export function pinnedJobTitles(person: FamilyMember): string[] {
+    return sortedJobs(person.jobs).filter((job) => job.pinned && job.title.trim()).map((job) => job.title.trim());
+}
+
+function normalizeJobs(value: unknown, legacyOccupation: unknown): Job[] {
+    const jobs = (Array.isArray(value) ? value : [])
+        .filter((j): j is Record<string, unknown> => !!j && typeof j === "object")
+        .map((j) => createJob({
+            id: typeof j.id === "string" && j.id ? j.id : generateId(),
+            title: typeof j.title === "string" ? j.title : "",
+            place: typeof j.place === "string" ? j.place : "",
+            from: typeof j.from === "string" || typeof j.from === "number" ? String(j.from) : "",
+            to: typeof j.to === "string" || typeof j.to === "number" ? String(j.to) : "",
+            pinned: j.pinned === true,
+        }));
+    // Saves from before jobs had one occupation: it becomes a pinned job.
+    if (!jobs.length && typeof legacyOccupation === "string" && legacyOccupation.trim()) {
+        jobs.push(createJob({ title: legacyOccupation.trim(), pinned: true }));
+    }
+    return jobs;
 }
 
 // ISO dates compare as strings, so this works for "YYYY-MM-DD".
@@ -690,7 +842,7 @@ export function searchPeople(
     if (!search) return members;
 
     return members.filter((person) =>
-        [getFullName(person), person.occupation ?? "", yearOf(person.birthDate)]
+        [getFullName(person), ...(person.jobs ?? []).flatMap((job) => [job.title, job.place]), person.birthPlace ?? "", yearOf(person.birthDate)]
             .some((value) => value.toLowerCase().includes(search))
     );
 }
@@ -765,6 +917,9 @@ export function getBranchMembers(
             ...current.exSpouses,
             ...current.siblings,
             ...current.cousins,
+            ...current.stepParents,
+            ...current.stepChildren,
+            ...current.stepSiblings,
         ].forEach((relatedId) => {
             if (!ids.has(relatedId)) {
                 ids.add(relatedId);
@@ -985,6 +1140,9 @@ const MIRRORED_RELATIONS: [typeof RELATION_KEYS[number], typeof RELATION_KEYS[nu
     ["exSpouses", "exSpouses"],
     ["siblings", "siblings"],
     ["cousins", "cousins"],
+    ["stepParents", "stepChildren"],
+    ["stepChildren", "stepParents"],
+    ["stepSiblings", "stepSiblings"],
 ];
 
 // Only plain hex colours are accepted, since the value ends up in the SVG.
@@ -1020,6 +1178,11 @@ export function normalizeTree(raw: unknown): FamilyTreeData {
 
     members.forEach((member) => {
         if (!isLineColor(member.lineColor)) delete member.lineColor;
+        member.jobs = normalizeJobs(member.jobs, member.occupation);
+        delete member.occupation;
+        member.birthPlace = typeof member.birthPlace === "string" ? member.birthPlace : "";
+        member.burialPlace = typeof member.burialPlace === "string" ? member.burialPlace : "";
+        member.causeOfDeath = typeof member.causeOfDeath === "string" ? member.causeOfDeath : "";
 
         RELATION_KEYS.forEach((key) => {
             const ids = Array.isArray(member[key]) ? member[key] : [];

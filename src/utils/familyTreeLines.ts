@@ -1,6 +1,6 @@
 import type { FamilyMember } from "../types/FamilyTreeTypes";
 
-import { getDerivedCousinIds } from "./FamilyTreeUtils";
+import { getDerivedCousinIds, getStepFamily } from "./FamilyTreeUtils";
 
 // =====================================
 // Connection Lines
@@ -27,12 +27,25 @@ export interface CardBox {
     height: number;
 }
 
-export type ConnectionType = "parent" | "spouse" | "ex-spouse" | "sibling" | "cousin";
+export type ConnectionType = "parent" | "spouse" | "ex-spouse" | "sibling" | "cousin" | "step-parent" | "step-sibling";
 
 // "classic": straight lines and buses like a paper tree.
 // "curved": a smooth curve from the parents to each child, with an arrowhead,
 // like the cards on the DM Screen story board.
 export type LineStyle = "classic" | "curved";
+
+// When siblings get the yellow bracket above their cards:
+// "unlinked": only when the tree can't show them as siblings through shared parents;
+// "always": every group of brothers and sisters, joined left to right.
+export type SiblingLines = "unlinked" | "always";
+
+// Whether step-parents, step-children and step-siblings get their orange dashed lines.
+export type StepLines = "show" | "hide";
+
+// When cousins get their arch, the same two choices:
+// "unlinked": only cousins added by hand that the tree can't work out;
+// "always": every pair of families that are cousins, one arch between their nearest cards.
+export type CousinLines = SiblingLines;
 
 export interface ConnectionPath {
     id: string;
@@ -49,6 +62,13 @@ export interface ConnectionPath {
 const MARRIAGE_LINE_OFFSET = 40;
 const SIBLING_BRACKET_RISE = 14;
 const COUSIN_BRACKET_RISE = 26;
+// Above the sibling (14) and cousin (26) arcs, so the three can be told apart.
+const STEP_SIBLING_RISE = 38;
+// Step-parent lines cross over just below the step-parent's card, away from
+// the children's own lines in the middle of the gap.
+const STEP_DROP = 26;
+// Step lines run a little to the side of the shared lines so both can be followed.
+const STEP_OFFSET = 14;
 const BUS_STAGGER = 8;
 const COLOR_LANE_SPACING = 6;
 
@@ -143,10 +163,120 @@ function adjacentCouple(parents: CardBox[], allBoxes: CardBox[]): boolean {
     );
 }
 
+// Which group of brothers and sisters each person on screen is in (linked by
+// hand, or sharing a parent): person id to the group's id.
+function siblingGroups(visible: FamilyMember[]): Map<string, string> {
+    const root = new Map(visible.map(m => [m.id, m.id]));
+    const find = (id: string): string => {
+        const up = root.get(id)!;
+        if (up === id) return id;
+        const top = find(up);
+        root.set(id, top);
+        return top;
+    };
+    const join = (a: string, b: string) => {
+        if (root.has(a) && root.has(b)) root.set(find(a), find(b));
+    };
+    const childrenOf = new Map<string, string[]>();
+    visible.forEach(member => {
+        member.siblings.forEach(siblingId => join(member.id, siblingId));
+        member.parents.forEach(parentId => childrenOf.set(parentId, [...(childrenOf.get(parentId) ?? []), member.id]));
+    });
+    childrenOf.forEach(children => children.slice(1).forEach(id => join(children[0], id)));
+    return new Map(visible.map(m => [m.id, find(m.id)]));
+}
+
+// Every group of brothers and sisters on screen, as brackets between
+// neighbours from left to right, so a big family gets one tidy row of arcs
+// instead of an arc between every pair.
+function allSiblingBrackets(
+    visible: FamilyMember[],
+    boxes: Record<string, CardBox>,
+    bracket: (a: CardBox, b: CardBox, rise: number) => string
+): ConnectionPath[] {
+    const groupOf = siblingGroups(visible);
+    const groups = new Map<string, FamilyMember[]>();
+    visible.forEach(member => groups.set(groupOf.get(member.id)!, [...(groups.get(groupOf.get(member.id)!) ?? []), member]));
+    const lines: ConnectionPath[] = [];
+    groups.forEach(group => {
+        const row = [...group].sort((a, b) => boxes[a.id].left - boxes[b.id].left || boxes[a.id].top - boxes[b.id].top);
+        row.slice(1).forEach((member, i) => {
+            const before = row[i];
+            lines.push({ id: `${before.id}-sib-${member.id}`, d: bracket(boxes[before.id], boxes[member.id], SIBLING_BRACKET_RISE), type: "sibling" });
+        });
+    });
+    return lines;
+}
+
+// Every pair of families that are cousins, as one arch between their two
+// nearest cards. Cousins are children of a parent's brother or sister (linked
+// by hand or through shared grandparents), plus cousins added by hand.
+function allCousinBrackets(
+    members: FamilyMember[],
+    visible: FamilyMember[],
+    boxes: Record<string, CardBox>,
+    bracket: (a: CardBox, b: CardBox, rise: number) => string
+): ConnectionPath[] {
+    const byId = new Map(members.map(m => [m.id, m]));
+    const childrenOf = new Map<string, string[]>();
+    members.forEach(m => m.parents.forEach(p => childrenOf.set(p, [...(childrenOf.get(p) ?? []), m.id])));
+    const groupOf = siblingGroups(visible);
+
+    const cousinsOf = (member: FamilyMember): Set<string> => {
+        const found = new Set(member.cousins);
+        member.parents.forEach(parentId => {
+            const parent = byId.get(parentId);
+            if (!parent) return;
+            const auntsAndUncles = new Set(parent.siblings);
+            parent.parents.forEach(grandparentId => (childrenOf.get(grandparentId) ?? []).forEach(id => auntsAndUncles.add(id)));
+            auntsAndUncles.delete(parentId);
+            member.parents.forEach(id => auntsAndUncles.delete(id));
+            auntsAndUncles.forEach(id => (childrenOf.get(id) ?? []).forEach(cousinId => found.add(cousinId)));
+        });
+        found.delete(member.id);
+        return found;
+    };
+
+    const centre = (box: CardBox) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    const nearest = new Map<string, { a: string; b: string; distance: number }>();
+    visible.forEach(member => {
+        cousinsOf(member).forEach(cousinId => {
+            const own = groupOf.get(member.id)!;
+            const theirs = groupOf.get(cousinId);
+            if (!theirs || theirs === own) return;
+            const ca = centre(boxes[member.id]);
+            const cb = centre(boxes[cousinId]);
+            const distance = Math.hypot(ca.x - cb.x, ca.y - cb.y);
+            const key = own < theirs ? `${own}|${theirs}` : `${theirs}|${own}`;
+            const best = nearest.get(key);
+            if (!best || distance < best.distance) nearest.set(key, { a: member.id, b: cousinId, distance });
+        });
+    });
+
+    return [...nearest.values()].map(({ a, b }) => {
+        const [left, right] = boxes[a].left <= boxes[b].left ? [a, b] : [b, a];
+        return { id: `${left}-cousin-${right}`, d: bracket(boxes[left], boxes[right], COUSIN_BRACKET_RISE), type: "cousin" as const };
+    });
+}
+
+// A step-parent to each step-child: down from the step-parent, across just
+// below their card, and down to the child, beside the parents' own line.
+// Each step line gets its own lane (0, 1, 2…) so lines crossing at the same height stay apart.
+function stepParentPath(parent: CardBox, child: CardBox, curved: boolean, lane = 0): string {
+    const from: [number, number] = [centerX(parent) + STEP_OFFSET, bottom(parent)];
+    const to: [number, number] = [centerX(child) + STEP_OFFSET, child.top];
+    if (curved) return verticalCurve(from, to);
+    const crossY = Math.min(from[1] + STEP_DROP + (lane % 4) * 10, (from[1] + to[1]) / 2);
+    return path([from, [from[0], crossY], [to[0], crossY], to]);
+}
+
 export function buildConnectionPaths(
     members: FamilyMember[],
     boxes: Record<string, CardBox>,
-    style: LineStyle = "classic"
+    style: LineStyle = "classic",
+    siblingLines: SiblingLines = "unlinked",
+    cousinLines: CousinLines = "unlinked",
+    stepLines: StepLines = "show"
 ): ConnectionPath[] {
     const lines: ConnectionPath[] = [];
     const visible = members.filter(member => boxes[member.id]);
@@ -296,8 +426,24 @@ export function buildConnectionPaths(
     });
 
     // ---- Siblings and cousins -------------------------------------------
+    if (siblingLines === "always") lines.push(...allSiblingBrackets(visible, boxes, bracket));
+    if (cousinLines === "always") lines.push(...allCousinBrackets(members, visible, boxes, bracket));
+    if (stepLines === "show") {
+        let lane = 0;
+        visible.forEach(member => {
+            const step = getStepFamily(members, member);
+            step.stepParents.forEach(parentId => {
+                if (!boxes[parentId]) return;
+                lines.push({ id: `${parentId}-step-${member.id}`, d: stepParentPath(boxes[parentId], boxes[member.id], curved, lane++), type: "step-parent" });
+            });
+            step.stepSiblings.forEach(siblingId => {
+                if (member.id >= siblingId || !boxes[siblingId]) return;
+                lines.push({ id: `${member.id}-stepsib-${siblingId}`, d: bracket(boxes[member.id], boxes[siblingId], STEP_SIBLING_RISE), type: "step-sibling" });
+            });
+        });
+    }
     visible.forEach(member => {
-        member.siblings.forEach(siblingId => {
+        if (siblingLines === "unlinked") member.siblings.forEach(siblingId => {
             const sibling = members.find(m => m.id === siblingId);
             if (member.id >= siblingId || !sibling || !boxes[siblingId]) return;
 
@@ -312,6 +458,7 @@ export function buildConnectionPaths(
             });
         });
 
+        if (cousinLines === "always") return;
         const derivedCousins = member.cousins.length > 0 ? getDerivedCousinIds(members, member) : [];
         member.cousins.forEach(cousinId => {
             if (member.id >= cousinId || !boxes[cousinId] || derivedCousins.includes(cousinId)) return;

@@ -1,11 +1,15 @@
 import { useRef, useState } from "react";
 import { resizeImageToDataUrl } from "../../utils/imageResize";
-import type { FamilyMember, RelationshipType } from "../../types/FamilyTreeTypes";
+import type { FamilyMember, Job, RelationshipType } from "../../types/FamilyTreeTypes";
 import {
     RELATIONSHIP_TYPES,
+    createJob,
+    jobSpan,
+    sortedJobs,
     formatLifespan,
     getDerivedCousinIds,
     getFullName,
+    getStepFamily,
     hasImpossibleDates,
     relationBetween,
     sortPeople,
@@ -31,6 +35,89 @@ interface PersonEditorProps {
 }
 
 const relationLabel = (type: RelationshipType) => RELATIONSHIP_TYPES.find(t => t.value === type)?.label ?? type;
+
+// Everything someone worked as, oldest first, with how long each lasted.
+// Pinned jobs show on their card.
+function JobList({ person, onChange }: { person: FamilyMember; onChange: (jobs: Job[]) => void }) {
+    const jobs = person.jobs ?? [];
+    const update = (id: string, fields: Partial<Job>) => onChange(jobs.map(job => (job.id === id ? { ...job, ...fields } : job)));
+    const remove = (job: Job) => {
+        if (!window.confirm(`Remove ${job.title.trim() || "this job"} from ${getFullName(person) || "this person"}'s occupations?`)) return;
+        onChange(jobs.filter(j => j.id !== job.id));
+    };
+
+    return (
+        <>
+            {jobs.length === 0 && <p className="ft-muted">No jobs yet. Add each thing they worked as, and pin the ones to show on their card.</p>}
+            <ul className="ft-job-list">
+                {sortedJobs(jobs).map(job => {
+                    const span = jobSpan(job, person);
+                    return (
+                        <li key={job.id} className={job.pinned ? "ft-job pinned" : "ft-job"}>
+                            <div className="ft-job-head">
+                                <input
+                                    className="ft-input ft-job-title"
+                                    value={job.title}
+                                    placeholder="Job title"
+                                    aria-label="Job title"
+                                    onChange={e => update(job.id, { title: e.target.value })}
+                                />
+                                <button
+                                    type="button"
+                                    className={job.pinned ? "ft-small-button ft-pin active" : "ft-small-button ft-pin"}
+                                    aria-pressed={job.pinned}
+                                    title={job.pinned ? "Shown on the card: click to unpin" : "Show on the card"}
+                                    onClick={() => update(job.id, { pinned: !job.pinned })}
+                                >
+                                    {job.pinned ? "Pinned" : "Pin"}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="ft-icon-button ft-icon-button--danger"
+                                    aria-label={`Remove ${job.title || "job"}`}
+                                    title="Remove this job"
+                                    onClick={() => remove(job)}
+                                >
+                                    ×
+                                </button>
+                            </div>
+                            <input
+                                className="ft-input"
+                                value={job.place}
+                                placeholder="Where (optional)"
+                                aria-label="Where"
+                                onChange={e => update(job.id, { place: e.target.value })}
+                            />
+                            <div className="ft-job-years">
+                                <input
+                                    className="ft-input"
+                                    inputMode="numeric"
+                                    value={job.from}
+                                    placeholder="From (year)"
+                                    aria-label="From year"
+                                    onChange={e => update(job.id, { from: e.target.value.replace(/[^\d]/g, "").slice(0, 4) })}
+                                />
+                                <span aria-hidden="true">–</span>
+                                <input
+                                    className="ft-input"
+                                    inputMode="numeric"
+                                    value={job.to}
+                                    placeholder="To (year)"
+                                    aria-label="To year"
+                                    onChange={e => update(job.id, { to: e.target.value.replace(/[^\d]/g, "").slice(0, 4) })}
+                                />
+                            </div>
+                            {span && <span className="ft-muted ft-job-span">{span}</span>}
+                        </li>
+                    );
+                })}
+            </ul>
+            <button type="button" className="ft-small-button" onClick={() => onChange([...jobs, createJob({ pinned: jobs.length === 0 })])}>
+                + Add job
+            </button>
+        </>
+    );
+}
 
 export default function PersonEditor(props: PersonEditorProps) {
     const { person, members } = props;
@@ -87,6 +174,18 @@ export default function PersonEditor(props: PersonEditorProps) {
         .filter(id => !person.cousins.includes(id))
         .map(id => byId.get(id))
         .filter((m): m is FamilyMember => !!m);
+
+    // Step family, worked out from marriages: a parent's spouse, a spouse's children, and their children.
+    const step = getStepFamily(members, person);
+    const stepFamily = [
+        ...step.stepParents.map(id => ({ id, label: "Step-parent" })),
+        ...step.stepChildren.map(id => ({ id, label: "Step-child" })),
+        ...step.stepSiblings.map(id => ({ id, label: "Step-sibling" })),
+    ].flatMap(({ id, label }) => {
+        const other = byId.get(id);
+        // Ones linked by hand are already in the list above, with their own type picker.
+        return other && !relationBetween(person, id) ? [{ other, label }] : [];
+    });
 
     const connect = () => {
         if (!newTarget) return;
@@ -199,29 +298,50 @@ export default function PersonEditor(props: PersonEditorProps) {
                             <option value="other">Other / unknown</option>
                         </select>
                     </label>
+                </details>
+
+                <details className="ft-section" open>
+                    <summary>Birth & death</summary>
                     <div className="ft-field-row">
                         <label className="ft-field">
                             <span>Born</span>
                             <input className="ft-input" type="date" value={person.birthDate || ""} onChange={e => props.onChange("birthDate", e.target.value)} />
                         </label>
                         <label className="ft-field">
+                            <span>Where born</span>
+                            <input className="ft-input" value={person.birthPlace || ""} placeholder="Town, country" onChange={e => props.onChange("birthPlace", e.target.value)} />
+                        </label>
+                    </div>
+                    <div className="ft-field-row">
+                        <label className="ft-field">
                             <span>Died</span>
                             <input className="ft-input" type="date" value={person.deathDate || ""} onChange={e => props.onChange("deathDate", e.target.value)} />
                         </label>
+                        <label className="ft-field">
+                            <span>Cause of death</span>
+                            <input className="ft-input" value={person.causeOfDeath || ""} onChange={e => props.onChange("causeOfDeath", e.target.value)} />
+                        </label>
                     </div>
-                    {hasImpossibleDates(person) && <p className="ft-error">The death date is before the birth date.</p>}
                     <label className="ft-field">
-                        <span>Occupation</span>
-                        <input className="ft-input" value={person.occupation || ""} onChange={e => props.onChange("occupation", e.target.value)} />
+                        <span>Where buried</span>
+                        <input className="ft-input" value={person.burialPlace || ""} placeholder="Churchyard, town" onChange={e => props.onChange("burialPlace", e.target.value)} />
                     </label>
+                    {hasImpossibleDates(person) && <p className="ft-error">The death date is before the birth date.</p>}
                 </details>
 
                 <details className="ft-section" open>
                     <summary>
-                        Relationships <span className="ft-count">{linked.length + derivedCousins.length}</span>
+                        Occupations <span className="ft-count">{(person.jobs ?? []).length}</span>
+                    </summary>
+                    <JobList person={person} onChange={jobs => props.onChange("jobs", jobs)} />
+                </details>
+
+                <details className="ft-section" open>
+                    <summary>
+                        Relationships <span className="ft-count">{linked.length + derivedCousins.length + stepFamily.length}</span>
                     </summary>
 
-                    {linked.length === 0 && derivedCousins.length === 0 && (
+                    {linked.length === 0 && derivedCousins.length === 0 && stepFamily.length === 0 && (
                         <p className="ft-muted">No relationships yet. Link someone below, or use “Add relative”.</p>
                     )}
 
@@ -256,6 +376,14 @@ export default function PersonEditor(props: PersonEditorProps) {
                                     {getFullName(other) || "Unnamed"}
                                 </button>
                                 <span className="ft-muted" title="Worked out from the parent and sibling links">Cousin (via parents)</span>
+                            </li>
+                        ))}
+                        {stepFamily.map(({ other, label }) => (
+                            <li key={`step-${other.id}`} className="ft-relation ft-relation--step ft-relation--derived">
+                                <button type="button" className="ft-link-button" onClick={() => props.onSelect(other.id)}>
+                                    {getFullName(other) || "Unnamed"}
+                                </button>
+                                <span className="ft-muted" title="Worked out from marriages: change the parent or spouse links to change it">{label} (via marriage)</span>
                             </li>
                         ))}
                     </ul>

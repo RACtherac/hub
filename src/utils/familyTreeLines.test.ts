@@ -217,3 +217,104 @@ test("curved: a coloured child's curve keeps its colour", () => {
     assert.equal(coloured.length, 1);
     assert.ok(coloured[0].id.endsWith(kid2.id));
 });
+
+test("sibling lines: only for siblings the parents can't connect, unless set to always", () => {
+    const mum = person("Mum");
+    const dad = person("Dad");
+    const kids = ["A", "B", "C"].map(person);
+    const loner = person("Loner");
+    let tree: FamilyTreeData = { members: [mum, dad, ...kids, loner], folders: [] };
+    tree = connectSpouses(tree, mum.id, dad.id);
+    kids.forEach((kid) => {
+        tree = connectParentChild(tree, mum.id, kid.id);
+        tree = connectParentChild(tree, dad.id, kid.id);
+    });
+    // Loner is A's sibling by hand, with no parents in the tree.
+    tree = connectSiblings(tree, kids[0].id, loner.id);
+    const [m, d, a, b, c, l] = tree.members;
+    const boxes = { [m.id]: box(1, 0), [d.id]: box(2, 0), [a.id]: box(0, 1), [b.id]: box(1, 1), [c.id]: box(2, 1), [l.id]: box(3, 1) };
+    const siblingLines = (mode?: "unlinked" | "always") => buildConnectionPaths(tree.members, boxes, "classic", mode).filter((p) => p.type === "sibling");
+
+    // Default: only A and Loner, who share no parent in the tree.
+    assert.equal(siblingLines().length, 1);
+    assert.equal(siblingLines("unlinked").length, 1);
+    // Always: one group (A, B, C and Loner), joined neighbour to neighbour left to right.
+    const always = siblingLines("always");
+    assert.equal(always.length, 3);
+    assert.deepEqual(always.map((p) => p.id), [`${a.id}-sib-${b.id}`, `${b.id}-sib-${c.id}`, `${c.id}-sib-${l.id}`]);
+});
+
+test("always-on sibling lines leave only children and people without brothers or sisters alone", () => {
+    const only = person("Only");
+    const parent = person("Parent");
+    let tree: FamilyTreeData = { members: [parent, only], folders: [] };
+    tree = connectParentChild(tree, parent.id, only.id);
+    const [p, o] = tree.members;
+    const lines = buildConnectionPaths(tree.members, { [p.id]: box(0, 0), [o.id]: box(0, 1) }, "curved", "always");
+    assert.equal(lines.filter((l) => l.type === "sibling").length, 0);
+});
+
+test("cousin lines: by default only hand-added cousins the tree can't work out; always gives one line per pair of cousin families", () => {
+    // Grandparents with two children; each child has two kids. The two sets of kids are cousins
+    // through the shared grandparents (no aunts or uncles linked by hand).
+    const gran = person("Gran");
+    const grandpa = person("Grandpa");
+    const ann = person("Ann");
+    const bob = person("Bob");
+    const kidsA = ["A1", "A2"].map(person);
+    const kidsB = ["B1", "B2"].map(person);
+    let tree: FamilyTreeData = { members: [gran, grandpa, ann, bob, ...kidsA, ...kidsB], folders: [] };
+    tree = connectSpouses(tree, gran.id, grandpa.id);
+    [ann, bob].forEach((child) => {
+        tree = connectParentChild(tree, gran.id, child.id);
+        tree = connectParentChild(tree, grandpa.id, child.id);
+    });
+    kidsA.forEach((kid) => (tree = connectParentChild(tree, ann.id, kid.id)));
+    kidsB.forEach((kid) => (tree = connectParentChild(tree, bob.id, kid.id)));
+    const ids = tree.members.map((m) => m.id);
+    const boxes: Record<string, CardBox> = {
+        [ids[0]]: box(1, 0), [ids[1]]: box(2, 0), [ids[2]]: box(0, 1), [ids[3]]: box(3, 1),
+        [ids[4]]: box(0, 2), [ids[5]]: box(1, 2), [ids[6]]: box(2, 2), [ids[7]]: box(3, 2),
+    };
+    const cousins = (mode?: "unlinked" | "always") => buildConnectionPaths(tree.members, boxes, "classic", "unlinked", mode).filter((p) => p.type === "cousin");
+
+    assert.equal(cousins().length, 0);
+    const always = cousins("always");
+    // A1/A2 and B1/B2 are one pair of families: one arch, between the nearest cards (A2 and B1).
+    assert.equal(always.length, 1);
+    assert.equal(always[0].id, `${ids[5]}-cousin-${ids[6]}`);
+});
+
+test("always-on cousin lines include cousins added by hand, and never join siblings", () => {
+    const a = person("A");
+    const b = person("B");
+    const c = person("C");
+    let tree: FamilyTreeData = { members: [a, b, c], folders: [] };
+    tree = connectSiblings(tree, a.id, b.id);
+    tree = connectCousins(tree, a.id, c.id);
+    tree = connectCousins(tree, b.id, c.id);
+    const [x, y, z] = tree.members;
+    const lines = buildConnectionPaths(tree.members, { [x.id]: box(0, 0), [y.id]: box(1, 0), [z.id]: box(3, 0) }, "curved", "unlinked", "always");
+    // A and B are one family, C another: one cousin arch, from B (nearest) to C.
+    assert.deepEqual(lines.filter((l) => l.type === "cousin").map((l) => l.id), [`${y.id}-cousin-${z.id}`]);
+});
+
+test("step lines: a step-parent to each step-child, and step-siblings, unless hidden", () => {
+    const mum = person("Mum");
+    const kid = person("Kid");
+    const stepdad = person("Stepdad");
+    const stepkid = person("Stepkid");
+    let tree: FamilyTreeData = { members: [mum, kid, stepdad, stepkid], folders: [] };
+    tree = connectSpouses(tree, mum.id, stepdad.id);
+    tree = connectParentChild(tree, mum.id, kid.id);
+    tree = connectParentChild(tree, stepdad.id, stepkid.id);
+    const [m, k, s, sk] = tree.members;
+    const boxes = { [m.id]: box(0, 0), [s.id]: box(1, 0), [k.id]: box(0, 1), [sk.id]: box(1, 1) };
+    const step = (mode?: "show" | "hide") => buildConnectionPaths(tree.members, boxes, "classic", "unlinked", "unlinked", mode).filter((p) => p.type.startsWith("step"));
+
+    const shown = step();
+    // Stepdad to Kid, Mum to Stepkid, and Kid with Stepkid.
+    assert.deepEqual(shown.map((p) => p.type).sort(), ["step-parent", "step-parent", "step-sibling"]);
+    assert.ok(shown.every((p) => isOrthogonal(p.d)));
+    assert.equal(step("hide").length, 0);
+});

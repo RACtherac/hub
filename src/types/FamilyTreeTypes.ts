@@ -10,7 +10,10 @@ export type RelationshipType =
     | "spouse"
     | "ex-spouse"
     | "sibling"
-    | "cousin";
+    | "cousin"
+    | "step-parent"
+    | "step-child"
+    | "step-sibling";
 
 export interface FamilyMember {
     id: string;
@@ -22,8 +25,15 @@ export interface FamilyMember {
 
     birthDate?: string;
     deathDate?: string;
+    // Where they were born and buried, and what they died of.
+    birthPlace?: string;
+    burialPlace?: string;
+    causeOfDeath?: string;
 
+    // Only read from older saves: it becomes the first, pinned job.
     occupation?: string;
+    // Everything they worked as; pinned jobs show on their card.
+    jobs?: Job[];
     email?: string;
     phone?: string;
 
@@ -41,9 +51,25 @@ export interface FamilyMember {
     siblings: string[];
     // Cousins added by hand. Cousins through linked parents are derived, not stored.
     cousins: string[];
+    // Step family linked by hand, for when it can't be worked out from marriages.
+    stepParents: string[];
+    stepChildren: string[];
+    stepSiblings: string[];
 
     created: string;
     updated: string;
+}
+
+export interface Job {
+    id: string;
+    title: string;
+    // Where they worked, e.g. "Volvo, Gothenburg". Optional.
+    place: string;
+    // Years as typed, e.g. "1950". An empty "to" means they still do it (or it isn't known).
+    from: string;
+    to: string;
+    // Shown on the family card.
+    pinned: boolean;
 }
 
 export interface FamilyFolder {

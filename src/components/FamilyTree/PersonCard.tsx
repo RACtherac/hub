@@ -1,5 +1,5 @@
 import type { FamilyMember } from "../../types/FamilyTreeTypes";
-import { formatLifespan, getFullName } from "../../utils/FamilyTreeUtils";
+import { formatLifespan, getFullName, pinnedJobTitles } from "../../utils/FamilyTreeUtils";
 
 interface PersonCardProps {
     person: FamilyMember;
@@ -14,6 +14,7 @@ export default function PersonCard({ person, selected, dimmed }: PersonCardProps
     const name = getFullName(person) || "Unnamed";
     const deceased = !!person.deathDate;
     const lifespan = formatLifespan(person);
+    const jobs = pinnedJobTitles(person);
     const classes = ["ft-card", `ft-card--${person.gender}`, deceased && "deceased", selected && "selected", dimmed && "dimmed"]
         .filter(Boolean)
         .join(" ");
@@ -36,7 +37,7 @@ export default function PersonCard({ person, selected, dimmed }: PersonCardProps
                     {lifespan}
                     {deceased && <span className="ft-deceased-mark" aria-label="deceased">†</span>}
                 </span>
-                {person.occupation && <span className="ft-info-occupation">{person.occupation}</span>}
+                {jobs.map((job, i) => <span key={i} className="ft-info-occupation">{job}</span>)}
             </div>
         </div>
     );

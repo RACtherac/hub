@@ -1,4 +1,4 @@
-import type { LineStyle } from "../../utils/familyTreeLines";
+import type { CousinLines, LineStyle, SiblingLines, StepLines } from "../../utils/familyTreeLines";
 import type { FamilyStatistics } from "../../types/FamilyTreeTypes";
 import Menu from "./Menu";
 
@@ -11,6 +11,7 @@ interface ToolbarProps {
     onSnapToGrid: (on: boolean) => void;
     onAddPerson: () => void;
     onExport: () => void;
+    onExportPicture: () => void;
     onImport: () => void;
     onAutoArrange: () => void;
     onZoomIn: () => void;
@@ -19,6 +20,12 @@ interface ToolbarProps {
     onFit: () => void;
     onCenter: () => void;
     onLineStyle: (style: LineStyle) => void;
+    siblingLines: SiblingLines;
+    onSiblingLines: (mode: SiblingLines) => void;
+    cousinLines: CousinLines;
+    onCousinLines: (mode: CousinLines) => void;
+    stepLines: StepLines;
+    onStepLines: (mode: StepLines) => void;
 }
 
 export default function Toolbar(props: ToolbarProps) {
@@ -33,6 +40,7 @@ export default function Toolbar(props: ToolbarProps) {
             <Menu
                 label="File ▾"
                 entries={[
+                    { label: "Print or save as picture…", icon: "⎙", hint: "PNG or PDF", onSelect: props.onExportPicture },
                     { label: "Export as JSON", icon: "↓", onSelect: props.onExport },
                     { label: "Import JSON…", icon: "↑", hint: "Replaces this tree", onSelect: props.onImport },
                 ]}
@@ -48,6 +56,18 @@ export default function Toolbar(props: ToolbarProps) {
                     { heading: "Lines" },
                     { label: "Curved", onSelect: () => props.onLineStyle("curved"), checked: lineStyle === "curved" },
                     { label: "Classic (straight)", onSelect: () => props.onLineStyle("classic"), checked: lineStyle === "classic" },
+                    { divider: true },
+                    { heading: "Sibling lines (yellow)" },
+                    { label: "Only when parents don't connect them", onSelect: () => props.onSiblingLines("unlinked"), checked: props.siblingLines === "unlinked" },
+                    { label: "Always", hint: "Every brother and sister", onSelect: () => props.onSiblingLines("always"), checked: props.siblingLines === "always" },
+                    { divider: true },
+                    { heading: "Cousin lines" },
+                    { label: "Only when parents don't connect them", onSelect: () => props.onCousinLines("unlinked"), checked: props.cousinLines === "unlinked" },
+                    { label: "Always", hint: "One line per pair of cousin families", onSelect: () => props.onCousinLines("always"), checked: props.cousinLines === "always" },
+                    { divider: true },
+                    { heading: "Step-family lines (orange)" },
+                    { label: "Show", hint: "Step-parents, -children and -siblings", onSelect: () => props.onStepLines("show"), checked: props.stepLines === "show" },
+                    { label: "Hide", onSelect: () => props.onStepLines("hide"), checked: props.stepLines === "hide" },
                     { divider: true },
                     { heading: "Moving cards" },
                     { label: "Free placement", hint: "Lines up with nearby cards", onSelect: () => props.onSnapToGrid(false), checked: !snapToGrid },

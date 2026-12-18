@@ -67,7 +67,7 @@ export default function Menu({ label, entries, buttonClassName = "", align = "le
 
                         return (
                             <button
-                                key={entry.label}
+                                key={`${index}-${entry.label}`}
                                 type="button"
                                 role="menuitem"
                                 className={`ft-menu-item ${entry.danger ? "danger" : ""}`.trim()}

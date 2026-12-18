@@ -28,11 +28,12 @@ import {
     searchPeople,
     updatePerson,
 } from "../utils/FamilyTreeUtils";
-import { buildConnectionPaths, type CardBox, type ConnectionPath, type LineStyle } from "../utils/familyTreeLines";
+import { buildConnectionPaths, type CardBox, type ConnectionPath, type CousinLines, type LineStyle, type SiblingLines, type StepLines } from "../utils/familyTreeLines";
 import Toolbar from "../components/FamilyTree/Toolbar";
 import Sidebar from "../components/FamilyTree/Sidebar";
 import PersonCard from "../components/FamilyTree/PersonCard";
 import PersonEditor from "../components/FamilyTree/PersonEditor";
+import ExportPictureDialog from "../components/FamilyTree/ExportPictureDialog";
 
 const CARD_WIDTH = 180;
 const CARD_HEIGHT = 150;
@@ -53,6 +54,18 @@ const NUDGE_FAR = 24;
 
 // The line style and snapping are per-browser preferences, kept apart from the tree data.
 const LINE_STYLE_KEY = "family-tree-line-style";
+const SIBLING_LINES_KEY = "family-tree-sibling-lines";
+const COUSIN_LINES_KEY = "family-tree-cousin-lines";
+const STEP_LINES_KEY = "family-tree-step-lines";
+
+function loadStepLines(): StepLines {
+    try {
+        return localStorage.getItem(STEP_LINES_KEY) === "hide" ? "hide" : "show";
+    }
+    catch {
+        return "show";
+    }
+}
 const SNAP_KEY = "family-tree-snap";
 
 type Point = { x: number; y: number };
@@ -81,6 +94,16 @@ function loadLineStyle(): LineStyle {
     }
     catch {
         return "curved";
+    }
+}
+
+// "always" or "unlinked" from storage, for the sibling and cousin line settings.
+function loadLineMode(key: string): SiblingLines {
+    try {
+        return localStorage.getItem(key) === "always" ? "always" : "unlinked";
+    }
+    catch {
+        return "unlinked";
     }
 }
 
@@ -134,6 +157,9 @@ const FamilyTree: React.FC = () => {
     // The sidebar group under a dragged card.
     const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null);
     const [lineStyle, setLineStyle] = useState<LineStyle>(loadLineStyle);
+    const [siblingLines, setSiblingLines] = useState<SiblingLines>(() => loadLineMode(SIBLING_LINES_KEY));
+    const [cousinLines, setCousinLines] = useState<CousinLines>(() => loadLineMode(COUSIN_LINES_KEY));
+    const [stepLines, setStepLines] = useState<StepLines>(loadStepLines);
     const [connections, setConnections] = useState<ConnectionPath[]>([]);
     // Bumped when a rendered card changes size, so the lines are re-routed.
     const [cardSizeVersion, setCardSizeVersion] = useState(0);
@@ -150,6 +176,7 @@ const FamilyTree: React.FC = () => {
     const selected = tree.members.find(member => member.id === selectedId) ?? null;
     const pickedIds = useMemo(() => (selectedId ? [selectedId, ...extraIds] : extraIds), [selectedId, extraIds]);
     const pickedSet = useMemo(() => new Set(pickedIds), [pickedIds]);
+    const [pictureOpen, setPictureOpen] = useState(false);
     const stats = useMemo(() => getStatistics(tree.members), [tree.members]);
     const branches = useMemo(() => getFamilyBranches(tree.members), [tree.members]);
     const displayedMembers = useMemo(() => searchPeople(tree.members, search), [tree.members, search]);
@@ -185,6 +212,17 @@ const FamilyTree: React.FC = () => {
             // Storage can be unavailable (private mode); the choice just isn't remembered.
         }
     }, [lineStyle]);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(SIBLING_LINES_KEY, siblingLines);
+            localStorage.setItem(COUSIN_LINES_KEY, cousinLines);
+            localStorage.setItem(STEP_LINES_KEY, stepLines);
+        }
+        catch {
+            // Storage can be unavailable (private mode); the choice just isn't remembered.
+        }
+    }, [siblingLines, cousinLines, stepLines]);
 
     useEffect(() => {
         try {
@@ -226,8 +264,8 @@ const FamilyTree: React.FC = () => {
 
         // Set from the measured card sizes, which only exist after layout.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setConnections(buildConnectionPaths(tree.members, boxes, lineStyle));
-    }, [tree, memberPositions, displayedMembers, lineStyle, cardSizeVersion]);
+        setConnections(buildConnectionPaths(tree.members, boxes, lineStyle, siblingLines, cousinLines, stepLines));
+    }, [tree, memberPositions, displayedMembers, lineStyle, siblingLines, cousinLines, stepLines, cardSizeVersion]);
 
     // Cards change size without the tree changing (photos and fonts loading,
     // style changes), so re-route the lines whenever a card is resized.
@@ -650,6 +688,7 @@ const FamilyTree: React.FC = () => {
     // photo is refused with a message, instead of the whole tree silently not saving.
     const handlePhoto = (image: string | undefined) => {
         if (!selected) return;
+        if (!image && selected.image && !window.confirm(`Remove ${getFullName(selected) || "this person"}'s photo? It can't be undone, so keep a copy if you want it.`)) return;
         const next = updatePerson(tree, { ...selected, image });
         if (image && !saveTree({ ...next, positions: memberPositions })) {
             setToast({ text: "There's no room left in this browser's storage for that photo. Try a smaller one, or remove other photos.", error: true });
@@ -669,6 +708,8 @@ const FamilyTree: React.FC = () => {
 
     const handleDisconnect = (targetId: string) => {
         if (!selected) return;
+        const other = tree.members.find(m => m.id === targetId);
+        if (!window.confirm(`Remove the link between ${getFullName(selected) || "this person"} and ${(other && getFullName(other)) || "this person"}? Both people stay in the tree.`)) return;
         setTree(clearRelationsBetween(tree, selected.id, targetId));
     };
 
@@ -808,6 +849,7 @@ const FamilyTree: React.FC = () => {
                 onSnapToGrid={setSnapToGrid}
                 onAddPerson={handleAddPerson}
                 onExport={handleExport}
+                onExportPicture={() => setPictureOpen(true)}
                 onImport={() => importRef.current?.click()}
                 onAutoArrange={handleAutoArrange}
                 onZoomIn={() => zoomTo(zoom * ZOOM_STEP)}
@@ -816,8 +858,27 @@ const FamilyTree: React.FC = () => {
                 onFit={() => fitToView()}
                 onCenter={() => centerOn(selectedId)}
                 onLineStyle={setLineStyle}
+                siblingLines={siblingLines}
+                onSiblingLines={setSiblingLines}
+                cousinLines={cousinLines}
+                onCousinLines={setCousinLines}
+                stepLines={stepLines}
+                onStepLines={setStepLines}
             />
             <input ref={importRef} hidden type="file" accept=".json,application/json" onChange={handleImportFile} />
+            {pictureOpen && (
+                <ExportPictureDialog
+                    tree={tree}
+                    positions={memberPositions}
+                    lineStyle={lineStyle}
+                    siblingLines={siblingLines}
+                    cousinLines={cousinLines}
+                    stepLines={stepLines}
+                    pickedIds={pickedIds}
+                    onClose={() => setPictureOpen(false)}
+                    onError={text => setToast({ text, error: true })}
+                />
+            )}
 
             <div className="ft-layout">
                 <Sidebar

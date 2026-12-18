@@ -6,7 +6,15 @@ import assert from "node:assert/strict";
 import {
     addRelative,
     alignToNeighbours,
+    connectExSpouses,
+
     connectParentChild,
+
+    clearRelationsBetween,
+    createJob,
+    jobSpan,
+    normalizeTree,
+    pinnedJobTitles,
     connectRelation,
     formatLifespan,
     getFamilyBranches,
@@ -25,6 +33,8 @@ import {
     getDerivedCousinIds,
     getFolderMembers,
     getStatistics,
+
+    getStepFamily,
     importJSON,
     saveFolder,
 } from "./FamilyTreeUtils";
@@ -340,9 +350,9 @@ test("nearestFreeCell never drops a card onto another one", () => {
     assert.deepEqual(nearestFreeCell(positions, { x: -3, y: -1 }, "c"), { x: 0, y: 1 });
 });
 
-test("searchPeople ignores surrounding spaces and matches occupation", () => {
+test("searchPeople ignores surrounding spaces and matches any job", () => {
     const { tree } = cousinTree();
-    tree.members[0].occupation = "Blacksmith";
+    tree.members[0].jobs = [createJob({ title: "Farmhand" }), createJob({ title: "Blacksmith" })];
 
     assert.equal(searchPeople(tree.members, "  g1 ").length, 1);
     assert.equal(searchPeople(tree.members, "smith").length, 1);
@@ -364,4 +374,163 @@ test("alignToNeighbours lines a dragged card up with the nearest row and column"
 
     assert.deepEqual(alignToNeighbours({ x: 245, y: 8 }, others, 10), { x: 240, y: 5, guideX: 240, guideY: 5 });
     assert.deepEqual(alignToNeighbours({ x: 100, y: 100 }, others, 10), { x: 100, y: 100, guideX: undefined, guideY: undefined });
+});
+
+test("a family includes siblings linked by hand who have no parents in the tree", () => {
+    const { tree, g1 } = cousinTree();
+    // G1 (a founder) has a brother and a sister added by hand, with no parents in the tree.
+    const brother = person("Brother");
+    const sister = person("Sister");
+    const sistersHusband = person("Husband");
+    let next: FamilyTreeData = { ...tree, members: [...tree.members, brother, sister, sistersHusband] };
+    next = connectSiblings(next, g1.id, brother.id);
+    next = connectSiblings(next, g1.id, sister.id);
+    next = connectSpouses(next, sister.id, sistersHusband.id);
+
+    const [branch] = getFamilyBranches(next.members);
+    assert.ok(branch.memberIds.includes(brother.id));
+    assert.ok(branch.memberIds.includes(sister.id));
+    assert.ok(branch.memberIds.includes(sistersHusband.id));
+});
+
+test("a hand-linked sibling with parents in the tree stays in their parents' family", () => {
+    const { tree, a1 } = cousinTree();
+    // An outsider family: a couple with a son, who is linked as A1's sibling by hand.
+    const mum = person("Mum");
+    const dad = person("Dad");
+    const son = person("Son");
+    let next: FamilyTreeData = { ...tree, members: [...tree.members, mum, dad, son] };
+    next = connectSpouses(next, mum.id, dad.id);
+    next = connectParentChild(next, mum.id, son.id);
+    next = connectParentChild(next, dad.id, son.id);
+    next = connectSiblings(next, a1.id, son.id);
+
+    const branches = getFamilyBranches(next.members);
+    const own = branches.find((b) => b.memberIds.includes(a1.id))!;
+    const theirs = branches.find((b) => b.memberIds.includes(mum.id))!;
+    assert.ok(!own.memberIds.includes(son.id));
+    assert.ok(theirs.memberIds.includes(son.id));
+});
+
+test("a job's span counts the years, to their death or this year when there's no end", () => {
+    const p = person("P");
+    assert.equal(jobSpan(createJob({ from: "1950", to: "1972" }), p, 2026), "1950 – 1972 · 22 years");
+    assert.equal(jobSpan(createJob({ from: "1950", to: "1951" }), p, 2026), "1950 – 1951 · 1 year");
+    assert.equal(jobSpan(createJob({ from: "1950", to: "1950" }), p, 2026), "1950 – 1950 · under a year");
+    assert.equal(jobSpan(createJob({ from: "2010" }), p, 2026), "since 2010 · 16 years");
+    assert.equal(jobSpan(createJob({ to: "1972" }), p, 2026), "until 1972");
+    assert.equal(jobSpan(createJob({}), p, 2026), "");
+    p.deathDate = "1990-05-01";
+    assert.equal(jobSpan(createJob({ from: "1960" }), p, 2026), "from 1960 · 30 years");
+    // Typed the wrong way round: no negative years.
+    assert.equal(jobSpan(createJob({ from: "1980", to: "1970" }), p, 2026), "1980 – 1970");
+});
+
+test("only pinned jobs with a title show on the card, oldest first", () => {
+    const p = person("P");
+    p.jobs = [
+        createJob({ title: "Teacher", from: "1990", pinned: true }),
+        createJob({ title: "Farmhand", from: "1970", pinned: true }),
+        createJob({ title: "Sailor", from: "1980" }),
+        createJob({ title: "  ", pinned: true }),
+    ];
+    assert.deepEqual(pinnedJobTitles(p), ["Farmhand", "Teacher"]);
+});
+
+test("old saves: the single occupation becomes a pinned job, and the new fields load safely", () => {
+    const tree = normalizeTree({
+        members: [
+            { id: "a", firstName: "A", occupation: "Miller", birthPlace: "Ystad", causeOfDeath: 5 },
+            { id: "b", firstName: "B", occupation: "Miller", jobs: [{ title: "Baker", from: 1901, pinned: true }, "junk"] },
+        ],
+    });
+    const [a, b] = tree.members;
+    assert.deepEqual(a.jobs!.map((j) => [j.title, j.pinned]), [["Miller", true]]);
+    assert.equal(a.occupation, undefined);
+    assert.equal(a.birthPlace, "Ystad");
+    assert.equal(a.causeOfDeath, "");
+    assert.equal(a.burialPlace, "");
+    // Someone who already has jobs keeps them; the old field isn't added again.
+    assert.deepEqual(b.jobs!.map((j) => [j.title, j.from, j.pinned]), [["Baker", "1901", true]]);
+});
+
+test("step family is worked out from marriages: step-parents, step-children and step-siblings", () => {
+    // Mum and Dad had Kid. Mum is now married to Stepdad, who has Stepkid from before.
+    // Mum and Stepdad also had Half, who shares Mum with Kid.
+    const mum = person("Mum");
+    const dad = person("Dad");
+    const kid = person("Kid");
+    const stepdad = person("Stepdad");
+    const stepkid = person("Stepkid");
+    const half = person("Half");
+    let tree: FamilyTreeData = { members: [mum, dad, kid, stepdad, stepkid, half], folders: [] };
+    tree = connectExSpouses(tree, mum.id, dad.id);
+    tree = connectSpouses(tree, mum.id, stepdad.id);
+    tree = connectParentChild(tree, mum.id, kid.id);
+    tree = connectParentChild(tree, dad.id, kid.id);
+    tree = connectParentChild(tree, stepdad.id, stepkid.id);
+    tree = connectParentChild(tree, mum.id, half.id);
+    tree = connectParentChild(tree, stepdad.id, half.id);
+    const get = (m: { id: string }) => tree.members.find((x) => x.id === m.id)!;
+
+    const kidSteps = getStepFamily(tree.members, get(kid));
+    assert.deepEqual(kidSteps.stepParents, [stepdad.id]);
+    // Half shares Mum, so is a half-sibling, not a step-sibling.
+    assert.deepEqual(kidSteps.stepSiblings, [stepkid.id]);
+
+    const stepdadSteps = getStepFamily(tree.members, get(stepdad));
+    assert.deepEqual(stepdadSteps.stepChildren, [kid.id]);
+    assert.deepEqual(getStepFamily(tree.members, get(mum)).stepChildren, [stepkid.id]);
+    // Dad is an ex, not married to anyone with children: no step family.
+    assert.deepEqual(getStepFamily(tree.members, get(dad)), { stepParents: [], stepChildren: [], stepSiblings: [] });
+    // Half's parents are both their own: nobody is a step-parent to them.
+    assert.deepEqual(getStepFamily(tree.members, get(half)).stepParents, []);
+});
+
+test("step family can be linked by hand when it can't be worked out", () => {
+    const a = person("A");
+    const b = person("B");
+    const stepmum = person("Stepmum");
+    let tree: FamilyTreeData = { members: [a, b, stepmum], folders: [] };
+    tree = connectRelation(tree, a.id, b.id, "step-sibling").tree;
+    tree = connectRelation(tree, a.id, stepmum.id, "step-parent").tree;
+    const get = (id: string) => tree.members.find((m) => m.id === id)!;
+
+    // Two-way links, and the right type from both sides.
+    assert.equal(relationBetween(get(a.id), b.id), "step-sibling");
+    assert.equal(relationBetween(get(b.id), a.id), "step-sibling");
+    assert.equal(relationBetween(get(a.id), stepmum.id), "step-parent");
+    assert.equal(relationBetween(get(stepmum.id), a.id), "step-child");
+    assert.deepEqual(getStepFamily(tree.members, get(a.id)), { stepParents: [stepmum.id], stepChildren: [], stepSiblings: [b.id] });
+    assert.deepEqual(getStepFamily(tree.members, get(stepmum.id)).stepChildren, [a.id]);
+
+    // A hand-linked step-parent's own children become step-siblings too.
+    const stepmumsKid = person("Kid");
+    tree = { ...tree, members: [...tree.members, stepmumsKid] };
+    tree = connectParentChild(tree, stepmum.id, stepmumsKid.id);
+    assert.ok(getStepFamily(tree.members, get(a.id)).stepSiblings.includes(stepmumsKid.id));
+
+    // Re-linking replaces the old link; removing and deleting clean up both sides.
+    tree = connectRelation(tree, a.id, b.id, "sibling").tree;
+    assert.equal(relationBetween(get(a.id), b.id), "sibling");
+    assert.deepEqual(get(b.id).stepSiblings, []);
+    tree = clearRelationsBetween(tree, a.id, stepmum.id);
+    assert.deepEqual(get(stepmum.id).stepChildren, []);
+    tree = connectRelation(tree, a.id, stepmum.id, "step-parent").tree;
+    tree = deletePerson(tree, stepmum.id);
+    assert.deepEqual(get(a.id).stepParents, []);
+});
+
+test("saved step links are made two-way on load, and older saves get empty lists", () => {
+    const tree = normalizeTree({
+        members: [
+            { id: "a", firstName: "A", stepSiblings: ["b"], stepParents: ["m", "gone"] },
+            { id: "b", firstName: "B" },
+            { id: "m", firstName: "M" },
+        ],
+    });
+    const [a, b, m] = tree.members;
+    assert.deepEqual(a.stepParents, ["m"]);
+    assert.deepEqual(b.stepSiblings, ["a"]);
+    assert.deepEqual(m.stepChildren, ["a"]);
 });
