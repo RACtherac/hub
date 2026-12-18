@@ -4451,3 +4451,249 @@ span.dms-region-fold {
     flex: none;
     white-space: nowrap;
 }
+
+/* World Builder home: the new world form with the import panel under it. */
+.dms-worlds-home-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.dms-world-import {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.dms-world-import .dms-button {
+    align-self: flex-start;
+}
+
+/* ---------- World Builder: the map ---------- */
+
+.dms-map-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--border-2);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: var(--surface-2);
+    cursor: zoom-in;
+}
+
+.dms-map-thumb img {
+    display: block;
+    width: 100%;
+    max-height: 10rem;
+    object-fit: cover;
+}
+
+.dms-map-dialog {
+    width: min(96vw, 90rem);
+    max-height: 94vh;
+}
+
+.dms-map-body {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(94vh - 2px);
+}
+
+.dms-map-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 2rem 0.5rem;
+    color: var(--text-dim);
+    max-width: 36rem;
+}
+
+.dms-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 1rem;
+    min-height: 0;
+}
+
+/* The picture is fitted inside the window; the frame shrinks to it so the drawing layer lines up. */
+.dms-map-stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface-2);
+}
+
+.dms-map-frame {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    line-height: 0;
+}
+
+.dms-map-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(94vh - 9rem);
+    width: auto;
+    height: auto;
+    user-select: none;
+}
+
+.dms-map-frame svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.dms-map-stage.is-drawing svg rect {
+    cursor: crosshair;
+}
+
+.dms-map-label {
+    fill: #fff;
+    stroke: rgb(0 0 0 / 0.75);
+    stroke-width: 0.25em;
+    paint-order: stroke;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+.dms-map-faction.is-movable {
+    cursor: grab;
+}
+
+.dms-map-faction.is-movable:active {
+    cursor: grabbing;
+}
+
+.dms-map-corner {
+    fill: #fff;
+    stroke: #000;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    cursor: move;
+}
+
+.dms-map-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.dms-map-side .dms-tabs {
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+}
+
+.dms-map-side .dms-tab {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.9rem;
+}
+
+.dms-map-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dms-map-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    font-size: 0.88rem;
+}
+
+.dms-map-list li.is-active {
+    border-color: var(--accent);
+}
+
+.dms-map-list-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.dms-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.dms-map-picture {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+    .dms-map-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dms-map-frame img {
+        max-height: 60vh;
+    }
+}
+
+.dms-map-list-note {
+    display: block;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    white-space: normal;
+}
+
+.dms-map-list li:has(.dms-map-list-note) .dms-map-list-name {
+    white-space: normal;
+}
+
+.dms-map-setting {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 0.9rem;
+}
+
+.dms-map-setting legend {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.dms-map-setting label,
+.dms-map-setting-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.dms-map-setting input,
+.dms-map-setting-check input {
+    accent-color: var(--accent);
+}

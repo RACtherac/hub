@@ -225,7 +225,7 @@ export function removeFaction(world: World, factionId: string): World {
             .filter((f) => f.id !== factionId)
             .map((f) => ({ ...f, relations: f.relations.filter((r) => r.factionId !== factionId) })),
         // Religions it spoke for and regions it held are left without one.
-        religions: world.religions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
+        religions: world.religions.map((r) => (r.factionIds.includes(factionId) ? { ...r, factionIds: r.factionIds.filter((id) => id !== factionId) } : r)),
         regions: world.regions.map((r) => (r.factionId === factionId ? { ...r, factionId: "" } : r)),
         currencies: world.currencies.map((c) => (c.factionIds.includes(factionId) ? { ...c, factionIds: c.factionIds.filter((id) => id !== factionId) } : c)),
     };

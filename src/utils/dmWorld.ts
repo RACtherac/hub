@@ -6,6 +6,7 @@ import { normalizeEras, normalizeHistory, type Era, type HistoryEvent } from "./
 import { normalizeFactions, type Faction } from "./dmFactions";
 import { normalizeRegions, normalizeRoutes, type Region, type Route } from "./dmRegions";
 import { normalizeHolidays, normalizeReligions, type Holiday, type Religion } from "./dmReligions";
+import { normalizeWorldMap, type WorldMap } from "./dmWorldMap";
 import { makeId } from "./makeId";
 
 // =====================================
@@ -44,6 +45,8 @@ export interface World {
     // Coins and trade goods; regions say which goods they make and want.
     currencies: Currency[];
     goods: TradeGood[];
+    // A picture of the world with faction markers and region borders on it, or null.
+    map: WorldMap | null;
     createdAt: number;
     updatedAt: number;
 }
@@ -54,7 +57,7 @@ export interface WorldList {
 }
 
 export function createWorld(fields: Partial<World> = {}, now = Date.now()): World {
-    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], regions: [], routes: [], eras: [], history: [], cultures: [], dynasties: [], currencies: [], goods: [], createdAt: now, updatedAt: now, ...fields };
+    return { id: makeId(), name: "New world", pitch: "", summary: "", tone: "", themes: "", notes: "", factions: [], religions: [], holidays: [], regions: [], routes: [], eras: [], history: [], cultures: [], dynasties: [], currencies: [], goods: [], map: null, createdAt: now, updatedAt: now, ...fields };
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -70,9 +73,10 @@ export function normalizeWorlds(value: unknown): WorldList {
         const id = text(w.id);
         if (!id || seen.has(id)) continue;
         seen.add(id);
-        const religions = normalizeReligions(w.religions);
         const factions = normalizeFactions(w.factions);
         const factionIds = new Set(factions.map((f) => f.id));
+        // Religions keep only factions that still exist.
+        const religions = normalizeReligions(w.religions).map((r) => ({ ...r, factionIds: r.factionIds.filter((id) => factionIds.has(id)) }));
         const religionIds = new Set(religions.map((r) => r.id));
         const cultures = normalizeCultures(w.cultures);
         const goods = normalizeGoods(w.goods);
@@ -105,6 +109,7 @@ export function normalizeWorlds(value: unknown): WorldList {
             dynasties: normalizeDynasties(w.dynasties, { regions: regionIds, factions: factionIds }),
             currencies: normalizeCurrencies(w.currencies, { regions: regionIds, factions: factionIds }),
             goods,
+            map: normalizeWorldMap(w.map, factionIds, regionIds),
             createdAt: time(w.createdAt),
             updatedAt: time(w.updatedAt),
         });
@@ -156,4 +161,47 @@ export function findWorld(list: WorldList, id: string | null | undefined): World
 /** Alphabetical, for pickers. */
 export function sortedWorlds(worlds: readonly World[]): World[] {
     return [...worlds].sort((a, b) => (a.name || "Untitled").localeCompare(b.name || "Untitled"));
+}
+
+// ---- Export and import one world ----
+
+/** Marks a file as one exported world, so other JSON files aren't loaded by mistake. */
+export const WORLD_EXPORT_KIND = "hub-world";
+
+/** One world as a JSON file. Campaign links aren't in it: campaigns point at worlds, not the other way. */
+export function exportWorld(world: World, now = Date.now()): string {
+    return JSON.stringify({ kind: WORLD_EXPORT_KIND, version: 1, exportedAt: new Date(now).toISOString(), world }, null, 2);
+}
+
+/** A file name like world-the-shattered-coast-2026-12-18.json. */
+export function worldFileName(world: World, now = Date.now()): string {
+    const slug = world.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return `world-${slug ? `${slug}-` : ""}${new Date(now).toISOString().slice(0, 10)}.json`;
+}
+
+/**
+ * Reads an exported world, as a new world: it gets a new id, so it never
+ * replaces one you have, and "(imported)" when a world already has its name.
+ * Returns null when the text isn't a world export.
+ */
+export function parseWorldExport(text: string, existing: readonly World[], now = Date.now()): World | null {
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(text);
+    }
+    catch {
+        return null;
+    }
+    if (!parsed || typeof parsed !== "object") return null;
+    const file = parsed as { kind?: unknown; world?: unknown };
+    if (file.kind !== WORLD_EXPORT_KIND || !file.world || typeof file.world !== "object") return null;
+    const [world] = normalizeWorlds({ worlds: [{ ...(file.world as object), id: "imported" }] }).worlds;
+    if (!world) return null;
+    const names = new Set(existing.map((w) => w.name.trim().toLowerCase()));
+    let name = world.name.trim() || "Imported world";
+    if (names.has(name.toLowerCase())) {
+        name = `${name} (imported)`;
+        for (let n = 2; names.has(name.toLowerCase()); n++) name = `${world.name.trim()} (imported ${n})`;
+    }
+    return { ...world, id: makeId(), name, createdAt: now, updatedAt: now };
 }

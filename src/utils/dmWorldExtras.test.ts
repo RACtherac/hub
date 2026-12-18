@@ -12,7 +12,7 @@ import { addRegion, addRoute, createRegion, createRoute, removeRegion, updateReg
 import { pickRumours, rumourSeeds } from "./dmRumours";
 import { createDefaultData, parseData } from "./dmScreen";
 import { partyTravelPlan, travelParty } from "./dmTravel";
-import { createWorld, normalizeWorlds, type World } from "./dmWorld";
+import { createWorld, exportWorld, normalizeWorlds, parseWorldExport, worldFileName, type World } from "./dmWorld";
 
 // Kingdom > (Port, Mine); Port —2d— Mine —3d— Isle.
 function sample() {
@@ -236,4 +236,40 @@ test("coins tied to a region, a faction or both show where they're used", () => 
     const [loaded] = normalizeWorlds({ version: 1, worlds: [stale] }).worlds;
     const shellLoaded = loaded.currencies.find((c) => c.id === shell.id)!;
     assert.deepEqual([shellLoaded.regionIds, shellLoaded.factionIds, shellLoaded.image], [[], [], shell.image]);
+});
+
+test("a world exports to JSON and imports back as a new world", () => {
+    const { world } = sample();
+    const crown = createFaction({ name: "Iron Crown" });
+    const full: World = {
+        ...world,
+        name: "The Shattered Coast",
+        factions: [crown],
+        dynasties: [{ ...createDynasty({ name: "House Varn", factionId: crown.id }), symbolImage: "data:image/png;base64,AAAA", crest: createCrest() }],
+        currencies: [{ ...createCurrency({ name: "Crown" }), image: "data:image/png;base64,BBBB", factionIds: [crown.id] }],
+    };
+    const now = Date.UTC(2026, 11, 18);
+    const text = exportWorld(full, now);
+    assert.equal(worldFileName(full, now), "world-the-shattered-coast-2026-12-18.json");
+
+    const fresh = parseWorldExport(text, [], now + 1000);
+    assert.ok(fresh);
+    assert.notEqual(fresh.id, full.id);
+    assert.equal(fresh.name, "The Shattered Coast");
+    assert.equal(fresh.createdAt, now + 1000);
+    assert.deepEqual(fresh.regions, full.regions);
+    assert.deepEqual(fresh.routes, full.routes);
+    assert.deepEqual(fresh.factions, full.factions);
+    assert.deepEqual(fresh.dynasties, full.dynasties);
+    assert.deepEqual(fresh.currencies, full.currencies);
+
+    // A world with that name already: the import is marked, again and again.
+    const once = parseWorldExport(text, [full], now);
+    assert.equal(once?.name, "The Shattered Coast (imported)");
+    assert.equal(parseWorldExport(text, [full, once!], now)?.name, "The Shattered Coast (imported 2)");
+
+    // Not a world export.
+    assert.equal(parseWorldExport("not json", []), null);
+    assert.equal(parseWorldExport(JSON.stringify(createDefaultData()), []), null);
+    assert.equal(parseWorldExport(JSON.stringify({ kind: "hub-world" }), []), null);
 });

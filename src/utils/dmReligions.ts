@@ -45,8 +45,8 @@ export interface Religion {
     clergy: string;
     holySites: string;
     followers: string;
-    // The faction that speaks for it, from the Factions section, or "".
-    factionId: string;
+    // Factions that follow it, from the Factions section. Several factions can share one religion.
+    factionIds: string[];
     secret: string;
     notes: string;
 }
@@ -79,7 +79,7 @@ export function createReligion(fields: Partial<Religion> = {}): Religion {
         clergy: "",
         holySites: "",
         followers: "",
-        factionId: "",
+        factionIds: [],
         secret: "",
         notes: "",
         ...fields,
@@ -113,7 +113,8 @@ export function normalizeReligions(value: unknown): Religion[] {
             clergy: text(r.clergy),
             holySites: text(r.holySites),
             followers: text(r.followers),
-            factionId: text(r.factionId),
+            // Saves from before several factions held one factionId.
+            factionIds: [...new Set((Array.isArray(r.factionIds) ? r.factionIds : [r.factionId]).map(text).filter(Boolean))],
             secret: text(r.secret),
             notes: text(r.notes),
         });
@@ -170,8 +171,8 @@ export function sortedReligions(religions: readonly Religion[]): Religion[] {
     return [...religions].sort((a, b) => (a.name || "Untitled").localeCompare(b.name || "Untitled"));
 }
 
-/** Religions a faction speaks for, shown on its sheet. */
-export const religionsOfFaction = (world: World, factionId: string) => world.religions.filter((r) => r.factionId === factionId);
+/** Religions a faction follows, shown on its sheet. */
+export const religionsOfFaction = (world: World, factionId: string) => world.religions.filter((r) => r.factionIds.includes(factionId));
 
 export function addHoliday(world: World, holiday: Holiday): World {
     return { ...world, holidays: [...world.holidays, holiday] };

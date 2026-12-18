@@ -465,7 +465,7 @@ function FactionSheet({ faction, world, calendar, calendarName, onOpenReligion, 
 
                     {faiths.length > 0 && (
                         <div className="dms-inspector-section">
-                            <span className="dms-subtitle">Speaks for</span>
+                            <span className="dms-subtitle">Follows</span>
                             <ul className="dms-connection-list">
                                 {faiths.map((r) => (
                                     <li key={r.id}>

@@ -1,6 +1,6 @@
 import ConfirmButton from "../DmScreen/ConfirmButton";
 import type { Calendar } from "../../utils/dmCalendar";
-import { FACTION_COLORS, findFaction, sortedFactions } from "../../utils/dmFactions";
+import { FACTION_COLORS, sortedFactions } from "../../utils/dmFactions";
 import {
     RELIGION_KINDS,
     addHoliday,
@@ -125,7 +125,7 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
     const set = (fields: Partial<Omit<Religion, "id">>) => onChangeWorld((w) => updateReligion(w, religion.id, fields));
     const setDeity = (id: string, fields: Partial<Deity>) => set({ deities: religion.deities.map((d) => (d.id === id ? { ...d, ...fields } : d)) });
     const holyDays = holidaysOf(world, religion.id);
-    const faction = findFaction(world, religion.factionId);
+    const followers = sortedFactions(world.factions).filter((f) => religion.factionIds.includes(f.id));
     const worshippedIn = regionsOfReligion(world, religion.id);
 
     return (
@@ -173,13 +173,30 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                                 {RELIGION_KINDS.map((kind) => <option key={kind} value={kind} />)}
                             </datalist>
                         </label>
-                        <label className="dms-field">
-                            <span>Faction that speaks for it</span>
-                            <select value={religion.factionId} onChange={(e) => set({ factionId: e.target.value })}>
-                                <option value="">None</option>
-                                {sortedFactions(world.factions).map((f) => <option key={f.id} value={f.id}>{f.name || "Untitled faction"}</option>)}
-                            </select>
-                        </label>
+                    </div>
+                    <div className="dms-field">
+                        <span>Factions that follow it</span>
+                        {world.factions.length ? (
+                            <div className="dms-region-faiths" role="group" aria-label="Factions that follow it">
+                                {sortedFactions(world.factions).map((f) => {
+                                    const on = religion.factionIds.includes(f.id);
+                                    return (
+                                        <button
+                                            key={f.id}
+                                            type="button"
+                                            className={on ? "dms-chip active" : "dms-chip"}
+                                            aria-pressed={on}
+                                            onClick={() => set({ factionIds: on ? religion.factionIds.filter((id) => id !== f.id) : [...religion.factionIds, f.id] })}
+                                        >
+                                            <span className="dms-faction-dot" style={{ background: f.color }} aria-hidden="true" />
+                                            {f.name || "Untitled faction"}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="dms-inspector-help">Add factions in the Factions section to mark which follow this religion.</p>
+                        )}
                     </div>
 
                     <div className="dms-field">
@@ -258,12 +275,18 @@ function ReligionSheet({ religion, world, calendar, onChangeWorld, onDelete, onO
                             </button>
                         </div>
                     </div>
-                    {faction && (
+                    {followers.length > 0 && (
                         <div className="dms-inspector-section">
-                            <span className="dms-subtitle">Speaks for it</span>
-                            <button type="button" className="dms-link-button" onClick={() => onOpenFaction(faction.id)}>
-                                {faction.name || "Untitled faction"} →
-                            </button>
+                            <span className="dms-subtitle">Followed by</span>
+                            <ul className="dms-connection-list">
+                                {followers.map((f) => (
+                                    <li key={f.id}>
+                                        <button type="button" className="dms-link-button" onClick={() => onOpenFaction(f.id)}>
+                                            {f.name || "Untitled faction"} →
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     )}
                     <div className="dms-inspector-section">

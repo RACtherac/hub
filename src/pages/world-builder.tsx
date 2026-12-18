@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import "../components/styles/dm-screen.css";
 
 import ConfirmButton from "../components/DmScreen/ConfirmButton";
+import WorldMapDialog from "../components/WorldBuilder/WorldMapDialog";
 import CulturesView from "../components/WorldBuilder/CulturesView";
 import DynastiesView from "../components/WorldBuilder/DynastiesView";
 import EconomyView from "../components/WorldBuilder/EconomyView";
@@ -30,6 +31,9 @@ import {
 } from "../utils/dmCampaigns";
 import { parseData } from "../utils/dmScreen";
 import {
+    exportWorld,
+    parseWorldExport,
+    worldFileName,
     addWorld,
     changeWorld,
     changeWorlds,
@@ -207,6 +211,29 @@ export default function WorldBuilderPage() {
         setSearchParams(campaignId ? { world: created.id, campaign: campaignId } : { world: created.id });
     };
 
+    /** Downloads one world as a JSON file. */
+    const downloadWorld = (world: World) => {
+        const blob = new Blob([exportWorld(world)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = worldFileName(world);
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
+    /** Adds an exported world as a new world, with no campaign, and opens it. */
+    const importWorld = async (file: File | undefined) => {
+        if (!file) return;
+        const imported = parseWorldExport(await file.text(), worlds.worlds);
+        if (!imported) {
+            setError("That file isn't a world export.");
+            return;
+        }
+        saveWorlds((current) => addWorld(current, imported));
+        openWorld(imported.id);
+    };
+
     const connect = (campaignId: string, worldId: string) => saveCampaigns((current) => setCampaignWorld(current, campaignId, worldId));
 
     const deleteWorld = (id: string) => {
@@ -270,6 +297,7 @@ export default function WorldBuilderPage() {
                                 <WorldSheet
                                     key={world.id}
                                     world={world}
+                                    saveError={error}
                                     usedBy={usedBy}
                                     otherCampaigns={allCampaigns.filter((c) => c.worldId !== world.id)}
                                     campaignLabel={(c) => campaignLabel(c, worlds)}
@@ -293,6 +321,7 @@ export default function WorldBuilderPage() {
                                         if (campaignId === campaign?.id) setParams({ campaign: null, world: world.id });
                                     }}
                                     onDelete={() => deleteWorld(world.id)}
+                                    onExport={() => downloadWorld(world)}
                                     onOpenCampaign={(id) => navigate(`/dm-screen?campaign=${encodeURIComponent(id)}`)}
                                     activeEventId={searchParams.get("event")}
                                     activeCultureId={searchParams.get("culture")}
@@ -319,6 +348,7 @@ export default function WorldBuilderPage() {
                                 campaignLabel={(c) => campaignLabel(c, worlds)}
                                 onOpen={openWorld}
                                 onCreate={create}
+                                onImport={(file) => void importWorld(file)}
                             />
                         )}
                     </section>
@@ -339,12 +369,33 @@ interface WorldsHomeProps {
     campaignLabel: (campaign: Campaign) => string;
     onOpen: (worldId: string) => void;
     onCreate: (fields: Partial<World>, campaignId: string) => void;
+    onImport: (file: File | undefined) => void;
 }
 
-function WorldsHome({ worlds, campaigns, campaignsIn, campaignLabel, onOpen, onCreate }: WorldsHomeProps) {
+function WorldsHome({ worlds, campaigns, campaignsIn, campaignLabel, onOpen, onCreate, onImport }: WorldsHomeProps) {
+    const fileInput = useRef<HTMLInputElement>(null);
     return (
         <div className="dms-worlds-home">
-            <NewWorldForm campaigns={campaigns} campaignLabel={campaignLabel} onCreate={onCreate} />
+            <div className="dms-worlds-home-side">
+                <NewWorldForm campaigns={campaigns} campaignLabel={campaignLabel} onCreate={onCreate} />
+                <div className="dms-panel dms-world-import">
+                    <h2 className="dms-panel-title">Import a world</h2>
+                    <p className="dms-hint">Load a world someone exported. It's added as a new world, with no campaign connected.</p>
+                    <button type="button" className="dms-button dms-button--ghost" onClick={() => fileInput.current?.click()}>
+                        Import world from JSON
+                    </button>
+                    <input
+                        ref={fileInput}
+                        type="file"
+                        accept="application/json,.json"
+                        hidden
+                        onChange={(e) => {
+                            onImport(e.target.files?.[0]);
+                            e.target.value = "";
+                        }}
+                    />
+                </div>
+            </div>
             {worlds.length === 0 ? (
                 <p className="dms-empty">No worlds yet. Make one here, with or without a campaign.</p>
             ) : (
@@ -486,6 +537,8 @@ function CampaignWithoutWorld({ campaign, worlds, onCreate, onUse, onShowAll }: 
 
 interface WorldSheetProps {
     world: World;
+    // The last save error, shown inside the map window too.
+    saveError: string;
     usedBy: Campaign[];
     // Campaigns not in this world, for "Connect a campaign".
     otherCampaigns: Campaign[];
@@ -507,6 +560,7 @@ interface WorldSheetProps {
     onConnect: (campaignId: string) => void;
     onUnlink: (campaignId: string) => void;
     onDelete: () => void;
+    onExport: () => void;
     onOpenCampaign: (id: string) => void;
     activeEventId: string | null;
     activeCultureId: string | null;
@@ -530,6 +584,9 @@ function WorldSheet(props: WorldSheetProps) {
                         </select>
                     </label>
                 )}
+                <button type="button" className="dms-button dms-button--ghost" onClick={props.onExport}>
+                    Export world
+                </button>
                 <ConfirmButton
                     label="Delete world"
                     confirmLabel={usedBy.length > 1 ? `Click again: ${usedBy.length} campaigns use it` : "Click again to delete"}
@@ -614,8 +671,17 @@ function WorldSheet(props: WorldSheetProps) {
     );
 }
 
-function WorldOverview({ world, usedBy, otherCampaigns, campaignLabel, onChange, onConnect, onUnlink, onOpenCampaign }: WorldSheetProps) {
+function WorldOverview({ world, usedBy, otherCampaigns, campaignLabel, onChange, onChangeWorld, onConnect, onUnlink, onOpenCampaign, saveError }: WorldSheetProps) {
     const [picked, setPicked] = useState("");
+    const [mapOpen, setMapOpen] = useState(false);
+    const drawnIds = new Set(world.map?.regions.filter((r) => r.points.length).map((r) => r.regionId));
+    const drawnRegions = world.regions.filter((r) => drawnIds.has(r.id)).length;
+    // A faction is on the map through a drawn region it holds, or (with no land) its own marker.
+    const placedFactions = world.factions.filter((f) =>
+        world.regions.some((r) => r.factionId === f.id)
+            ? world.regions.some((r) => r.factionId === f.id && drawnIds.has(r.id))
+            : world.map?.factions.some((m) => m.factionId === f.id),
+    ).length;
     const toConnect = otherCampaigns.some((c) => c.id === picked) ? picked : otherCampaigns[0]?.id ?? "";
 
     return (
@@ -652,6 +718,26 @@ function WorldOverview({ world, usedBy, otherCampaigns, campaignLabel, onChange,
             </div>
 
             <div className="dms-npc-side">
+                <div className="dms-inspector-section">
+                    <span className="dms-subtitle">Map</span>
+                    {world.map ? (
+                        <button type="button" className="dms-map-thumb" onClick={() => setMapOpen(true)} aria-label="Open the map">
+                            <img src={world.map.image} alt="" />
+                        </button>
+                    ) : (
+                        <p className="dms-inspector-help">Import a picture of the world, then place the factions and draw the regions' borders on it.</p>
+                    )}
+                    <button type="button" className="dms-button dms-button--ghost" onClick={() => setMapOpen(true)}>
+                        {world.map ? "Open map" : "Map"}
+                    </button>
+                    {world.map && (
+                        <p className="dms-inspector-help">
+                            {placedFactions} of {world.factions.length} factions on the map · {drawnRegions} of {world.regions.length} regions drawn
+                        </p>
+                    )}
+                </div>
+                {mapOpen && <WorldMapDialog world={world} onChangeWorld={onChangeWorld} saveError={saveError} onClose={() => setMapOpen(false)} />}
+
                 <div className="dms-inspector-section">
                     <span className="dms-subtitle">Campaigns in this world</span>
                     {usedBy.length === 0 ? (
