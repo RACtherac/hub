@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoRotator from "../components/PhotoRotator";
 import SiteBackup from "../components/SiteBackup";
-import cvPdf from "../assets/portfolio/oscar hugosson cv.docx (1).pdf";
+import swedishCvPdf from "../assets/portfolio/Oscar Hugosson CV - Swedish.pdf.pdf";
+import englishCvPdf from "../assets/portfolio/Oscar Hugosson CV - English.pdf.pdf";
 import "../components/styles/portfolio.css";
 
 const skills = ["React", "TypeScript", "HTML5", "CSS3", "SQL", "C#", "Agile", "JavaScript"];
@@ -19,7 +21,7 @@ const projects = [
   { name: "The Log", description: "A personal blog — project updates, education notes, and hobby dispatches.", path: "/blog" },
   //  { name: "Dice Balance Tester", description: "Test the balance of a physical die by entering the counts of each face.", path: "/dice-balance-tester" },
   { name: "Project tree", description: "Visualise your project structure and dependencies.", path: "/project-tree" },
-  { name: "Family tree", description: "STILL IN PROGRESS: Visualise your family structure and relationships.", path: "/family-tree" },
+  { name: "Family tree", description: "Visualise your family structure and relationships.", path: "/family-tree" },
   { name: "Function Reference", description: "A developer index of every project's components and functions.", path: "/function-reference" },
   { name: "Roleplaying Sheets", description: "Manage party characters, stats, inventory, attacks, and notes for tabletop sessions.", path: "/roleplaying-sheets" },
   { name: "DM Screen", description: "Pick a campaign, then run encounters with initiative, HP and conditions, and map your story as connected cards.", path: "/campaigns" },
@@ -30,6 +32,7 @@ const projects = [
 
 export default function Portfolio() {
   const navigate = useNavigate();
+  const [showCvOptions, setShowCvOptions] = useState(false);
 
   return (
     <main className="portfolio">
@@ -63,10 +66,26 @@ export default function Portfolio() {
               Linkedin <span className="link-arrow">→</span>
             </a>
           </div>
-          <div className="portfolio-links">
-            <a className="portfolio-download-link" href={cvPdf} download="Oscar Hugosson CV.pdf">
+          <div className="portfolio-links cv-download">
+            <button
+              type="button"
+              className="portfolio-download-link"
+              aria-expanded={showCvOptions}
+              aria-controls="cv-options"
+              onClick={() => setShowCvOptions((current) => !current)}
+            >
               Download CV <span className="link-arrow">↓</span>
-            </a>
+            </button>
+            {showCvOptions && (
+              <div id="cv-options" className="cv-options">
+                <a href={swedishCvPdf} download="Oscar Hugosson CV - Swedish.pdf">
+                  Swedish CV <span className="link-arrow">↓</span>
+                </a>
+                <a href={englishCvPdf} download="Oscar Hugosson CV - English.pdf">
+                  English CV <span className="link-arrow">↓</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -161,11 +180,12 @@ export default function Portfolio() {
                 <h3 className="experience-company">Visma Enterprise AB</h3>
                 <p className="experience-role">Project-based Developer</p>
               </div>
-              <span className="experience-date">Project-based employment</span>
+              <span className="experience-date">Project-based employment for 3 months</span>
             </div>
             <ul className="experience-bullets">
+              <li>After my internship they contacted me about a project-based opportunity</li>
               <li>3 months of project-based work</li>
-              <li>Helped start the creation of a new system</li>
+              <li>Helped start the creation of a new system through AI integration</li>
             </ul>
           </div>
         </section>
@@ -191,7 +211,7 @@ export default function Portfolio() {
 
       <div className="portfolio-projects-section">
         <div className="portfolio-projects-header">
-          <p className="section-label">// projects</p>
+          <p className="section-label">// projects: small fun games and tools. All saves locally on your device you can export to json.</p>
           <SiteBackup />
         </div>
         <div className="portfolio-projects-grid">
