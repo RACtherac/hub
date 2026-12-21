@@ -3,7 +3,7 @@ import { STAGES, setStage, type StageCounts, type StageId } from "../../utils/pa
 import { goalProgress, weeklyTotals, type HistoryEntry, type PaintGoal } from "../../utils/paintHistory";
 
 // Each stage has its own track; shade distinguishes stages at a glance.
-const STAGE_SHADE: Record<StageId, number> = { built: 0.25, primed: 0.4, basecoat: 0.55, painted: 0.78, based: 1 };
+const STAGE_SHADE: Record<StageId, number> = { built: 0.25, primed: 0.4, based: 1, painted: 0.78, finished: 0.55  };
 
 /** Independent progress tracks for each stage, allowing later stages to exceed earlier ones. */
 export function StageBar({ counts, models, legend = false }: { counts: StageCounts; models: number; legend?: boolean }) {

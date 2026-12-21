@@ -12,9 +12,11 @@ export const UNIT_TYPES = [
 export const STAGES = [
     { id: "built", label: "Built" },
     { id: "primed", label: "Primed" },
-    { id: "basecoat", label: "Base coated" },
-    { id: "painted", label: "Battle Ready" },
+   // { id: "basecoat", label: "Base coated" },
     { id: "based", label: "Based" },
+    { id: "painted", label: "Battle Ready" },
+    { id: "finished", label: "Finished" },
+
 ] as const;
 
 export type StageId = (typeof STAGES)[number]["id"];
