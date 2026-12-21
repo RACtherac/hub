@@ -13,6 +13,7 @@ export default function PaintInventory() {
   const [items, setItems] = useState<InventoryEntry[]>(loadInventory);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState("all");
+  const [usedOnly, setUsedOnly] = useState(false);
   const colorRef = useRef<HTMLInputElement | null>(null);
   const brandRef = useRef<HTMLInputElement | null>(null);
   const [newCategory, setNewCategory] = useState<string>("base");
@@ -129,6 +130,9 @@ export default function PaintInventory() {
             <option value="wash">Wash</option>
             <option value="contrast">Contrast</option>
           </select>
+          <button type="button" className={usedOnly ? "pt-io-btn pt-pin-active" : "pt-io-btn"} aria-pressed={usedOnly} onClick={() => setUsedOnly((value) => !value)}>
+            {usedOnly ? "Used paints only" : "Show all paints"}
+          </button>
         </div>
 
         {items.length === 0 ? (
@@ -142,6 +146,7 @@ export default function PaintInventory() {
               .filter((it) => {
                 const q = searchQuery.trim().toLowerCase();
                 if (filterCategory !== "all" && (it.category || "").toLowerCase() !== filterCategory) return false;
+                if (usedOnly && (usage.get(it.id)?.length ?? 0) === 0) return false;
                 if (!q) return true;
                 return (`${it.color} ${it.brand} ${it.category || ""}`).toLowerCase().includes(q);
               })

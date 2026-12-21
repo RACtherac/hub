@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { armyProgress, collectionProgress, modelMismatch, progressBreakdown, recordModels, recordStages, setStage, stageSegments, type ProgressRecord } from "./paintProgress";
+import { armyProgress, collectionProgress, modelMismatch, progressBreakdown, recordModels, recordStages, setStage, type ProgressRecord } from "./paintProgress";
 
 /** armyProgress() without the per-unit details, for comparing totals. */
 const totals = (p: ReturnType<typeof armyProgress>) => ({ models: p.models, painted: p.painted, units: p.units, unitsDone: p.unitsDone, linked: p.linked });
@@ -70,26 +70,21 @@ test("a mini with a different model count from the unit gets a warning", () => {
     assert.equal(modelMismatch({ modelCount: 5, modelsPainted: 0 }, 10), "This mini has 5 models and the unit has 10, so 0 count as painted.");
 });
 
-test("stages: older records count every stage as painted, and the order always holds", () => {
+test("stages: older records count every stage as painted, and each count is clamped independently", () => {
     assert.deepEqual(recordStages({ modelCount: 10, modelsPainted: 4 }), { built: 4, primed: 4, basecoat: 4, painted: 4, based: 4 });
     assert.deepEqual(
         recordStages({ modelCount: 10, stages: { built: 10, primed: 12, basecoat: 3, painted: 5 } }),
-        { built: 10, primed: 10, basecoat: 3, painted: 3, based: 0 },
+        { built: 10, primed: 10, basecoat: 3, painted: 5, based: 0 },
     );
     assert.equal(recordModels({ modelCount: 10, modelsPainted: 9, stages: { built: 10, primed: 10, basecoat: 6, painted: 6 } }).painted, 6);
 });
 
-test("setting a stage raises earlier ones and lowers later ones", () => {
+test("setting a stage leaves all other stages unchanged", () => {
     const start = { built: 2, primed: 2, basecoat: 0, painted: 0, based: 0 };
-    assert.deepEqual(setStage(start, "painted", 5, 10), { built: 5, primed: 5, basecoat: 5, painted: 5, based: 0 });
-    assert.deepEqual(setStage({ built: 10, primed: 10, basecoat: 10, painted: 8, based: 8 }, "primed", 6, 10), { built: 10, primed: 6, basecoat: 6, painted: 6, based: 6 });
+    assert.deepEqual(setStage(start, "painted", 5, 10), { built: 2, primed: 2, basecoat: 0, painted: 5, based: 0 });
+    assert.deepEqual(setStage({ built: 10, primed: 10, basecoat: 10, painted: 8, based: 8 }, "primed", 6, 10), { built: 10, primed: 6, basecoat: 10, painted: 8, based: 8 });
+    assert.deepEqual(setStage(start, "based", 1, 10), { ...start, based: 1 });
     assert.deepEqual(setStage(start, "built", 99, 10).built, 10);
-});
-
-test("stage segments split the models by how far each has got", () => {
-    const { notStarted, segments } = stageSegments({ built: 8, primed: 6, basecoat: 6, painted: 3, based: 1 }, 10);
-    assert.equal(notStarted, 2);
-    assert.deepEqual(segments.map((s) => s.models), [2, 0, 3, 2, 1]);
 });
 
 test("collection progress adds up every stage", () => {

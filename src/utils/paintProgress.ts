@@ -5,7 +5,7 @@ import { findMatchingMini, PAINT_RECORDS_KEY, type CustomImages } from "./custom
 
 export const UNIT_TYPES = [
     "Character", "Battleline", "Infantry", "Vehicle", "Monster",
-    "Mounted", "Beast", "Swarm", "Fortification", "Other",
+    "Mounted", "Beast", "Swarm", "Fortification", "Epic Hero", "Other",
 ] as const;
 
 /** The steps a model goes through, in order. "Painted" is what the progress counts as painted. */
@@ -13,12 +13,12 @@ export const STAGES = [
     { id: "built", label: "Built" },
     { id: "primed", label: "Primed" },
     { id: "basecoat", label: "Base coated" },
-    { id: "painted", label: "Painted" },
+    { id: "painted", label: "Battle Ready" },
     { id: "based", label: "Based" },
 ] as const;
 
 export type StageId = (typeof STAGES)[number]["id"];
-/** Models that have reached each stage. A later stage never has more than an earlier one. */
+/** Number of models that have independently reached each stage. */
 export type StageCounts = Record<StageId, number>;
 
 /** The bits of a Paint Tracker record that progress needs. */
@@ -27,6 +27,7 @@ export interface ProgressRecord {
     name: string;
     faction: string;
     unitType?: string;
+    recipeOnly?: boolean;
     /** Models in the unit. Missing means one. */
     modelCount?: number;
     /** Kept equal to stages.painted, so older code and backups still read it. */
@@ -43,35 +44,16 @@ const clampCount = (value: unknown, models: number) => Math.min(models, Math.max
 export function recordStages(record: Pick<ProgressRecord, "modelCount" | "modelsPainted" | "stages">): StageCounts {
     const models = Math.max(1, Math.floor(Number(record.modelCount) || 1));
     const counts = {} as StageCounts;
-    let previous = models;
     for (const { id } of STAGES) {
         const raw = record.stages ? record.stages[id] : record.modelsPainted;
-        counts[id] = Math.min(previous, clampCount(raw, models));
-        previous = counts[id];
+        counts[id] = clampCount(raw, models);
     }
     return counts;
 }
 
 /** Sets one stage's count, raising earlier stages and lowering later ones so the order still holds. */
 export function setStage(counts: StageCounts, stage: StageId, value: number, models: number): StageCounts {
-    const target = clampCount(value, models);
-    const index = STAGES.findIndex((s) => s.id === stage);
-    const next = { ...counts };
-    STAGES.forEach(({ id }, i) => {
-        if (i < index) next[id] = Math.max(Math.min(next[id], models), target);
-        else if (i === index) next[id] = target;
-        else next[id] = Math.min(next[id], target);
-    });
-    return next;
-}
-
-/** Models whose furthest stage is each one, plus those not started, for a stacked bar. */
-export function stageSegments(counts: StageCounts, models: number): { notStarted: number; segments: Array<{ id: StageId; label: string; models: number }> } {
-    const segments = STAGES.map((stage, i) => {
-        const next = STAGES[i + 1];
-        return { id: stage.id, label: stage.label, models: counts[stage.id] - (next ? counts[next.id] : 0) };
-    });
-    return { notStarted: models - counts.built, segments };
+    return { ...counts, [stage]: clampCount(value, models) };
 }
 
 export interface Progress {
@@ -85,7 +67,8 @@ export interface Progress {
 const empty = (): Progress => ({ models: 0, painted: 0, units: 0, unitsDone: 0 });
 
 /** A record's model count (at least one) and painted models (never more than that). */
-export function recordModels(record: Pick<ProgressRecord, "modelCount" | "modelsPainted" | "stages">): { models: number; painted: number } {
+export function recordModels(record: Pick<ProgressRecord, "recipeOnly" | "modelCount" | "modelsPainted" | "stages">): { models: number; painted: number } {
+    if (record.recipeOnly) return { models: 1, painted: 0 };
     const models = Math.max(1, Math.floor(Number(record.modelCount) || 1));
     return { models, painted: recordStages(record).painted };
 }
@@ -129,6 +112,7 @@ export function loadProgressRecords(): ProgressRecord[] {
             .map((r) => ({
                 id: r.id, name: String(r.name ?? ""), faction: String(r.faction ?? ""),
                 unitType: typeof r.unitType === "string" ? r.unitType : undefined,
+                recipeOnly: r.recipeOnly === true,
                 modelCount: typeof r.modelCount === "number" ? r.modelCount : undefined,
                 modelsPainted: typeof r.modelsPainted === "number" ? r.modelsPainted : undefined,
             }));

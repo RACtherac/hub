@@ -3,10 +3,13 @@ import { useNavigate } from "react-router-dom";
 import "../components/styles/paint-tracker.css";
 import PaintPicker from "../components/PaintPicker/PaintPicker";
 import { loadInventory, type InventoryPaint } from "../utils/paintInventory";
-import { UNIT_TYPES, collectionProgress, recordModels, recordStages, setStage, type StageCounts } from "../utils/paintProgress";
+import { UNIT_TYPES, collectionProgress, recordModels, recordStages, type StageCounts } from "../utils/paintProgress";
 import { loadGoal, loadHistory, saveGoal, saveHistory, withChange, type PaintGoal } from "../utils/paintHistory";
 import { GoalPanel, StageBar, StageEditor } from "../components/PaintProgress/PaintProgress";
+import { resizeImageToDataUrl } from "../utils/imageResize";
 
+
+/** One paint used by a miniature and the part or technique it is applied to. */
 interface PaintEntry {
   id: string;
   brand: string;
@@ -15,20 +18,27 @@ interface PaintEntry {
   technique: string;
 }
 
+/** A named group of paints, such as armor, cloth, or weapons. */
 interface PaintCollection {
   id: string;
   name: string;
   paints: PaintEntry[];
+  copiedFrom?: { id: string; name: string };
 }
 
+/** Stored record for a miniature, including its recipe and painting progress. */
 interface MiniatureRecord {
   id: string;
   name: string;
   faction: string;
+  group?: string;
   imageBase64: string;
   collections: PaintCollection[];
   notes: string;
   createdAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  recipeOnly?: boolean;
   // Pinned minis are listed first, and by name in the inventory's "Used in".
   pinned?: boolean;
   /** Character, Battleline, Vehicle… (UNIT_TYPES). */
@@ -43,6 +53,7 @@ interface MiniatureRecord {
 
 /** "3 / 5 painted", or "✓ painted" when every model is done. */
 function progressLabel(record: MiniatureRecord): string {
+  if (record.recipeOnly) return "Recipe only";
   const { models, painted } = recordModels(record);
   return painted >= models ? "✓ painted" : `${painted} / ${models} painted`;
 }
@@ -98,12 +109,10 @@ function GalleryCard({
   record,
   onClick,
   onTogglePin,
-  onPaintOne,
 }: {
   record: MiniatureRecord;
   onClick: () => void;
   onTogglePin: () => void;
-  onPaintOne: () => void;
 }) {
   const { models, painted } = recordModels(record);
   return (
@@ -133,23 +142,20 @@ function GalleryCard({
       <div className="pt-card-body">
         <p className="pt-card-faction">
           {record.faction || "Unknown Faction"}
+          {record.group && <span className="pt-card-type"> · {record.group}</span>}
           {record.unitType && <span className="pt-card-type"> · {record.unitType}</span>}
         </p>
         <h3 className="pt-card-name">{record.name || "Untitled Miniature"}</h3>
-        <div className={painted >= models ? "pt-card-progress done" : "pt-card-progress"}>
-          <span>{progressLabel(record)}</span>
-          {painted < models && (
-            <button
-              type="button"
-              className="pt-paint-one-btn"
-              title="One more model painted"
-              onClick={(e) => { e.stopPropagation(); onPaintOne(); }}
-            >
-              +1
-            </button>
-          )}
-        </div>
-        <StageBar counts={recordStages(record)} models={models} />
+        {record.recipeOnly ? (
+          <div className="pt-card-progress done"><span>Recipe only</span></div>
+        ) : (
+          <>
+            <div className={painted >= models ? "pt-card-progress done" : "pt-card-progress"}>
+              <span>{progressLabel(record)}</span>
+            </div>
+            <StageBar counts={recordStages(record)} models={models} />
+          </>
+        )}
         <p className="pt-card-date">
           {new Date(record.createdAt).toLocaleDateString("en-GB", {
             day: "numeric",
@@ -182,6 +188,7 @@ function DetailView({
   onTogglePin: () => void;
   onStagesChange: (stages: StageCounts) => void;
 }) {
+  // Export the complete record, including its paint recipe and progress metadata.
   function exportRecord() {
     const data = { version: 1, exportedAt: new Date().toISOString(), records: [record] };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -193,6 +200,7 @@ function DetailView({
     URL.revokeObjectURL(url);
   }
 
+  // Build a printable HTML document so the browser can generate a PDF without a server.
   function exportPDF() {
     const cols = record.collections
       .map((c) => ({ ...c, paints: c.paints.filter((p) => p.color || p.brand) }))
@@ -318,20 +326,29 @@ function DetailView({
               month: "long",
               year: "numeric",
             })}
+            {record.startedAt && ` · Started ${new Date(`${record.startedAt}T00:00:00`).toLocaleDateString("en-GB")}`}
+            {record.finishedAt && ` · Finished ${new Date(`${record.finishedAt}T00:00:00`).toLocaleDateString("en-GB")}`}
           </p>
         </div>
 
         <div className="pt-detail-info-col">
-          <p className="pt-detail-faction">{record.faction || "Unknown Faction"}</p>
+          <p className="pt-detail-faction">
+            {record.faction || "Unknown Faction"}
+            {record.group && ` · ${record.group}`}
+          </p>
           <h2 className="pt-detail-name">{record.name || "Untitled Miniature"}</h2>
-          <div className="pt-detail-progress">
-            <span>
-              {record.unitType ? `${record.unitType} · ` : ""}
-              {recordModels(record).models} model{recordModels(record).models !== 1 ? "s" : ""} · {progressLabel(record)}
-            </span>
-            <StageBar counts={recordStages(record)} models={recordModels(record).models} />
-            <StageEditor counts={recordStages(record)} models={recordModels(record).models} onChange={onStagesChange} />
-          </div>
+          {record.recipeOnly ? (
+            <p className="pt-detail-progress-label">Recipe only · no model progress</p>
+          ) : (
+            <div className="pt-detail-progress">
+              <span>
+                {record.unitType ? `${record.unitType} · ` : ""}
+                {recordModels(record).models} model{recordModels(record).models !== 1 ? "s" : ""} · {progressLabel(record)}
+              </span>
+              <StageBar counts={recordStages(record)} models={recordModels(record).models} />
+              <StageEditor counts={recordStages(record)} models={recordModels(record).models} onChange={onStagesChange} />
+            </div>
+          )}
 
           {record.notes && (
             <p className="pt-detail-notes">{record.notes}</p>
@@ -378,35 +395,55 @@ function DetailView({
 
 function EditorForm({
   initial,
+  groupSuggestions,
+  reusableRecipes,
   onSave,
   onCancel,
 }: {
   initial?: MiniatureRecord;
+  groupSuggestions: string[];
+  reusableRecipes: MiniatureRecord[];
   onSave: (record: MiniatureRecord) => void;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [faction, setFaction] = useState(initial?.faction ?? "");
+  const [group, setGroup] = useState(initial?.group ?? "");
   const [imageBase64, setImageBase64] = useState(initial?.imageBase64 ?? "");
   const [collections, setCollections] = useState<PaintCollection[]>(
     initial?.collections?.length ? initial.collections : [newCollection()]
   );
+  const [recipeToAddId, setRecipeToAddId] = useState("");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [startedAt, setStartedAt] = useState(initial?.startedAt ?? "");
+  const [finishedAt, setFinishedAt] = useState(initial?.finishedAt ?? "");
+  const [recipeOnly, setRecipeOnly] = useState(initial?.recipeOnly ?? false);
   const [unitType, setUnitType] = useState(initial?.unitType ?? "");
   const [modelCount, setModelCount] = useState(initial?.modelCount ?? 1);
+  const [modelCountInput, setModelCountInput] = useState(String(initial?.modelCount ?? 1));
   const [stages, setStages] = useState<StageCounts>(() => recordStages(initial ?? {}));
   const [inventory] = useState<InventoryPaint[]>(loadInventory);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragPaint = useRef<{ collectionId: string; paintId: string } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [dropTargetPaint, setDropTargetPaint] = useState<{ collectionId: string; paintId: string } | null>(null);
+  const [imageError, setImageError] = useState("");
+  const [imageBusy, setImageBusy] = useState(false);
 
-  function handleImage(e: React.ChangeEvent<HTMLInputElement>) {
+  // Store the selected image as a data URL so it can be kept in local storage.
+  async function handleImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setImageBase64(reader.result as string);
-    reader.readAsDataURL(file);
+    setImageError("");
+    setImageBusy(true);
+    try {
+      setImageBase64(await resizeImageToDataUrl(file, 1200, 0.82));
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : "That image couldn't be used.");
+    } finally {
+      setImageBusy(false);
+      e.target.value = "";
+    }
   }
 
   // ── Collection mutations ──
@@ -416,6 +453,22 @@ function EditorForm({
 
   function removeCollection(id: string) {
     setCollections((prev) => prev.filter((c) => c.id !== id));
+  }
+
+  function addSavedRecipe() {
+    const recipe = reusableRecipes.find((item) => item.id === recipeToAddId);
+    if (!recipe) return;
+    const copiedCollections = recipe.collections.map((collection) => ({
+      ...collection,
+      id: crypto.randomUUID(),
+      copiedFrom: { id: recipe.id, name: recipe.name || "Untitled recipe" },
+      paints: collection.paints.map((paint) => ({ ...paint, id: crypto.randomUUID() })),
+    }));
+    setCollections((prev) => [...prev, ...copiedCollections]);
+  }
+
+  function removeCopiedRecipe(recipeId: string) {
+    setCollections((prev) => prev.filter((collection) => collection.copiedFrom?.id !== recipeId));
   }
 
   function renameCollection(id: string, value: string) {
@@ -522,15 +575,19 @@ function EditorForm({
   }
 
   function handleSave() {
-    const counts = recordStages({ modelCount, stages });
+    const counts = recipeOnly ? recordStages({ modelCount: 1, stages: undefined }) : recordStages({ modelCount, stages });
     const record: MiniatureRecord = {
       id: initial?.id ?? crypto.randomUUID(),
       name,
       faction,
+      group: group.trim() || undefined,
       imageBase64,
       collections,
       notes,
       createdAt: initial?.createdAt ?? new Date().toISOString(),
+      startedAt: startedAt || undefined,
+      finishedAt: finishedAt || undefined,
+      recipeOnly,
       pinned: initial?.pinned,
       unitType: unitType || undefined,
       modelCount: Math.max(1, modelCount),
@@ -539,6 +596,15 @@ function EditorForm({
     };
     onSave(record);
   }
+
+  const importedRecipes = [...collections.reduce((sources, collection) => {
+    const source = collection.copiedFrom;
+    if (source) {
+      const current = sources.get(source.id);
+      sources.set(source.id, { ...source, collectionCount: (current?.collectionCount ?? 0) + 1 });
+    }
+    return sources;
+  }, new Map<string, { id: string; name: string; collectionCount: number }>()).values()];
 
   return (
     <div className="pt-editor">
@@ -574,6 +640,8 @@ function EditorForm({
             style={{ display: "none" }}
             onChange={handleImage}
           />
+          {imageBusy && <p className="pt-field-hint">Resizing image…</p>}
+          {imageError && <p className="pt-image-error" role="alert">{imageError}</p>}
           {imageBase64 && (
             <button
               className="pt-clear-img"
@@ -610,6 +678,38 @@ function EditorForm({
             />
           </div>
 
+          <div className="pt-field-group">
+            <label className="pt-label" htmlFor="pt-miniature-group">Group</label>
+            <input
+              id="pt-miniature-group"
+              className="pt-input"
+              list="pt-miniature-groups"
+              placeholder="e.g. Project 2026, Army box, Commission…"
+              value={group}
+              onChange={(e) => setGroup(e.target.value)}
+            />
+            <datalist id="pt-miniature-groups">
+              {groupSuggestions.map((value) => <option key={value} value={value} />)}
+            </datalist>
+            <p className="pt-field-hint">Optional. Use groups for projects, commissions, army boxes or any collection you want to filter.</p>
+          </div>
+
+          <label className="pt-checkbox-row">
+            <input type="checkbox" checked={recipeOnly} onChange={(e) => setRecipeOnly(e.target.checked)} />
+            <span>Recipe only — no model count or painting progress</span>
+          </label>
+
+          <div className="pt-field-row">
+            <div className="pt-field-group">
+              <label className="pt-label" htmlFor="pt-started-at">Started</label>
+              <input id="pt-started-at" className="pt-input" type="date" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
+            </div>
+            <div className="pt-field-group">
+              <label className="pt-label" htmlFor="pt-finished-at">Finished</label>
+              <input id="pt-finished-at" className="pt-input" type="date" value={finishedAt} onChange={(e) => setFinishedAt(e.target.value)} />
+            </div>
+          </div>
+
           <div className="pt-field-row">
             <div className="pt-field-group">
               <label className="pt-label" htmlFor="pt-unit-type">Unit Type</label>
@@ -618,31 +718,40 @@ function EditorForm({
                 {UNIT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
+            {!recipeOnly && (
+              <div className="pt-field-group">
+                <label className="pt-label" htmlFor="pt-model-count">Models in Unit</label>
+                <input
+                  id="pt-model-count"
+                  className="pt-input"
+                  type="number"
+                  min={1}
+                  value={modelCountInput}
+                  onFocus={(e) => e.currentTarget.select()}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setModelCountInput(value);
+                    if (value !== "" && Number.isFinite(Number(value))) {
+                      const next = Math.max(1, Math.floor(Number(value)));
+                      setModelCount(next);
+                      setStages((current) => recordStages({ modelCount: next, stages: current }));
+                    }
+                  }}
+                  onBlur={() => setModelCountInput(String(modelCount))}
+                />
+              </div>
+            )}
+          </div>
+          {!recipeOnly && (
             <div className="pt-field-group">
-              <label className="pt-label" htmlFor="pt-model-count">Models in Unit</label>
-              <input
-                id="pt-model-count"
-                className="pt-input"
-                type="number"
-                min={1}
-                value={modelCount}
-                onChange={(e) => {
-                  const next = Math.max(1, Number(e.target.value) || 1);
-                  setModelCount(next);
-                  // Fewer models: no stage can have more than there are.
-                  setStages((s) => recordStages({ modelCount: next, stages: s }));
-                }}
-              />
+              <span className="pt-label">Progress</span>
+              <StageEditor counts={stages} models={modelCount} onChange={setStages} />
+              <p className="pt-field-hint">
+                Each stage is tracked independently. Battle Ready is the count used by the progress tracker,
+                your goal and the army builder.
+              </p>
             </div>
-          </div>
-          <div className="pt-field-group">
-            <span className="pt-label">Progress</span>
-            <StageEditor counts={stages} models={modelCount} onChange={setStages} />
-            <p className="pt-field-hint">
-              Raising a stage also raises the ones before it. The Painted count is what the progress tracker,
-              your goal and the army builder use.
-            </p>
-          </div>
+          )}
 
           <div className="pt-field-group">
             <label className="pt-label">Notes</label>
@@ -659,6 +768,47 @@ function EditorForm({
             <span className="pt-recipe-label">// paint recipe</span>
             <div className="pt-recipe-line" />
           </div>
+
+          <div className="pt-recipe-import">
+            {reusableRecipes.length > 0 ? (
+              <>
+                <select
+                  className="pt-input"
+                  aria-label="Choose a saved recipe to add"
+                  value={recipeToAddId}
+                  onChange={(e) => setRecipeToAddId(e.target.value)}
+                >
+                  <option value="">Add collections from a saved recipe…</option>
+                  {reusableRecipes.map((recipe) => (
+                    <option key={recipe.id} value={recipe.id}>
+                      {recipe.name || "Untitled recipe"}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="pt-io-btn" disabled={!recipeToAddId} onClick={addSavedRecipe}>
+                  Copy recipe
+                </button>
+                <p className="pt-field-hint">All collections and paints are copied here; later edits won't change the saved recipe.</p>
+              </>
+            ) : (
+              <p className="pt-field-hint">Mark a saved record as “Recipe only” to reuse all its paint collections here.</p>
+            )}
+          </div>
+
+          {importedRecipes.length > 0 && (
+            <div className="pt-imported-recipes" aria-label="Copied recipes">
+              {importedRecipes.map((recipe) => (
+                <div className="pt-imported-recipe" key={recipe.id}>
+                  <span>
+                    From <strong>{recipe.name}</strong> · {recipe.collectionCount} collection{recipe.collectionCount === 1 ? "" : "s"}
+                  </span>
+                  <button type="button" className="pt-io-btn" onClick={() => removeCopiedRecipe(recipe.id)}>
+                    Remove copied collections
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {collections.map((col, colIndex) => (
             <div
@@ -772,6 +922,7 @@ type View =
   | { type: "detail"; id: string }
   | { type: "editor"; id: string | null };
 
+/** Match a paint row against the gallery search text. */
 function matchesPaint(paint: PaintEntry, q: string): boolean {
   return (
     paint.color.toLowerCase().includes(q) ||
@@ -790,8 +941,11 @@ export default function PaintTracker() {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
+  const [factionFilter, setFactionFilter] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
 
+  // Export a versioned JSON backup that can be restored by the import control.
   function exportAllRecords() {
     const data = { version: 1, exportedAt: new Date().toISOString(), records };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -803,6 +957,7 @@ export default function PaintTracker() {
     URL.revokeObjectURL(url);
   }
 
+  // Import only records whose IDs are not already in the local library.
   function importRecords(file: File) {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -855,13 +1010,6 @@ export default function PaintTracker() {
     if (record) replaceRecord(withStages(record, stages));
   }
 
-  function paintOne(id: string) {
-    const record = records.find((r) => r.id === id);
-    if (!record) return;
-    const stages = recordStages(record);
-    changeStages(id, setStage(stages, "painted", stages.painted + 1, recordModels(record).models));
-  }
-
   function togglePin(id: string) {
     setRecords((prev) => prev.map((r) => (r.id === id ? { ...r, pinned: !r.pinned } : r)));
   }
@@ -890,15 +1038,28 @@ export default function PaintTracker() {
 
   const q = searchQuery.trim().toLowerCase();
   const progress = collectionProgress(records);
+  const factionOptions = [...new Set(records.map((r) => r.faction?.trim()).filter((value): value is string => !!value))]
+    .sort((a, b) => a.localeCompare(b));
+  const groupOptions = [...new Set(records.map((r) => r.group?.trim()).filter((value): value is string => !!value))]
+    .sort((a, b) => a.localeCompare(b));
   const filteredRecords = (q
     ? records.filter((r) =>
         r.name.toLowerCase().includes(q) ||
+        r.faction.toLowerCase().includes(q) ||
+        (r.group ?? "").toLowerCase().includes(q) ||
         r.collections.some((c) => c.paints.some((p) => matchesPaint(p, q)))
       )
     : records
   )
     .filter((r) => !typeFilter || (r.unitType || "Other") === typeFilter)
-    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+    .filter((r) => !factionFilter || r.faction === factionFilter)
+    .filter((r) => !groupFilter || r.group === groupFilter)
+    .sort((a, b) =>
+      Number(!!b.pinned) - Number(!!a.pinned) ||
+      (a.faction || "Unknown Faction").localeCompare(b.faction || "Unknown Faction") ||
+      (a.group || "").localeCompare(b.group || "") ||
+      (a.name || "").localeCompare(b.name || "")
+    );
 
   return (
     <div className="pt-page">
@@ -928,12 +1089,31 @@ export default function PaintTracker() {
               <input
                 className="pt-search-input"
                 type="text"
-                placeholder="Search by name, color, brand, or area…"
+                placeholder="Search by name, faction, group, color, brand, or area…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
                 <button className="pt-search-clear" onClick={() => setSearchQuery("")}>×</button>
+              )}
+            </div>
+            <div className="pt-library-filters" aria-label="Library filters">
+              <select className="pt-input" value={factionFilter} onChange={(e) => setFactionFilter(e.target.value)} aria-label="Filter by faction">
+                <option value="">All factions</option>
+                {factionOptions.map((faction) => <option key={faction} value={faction}>{faction}</option>)}
+              </select>
+              <select className="pt-input" value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter by group">
+                <option value="">All groups</option>
+                {groupOptions.map((group) => <option key={group} value={group}>{group}</option>)}
+              </select>
+              {(factionFilter || groupFilter) && (
+                <button
+                  type="button"
+                  className="pt-io-btn"
+                  onClick={() => { setFactionFilter(""); setGroupFilter(""); }}
+                >
+                  Clear filters
+                </button>
               )}
             </div>
             <div className="pt-actions-right">
@@ -1012,7 +1192,6 @@ export default function PaintTracker() {
                   record={r}
                   onClick={() => setView({ type: "detail", id: r.id })}
                   onTogglePin={() => togglePin(r.id)}
-                  onPaintOne={() => paintOne(r.id)}
                 />
               ))}
             </section>
@@ -1035,6 +1214,8 @@ export default function PaintTracker() {
       {view.type === "editor" && (
         <EditorForm
           initial={view.id ? currentRecord : undefined}
+          groupSuggestions={groupOptions}
+          reusableRecipes={records.filter((record) => record.recipeOnly && record.id !== view.id)}
           onSave={handleSave}
           onCancel={() =>
             view.id

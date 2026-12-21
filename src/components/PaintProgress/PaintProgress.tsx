@@ -1,22 +1,21 @@
 import { useState } from "react";
-import { STAGES, setStage, stageSegments, type StageCounts, type StageId } from "../../utils/paintProgress";
+import { STAGES, setStage, type StageCounts, type StageId } from "../../utils/paintProgress";
 import { goalProgress, weeklyTotals, type HistoryEntry, type PaintGoal } from "../../utils/paintHistory";
 
-// Later stages are darker steps of the accent: one hue, light → dark, because the stages are ordered.
+// Each stage has its own track; shade distinguishes stages at a glance.
 const STAGE_SHADE: Record<StageId, number> = { built: 0.25, primed: 0.4, basecoat: 0.55, painted: 0.78, based: 1 };
 
-/** One bar split by how far each model has got. */
+/** Independent progress tracks for each stage, allowing later stages to exceed earlier ones. */
 export function StageBar({ counts, models, legend = false }: { counts: StageCounts; models: number; legend?: boolean }) {
-  const { notStarted, segments } = stageSegments(counts, models);
-  const summary = [...segments.filter((s) => s.models).map((s) => `${s.models} ${s.label.toLowerCase()}`), notStarted ? `${notStarted} not started` : ""]
-    .filter(Boolean).join(", ");
+  const summary = STAGES.map((stage) => `${counts[stage.id]} of ${models} ${stage.label.toLowerCase()}`).join(", ");
   return (
     <div className="pt-stage">
-      <div className="pt-stage-bar" role="img" aria-label={`Of ${models} models: ${summary}`} title={summary}>
-        {segments.map((s) => s.models > 0 && (
-          <span key={s.id} className="pt-stage-seg" style={{ flexGrow: s.models, opacity: STAGE_SHADE[s.id] }} />
+      <div className="pt-stage-bars" role="img" aria-label={summary} title={summary}>
+        {STAGES.map((stage) => (
+          <span className="pt-stage-track" key={stage.id}>
+            <span className="pt-stage-fill" style={{ width: `${models ? (counts[stage.id] / models) * 100 : 0}%`, opacity: STAGE_SHADE[stage.id] }} />
+          </span>
         ))}
-        {notStarted > 0 && <span className="pt-stage-seg pt-stage-empty" style={{ flexGrow: notStarted }} />}
       </div>
       {legend && (
         <ul className="pt-stage-legend">
@@ -32,7 +31,7 @@ export function StageBar({ counts, models, legend = false }: { counts: StageCoun
   );
 }
 
-/** A row per stage with − / + and "all". Changing one stage keeps the others in order. */
+/** A row per independent stage with − / + and "all". */
 export function StageEditor({ counts, models, onChange }: { counts: StageCounts; models: number; onChange: (next: StageCounts) => void }) {
   const set = (id: StageId, value: number) => onChange(setStage(counts, id, value, models));
   return (
@@ -68,7 +67,7 @@ function WeeklyChart({ history }: { history: HistoryEntry[] }) {
         <div className="pt-chart-bars" onMouseLeave={() => setHover(null)}>
           {total === 0 && (
             <p className="pt-chart-empty">
-              Nothing painted yet in these weeks. Press +1 on a mini, or raise its Painted stage, and it shows up here.
+              Nothing painted yet in these weeks. Raise a miniature's Battle Ready stage and it shows up here.
             </p>
           )}
           {weeks.map((w, i) => (
