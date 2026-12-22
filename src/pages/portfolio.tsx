@@ -6,7 +6,7 @@ import swedishCvPdf from "../assets/portfolio/Oscar Hugosson CV - Swedish.pdf.pd
 import englishCvPdf from "../assets/portfolio/Oscar Hugosson CV - English.pdf.pdf";
 import "../components/styles/portfolio.css";
 
-const skills = ["React", "TypeScript", "HTML5", "CSS3", "SQL", "C#", "Agile", "JavaScript"];
+const skills = ["React", "TypeScript", "HTML5", "CSS3", "SQL", "C#", "Agile", "JavaScript", "git","Node.js","Unity","Blender"];
 
 const projects = [
   { name: "Warhammer Army Builder", description: "Create and visualise your army lists.", path: "/warhammer-army-builder" },
@@ -15,6 +15,7 @@ const projects = [
   { name: "Mini Paint Tracker", description: "Save paint recipes and photos for your miniatures.", path: "/paint-tracker" },
   { name: "Pixel Art Editor", description: "Draw pixel art on an 8×8, 16×16, or 32×32 canvas.", path: "/pixel-art" },
   { name: "Tactics Game", description: "Turn-based strategy — pick a faction and fight the PC or a friend.", path: "/tactics-game" },
+  { name: "Game Portfolio", description: "A showcase of my games, artwork, and future downloads.", path: "/game-portfolio" },
   { name: "Kanban Board", description: "Drag-and-drop task board with To Do, In Progress, and Done columns.", path: "/todo-app" },
   { name: "Password Strength Checker", description: "Analyse a password's strength, entropy, and get improvement suggestions.", path: "/password-strength" },
   { name: "Rate Limiter Demo", description: "Fire requests at a live API and watch the rate limiter block you at 5 per 10s.", path: "/rate-limiter" },

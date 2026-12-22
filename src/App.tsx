@@ -13,6 +13,7 @@ const PaintInventory = lazy(() => import("./pages/paint-inventory"));
 const TodoApp = lazy(() => import("./pages/todo-app"));
 const PixelArt = lazy(() => import("./pages/pixel-art"));
 const TacticsGame = lazy(() => import("./pages/tactics-game"));
+const GamePortfolio = lazy(() => import("./pages/game-portfolio"));
 const PasswordStrength = lazy(() => import("./pages/password-strength"));
 const RateLimiter = lazy(() => import("./pages/rate-limiter"));
 const Magazine = lazy(() => import("./pages/magazine"));
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/todo-app" element={<TodoApp />} />
           <Route path="/pixel-art" element={<PixelArt />} />
           <Route path="/tactics-game" element={<TacticsGame />} />
+          <Route path="/game-portfolio" element={<GamePortfolio />} />
           <Route path="/password-strength" element={<PasswordStrength />} />
           <Route path="/rate-limiter" element={<RateLimiter />} />
           <Route path="/blog" element={<Magazine />} />
