@@ -93,6 +93,29 @@
   line-height: 1.8;
 }
 
+.gp-disclaimer {
+  max-width: 38rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid #e05a5a;
+  background: #e05a5a12;
+}
+
+.gp-disclaimer h3 {
+  margin: 0 0 0.35rem;
+  color: #e05a5a;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gp-disclaimer p {
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
 .gp-actions {
   display: flex;
   flex-wrap: wrap;

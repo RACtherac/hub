@@ -83,8 +83,16 @@ function loadRecords(): MiniatureRecord[] {
   }
 }
 
-function saveRecords(records: MiniatureRecord[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+function saveRecords(records: MiniatureRecord[]): string | null {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    return null;
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED")) {
+      return "Browser storage is full. Remove an image or export and clear some records.";
+    }
+    return "This change couldn't be saved in browser storage.";
+  }
 }
 
 function newPaint(): PaintEntry {
@@ -141,7 +149,7 @@ function GalleryCard({
       </div>
       <div className="pt-card-body">
         <p className="pt-card-faction">
-          {record.faction || "Unknown Faction"}
+          {record.faction || "No faction"}
           {record.group && <span className="pt-card-type"> · {record.group}</span>}
           {record.unitType && <span className="pt-card-type"> · {record.unitType}</span>}
         </p>
@@ -259,7 +267,7 @@ function DetailView({
   <div class="header">
     ${imageHTML}
     <div class="meta">
-      <p class="faction">${record.faction || "Unknown Faction"}</p>
+      <p class="faction">${record.faction || "No faction"}</p>
       <h1 class="mini-name">${record.name || "Untitled Miniature"}</h1>
       <p class="date">Recorded ${new Date(record.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
       ${record.notes ? `<p class="notes">${record.notes}</p>` : ""}
@@ -333,7 +341,7 @@ function DetailView({
 
         <div className="pt-detail-info-col">
           <p className="pt-detail-faction">
-            {record.faction || "Unknown Faction"}
+            {record.faction || "No faction"}
             {record.group && ` · ${record.group}`}
           </p>
           <h2 className="pt-detail-name">{record.name || "Untitled Miniature"}</h2>
@@ -408,6 +416,7 @@ function EditorForm({
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [faction, setFaction] = useState(initial?.faction ?? "");
+  const [noFaction, setNoFaction] = useState(initial ? !initial.faction : false);
   const [group, setGroup] = useState(initial?.group ?? "");
   const [imageBase64, setImageBase64] = useState(initial?.imageBase64 ?? "");
   const [collections, setCollections] = useState<PaintCollection[]>(
@@ -437,7 +446,7 @@ function EditorForm({
     setImageError("");
     setImageBusy(true);
     try {
-      setImageBase64(await resizeImageToDataUrl(file, 1200, 0.82));
+      setImageBase64(await resizeImageToDataUrl(file, 800, 0.72));
     } catch (error) {
       setImageError(error instanceof Error ? error.message : "That image couldn't be used.");
     } finally {
@@ -579,7 +588,7 @@ function EditorForm({
     const record: MiniatureRecord = {
       id: initial?.id ?? crypto.randomUUID(),
       name,
-      faction,
+      faction: noFaction ? "" : faction.trim(),
       group: group.trim() || undefined,
       imageBase64,
       collections,
@@ -669,13 +678,31 @@ function EditorForm({
           </div>
 
           <div className="pt-field-group">
-            <label className="pt-label">Faction</label>
-            <input
-              className="pt-input"
-              placeholder="e.g. Ultramarines, Death Guard…"
-              value={faction}
-              onChange={(e) => setFaction(e.target.value)}
-            />
+            <div className="pt-field-label-row">
+              <label className="pt-label">Faction</label>
+              <button
+                type="button"
+                className={noFaction ? "pt-io-btn active" : "pt-io-btn"}
+                aria-pressed={noFaction}
+                onClick={() => {
+                  setNoFaction((current) => !current);
+                  if (!noFaction) setFaction("");
+                }}
+              >
+                {noFaction ? "Faction not required ✓" : "No faction"}
+              </button>
+            </div>
+            {!noFaction && (
+              <input
+                className="pt-input"
+                placeholder="e.g. Ultramarines, Death Guard…"
+                value={faction}
+                onChange={(e) => setFaction(e.target.value)}
+              />
+            )}
+            {noFaction && (
+              <p className="pt-field-hint">This miniature will be saved without a faction.</p>
+            )}
           </div>
 
           <div className="pt-field-group">
@@ -943,6 +970,8 @@ export default function PaintTracker() {
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
   const [factionFilter, setFactionFilter] = useState("");
   const [groupFilter, setGroupFilter] = useState("");
+  const [sortOption, setSortOption] = useState<"name-asc" | "name-desc" | "faction" | "newest">("name-asc");
+  const [storageError, setStorageError] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
 
   // Export a versioned JSON backup that can be restored by the import control.
@@ -978,7 +1007,7 @@ export default function PaintTracker() {
   }
 
   useEffect(() => {
-    saveRecords(records);
+    setStorageError(saveRecords(records) ?? "");
   }, [records]);
 
   // Every change to a mini's painted count is logged for the goal and the weekly chart.
@@ -1040,6 +1069,8 @@ export default function PaintTracker() {
   const progress = collectionProgress(records);
   const factionOptions = [...new Set(records.map((r) => r.faction?.trim()).filter((value): value is string => !!value))]
     .sort((a, b) => a.localeCompare(b));
+  const hasFactionlessRecords = records.some((r) => !r.faction?.trim());
+  const hasRecipeOnlyRecords = records.some((r) => r.recipeOnly);
   const groupOptions = [...new Set(records.map((r) => r.group?.trim()).filter((value): value is string => !!value))]
     .sort((a, b) => a.localeCompare(b));
   const filteredRecords = (q
@@ -1052,17 +1083,42 @@ export default function PaintTracker() {
     : records
   )
     .filter((r) => !typeFilter || (r.unitType || "Other") === typeFilter)
-    .filter((r) => !factionFilter || r.faction === factionFilter)
-    .filter((r) => !groupFilter || r.group === groupFilter)
-    .sort((a, b) =>
-      Number(!!b.pinned) - Number(!!a.pinned) ||
-      (a.faction || "Unknown Faction").localeCompare(b.faction || "Unknown Faction") ||
-      (a.group || "").localeCompare(b.group || "") ||
-      (a.name || "").localeCompare(b.name || "")
-    );
+    .filter((r) => {
+      if (!factionFilter) return true;
+      if (factionFilter === "__no_faction__") return !r.faction?.trim();
+      return r.faction === factionFilter;
+    })
+    .filter((r) => {
+      if (!groupFilter) return true;
+      if (groupFilter === "__recipe_only__") return !!r.recipeOnly;
+      return r.group === groupFilter;
+    })
+    .sort((a, b) => {
+      const pinnedSort = Number(!!b.pinned) - Number(!!a.pinned);
+      if (pinnedSort !== 0) return pinnedSort;
+
+      if (sortOption === "name-desc") {
+        return (b.name || "").localeCompare(a.name || "", undefined, { sensitivity: "base" });
+      }
+      if (sortOption === "faction") {
+        return (
+          (a.faction || "No faction").localeCompare(b.faction || "No faction", undefined, { sensitivity: "base" }) ||
+          (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" })
+        );
+      }
+      if (sortOption === "newest") {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+      return (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
+    });
 
   return (
     <div className="pt-page">
+      {storageError && (
+        <div className="pt-storage-error" role="alert">
+          {storageError}
+        </div>
+      )}
       {/* Top bar */}
       <div className="pt-topbar">
         <button className="pt-topbar-back" onClick={() => navigate("/")}>
@@ -1100,11 +1156,24 @@ export default function PaintTracker() {
             <div className="pt-library-filters" aria-label="Library filters">
               <select className="pt-input" value={factionFilter} onChange={(e) => setFactionFilter(e.target.value)} aria-label="Filter by faction">
                 <option value="">All factions</option>
+                {hasFactionlessRecords && <option value="__no_faction__">No faction</option>}
                 {factionOptions.map((faction) => <option key={faction} value={faction}>{faction}</option>)}
               </select>
               <select className="pt-input" value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter by group">
                 <option value="">All groups</option>
+                {hasRecipeOnlyRecords && <option value="__recipe_only__">Recipe only</option>}
                 {groupOptions.map((group) => <option key={group} value={group}>{group}</option>)}
+              </select>
+              <select
+                className="pt-input"
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value as "name-asc" | "name-desc" | "faction" | "newest")}
+                aria-label="Sort miniatures"
+              >
+                <option value="name-asc">Name A-Z</option>
+                <option value="name-desc">Name Z-A</option>
+                <option value="faction">Faction A-Z</option>
+                <option value="newest">Recently added</option>
               </select>
               {(factionFilter || groupFilter) && (
                 <button

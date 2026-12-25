@@ -79,17 +79,17 @@ export default function Magazine() {
         <button className="mg-topbar-back" onClick={() => navigate("/")}>
           ← OH<span>/</span>Hub
         </button>
-        <span className="mg-topbar-label">The Log · No. 4</span>
+        <span className="mg-topbar-label">The Log · No. 5</span>
       </div>
 
       {/* Masthead */}
       <header className="mg-masthead">
         <div className="mg-masthead-meta">
-          <span>Vol. 1</span>
+          <span>Vol. 2</span>
           <span className="mg-dot">·</span>
-          <span>No. 4</span>
+          <span>No. 5</span>
           <span className="mg-dot">·</span>
-          <span>Spring 2026</span>
+          <span>winter 2026</span>
         </div>
         <h1 className="mg-masthead-title">THE LOG</h1>
         <p className="mg-masthead-tagline">
@@ -266,18 +266,15 @@ export default function Magazine() {
             topContent={
               <>
                 <p>
-                  Enrolled in a few Python courses and some problem-solving ones.
-                  Also signed up for a handful focused on using AI tools properly —
-                  not just using them, but knowing when and how.
+                  Sadly i did not get into any of the courses I applied to but got into another school.
+                  FutureGame for Game Developing
                 </p>
               </>
             }
             bottomContent={
               <>
                 <p>
-                  Hard to know in advance which will actually land. The AI tools
-                  ones feel immediately useful. The Python ones are the longer bet.
-                  Good to have both on the go.
+                  Sad that I did not get in but anyhow I get to expand my knowlade and I did get a temporary employment from Visma where I did a internship at.
                 </p>
                 <div className="mg-sig">
                   <span>Enrolled,</span>
@@ -293,11 +290,11 @@ export default function Magazine() {
           <p className="mg-label">// Education · Notes</p>
           <div className="mg-note">
             <span className="mg-note-num">001</span>
-            <p>Python fills the gap. Most of the work here has been TypeScript — useful to have both.</p>
+            <p>So right now its just c# with no AI tools. One group program "Next Contestants" that can be seen in the portfolio page..</p>
           </div>
           <div className="mg-note">
             <span className="mg-note-num">002</span>
-            <p>The AI tools courses are less about the tools and more about knowing when to reach for them.</p>
+            <p>Still want to learn more languages </p>
           </div>
         </aside>
         </div>
@@ -315,7 +312,7 @@ export default function Magazine() {
             topContent={
               <>
                 <p>
-                  The millon models have ended i pledged 25 painted 30 not that i dident have time just dident have enough models.
+                  I have started to work on a new army for AOS, Soulbright GraveLords. So far not many models and I am still trying to figure out how to fully play AOS.
                 </p>
               </>
             }

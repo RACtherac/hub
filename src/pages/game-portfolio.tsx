@@ -36,6 +36,7 @@ const games = [
   name: "Next Contestants",
   downloadPath: "/downloads/next-contestants.exe",
   description: "First GP from Futuregame. A DOOM clone where you play as a contestant in a game show, fighting through hordes of enemies and bosses. My contribution was the UI and some of the menus for the game as well as the JSON files.",
+  disclaimer: "I don't have the EXE file so the download does not work at the moment and images will come soon.",
   images: [
     { src: "/games/my-game/screenshot-1.png", alt: "Screenshot of the game menu" },
     { src: "/games/my-game/screenshot-2.png", alt: "Screenshot of gameplay" },
@@ -47,6 +48,15 @@ const games = [
   images: [
     { src: "/game_image/Fantasty game manu.png", alt: "the main menu" },
     { src: "/game_image/Fantasy game so far.png", alt: "Not much to see yet but the function are there for targetting enemies" },
+  ],
+},
+{
+  name: "UF board game 'Dreaded Destiny'",
+  description: "A board game project made for UF. The idea is to create a board game that can be played with people and each game would be randomised so no 2 games would be the same. The game got finished and we landed on second place of inovation of the year in the whole regon. My work was the story telling and layout of the game as well as sales.",
+    disclaimer: "II dont have images yet",
+  images: [
+    { src: "", alt: "Logo" },
+    { src: "", alt: "Documents" },
   ],
 },
 ];
@@ -88,6 +98,12 @@ export default function GamePortfolio() {
               <p className="gp-eyebrow">// featured game</p>
               <h2>{game.name}</h2>
               <p className="gp-description">{game.description}</p>
+              {"disclaimer" in game && (
+                <div className="gp-disclaimer" role="note">
+                  <h3>Disclaimer</h3>
+                  <p>{game.disclaimer}</p>
+                </div>
+              )}
               {(game.playPath || game.downloadPath) && (
                 <div className="gp-actions">
                   {game.playPath && (

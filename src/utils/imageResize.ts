@@ -3,6 +3,7 @@
 // Pass keepTransparency for icons and symbols: they come back as PNG with their see-through parts kept.
 export async function resizeImageToDataUrl(file: File, maxSide = 400, quality = 0.82, keepTransparency = false): Promise<string> {
     if (!file.type.startsWith("image/")) throw new Error("That file isn't an image.");
+    if (file.size > 25 * 1024 * 1024) throw new Error("That image is too large. Choose one smaller than 25 MB.");
 
     const url = URL.createObjectURL(file);
     try {

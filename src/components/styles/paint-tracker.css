@@ -105,6 +105,16 @@
 }
 
 /* ── Gallery actions ── */
+.pt-storage-error {
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: #e05a5a18;
+  border-bottom: 1px solid #e05a5a66;
+  color: #e05a5a;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
 .pt-gallery-actions {
   display: flex;
   align-items: center;
@@ -1513,13 +1523,36 @@
   color: var(--text-dim);
 }
 .pt-stage-row-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 0.66rem;
 }
+.pt-stage-row-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
 .pt-stage-row-count {
   text-align: center;
   color: var(--text);
+}
+.pt-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+.pt-field-label-row .pt-label {
+  margin: 0;
+}
+.pt-field-label-row .pt-io-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .pt-step-btn {
   background: none;

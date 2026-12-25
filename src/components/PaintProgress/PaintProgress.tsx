@@ -2,8 +2,13 @@ import { useState } from "react";
 import { STAGES, setStage, type StageCounts, type StageId } from "../../utils/paintProgress";
 import { goalProgress, weeklyTotals, type HistoryEntry, type PaintGoal } from "../../utils/paintHistory";
 
-// Each stage has its own track; shade distinguishes stages at a glance.
-const STAGE_SHADE: Record<StageId, number> = { built: 0.25, primed: 0.4, based: 1, painted: 0.78, finished: 0.55  };
+const STAGE_COLOUR: Record<StageId, string> = {
+  built: "#9a9a91",
+  primed: "#c7a84b",
+  based: "#6d96b8",
+  painted: "#d66b55",
+  finished: "#5f9c6b",
+};
 
 /** Independent progress tracks for each stage, allowing later stages to exceed earlier ones. */
 export function StageBar({ counts, models, legend = false }: { counts: StageCounts; models: number; legend?: boolean }) {
@@ -13,7 +18,13 @@ export function StageBar({ counts, models, legend = false }: { counts: StageCoun
       <div className="pt-stage-bars" role="img" aria-label={summary} title={summary}>
         {STAGES.map((stage) => (
           <span className="pt-stage-track" key={stage.id}>
-            <span className="pt-stage-fill" style={{ width: `${models ? (counts[stage.id] / models) * 100 : 0}%`, opacity: STAGE_SHADE[stage.id] }} />
+            <span
+              className="pt-stage-fill"
+              style={{
+                width: `${models ? (counts[stage.id] / models) * 100 : 0}%`,
+                backgroundColor: STAGE_COLOUR[stage.id],
+              }}
+            />
           </span>
         ))}
       </div>
@@ -21,7 +32,7 @@ export function StageBar({ counts, models, legend = false }: { counts: StageCoun
         <ul className="pt-stage-legend">
           {STAGES.map((s) => (
             <li key={s.id}>
-              <span className="pt-stage-swatch" style={{ opacity: STAGE_SHADE[s.id] }} />
+              <span className="pt-stage-swatch" style={{ backgroundColor: STAGE_COLOUR[s.id] }} />
               {s.label} <strong>{counts[s.id]}</strong>
             </li>
           ))}
@@ -38,7 +49,10 @@ export function StageEditor({ counts, models, onChange }: { counts: StageCounts;
     <div className="pt-stage-editor">
       {STAGES.map((s) => (
         <div key={s.id} className="pt-stage-row">
-          <span className="pt-stage-row-label">{s.label}</span>
+          <span className="pt-stage-row-label">
+            <span className="pt-stage-row-dot" style={{ backgroundColor: STAGE_COLOUR[s.id] }} />
+            {s.label}
+          </span>
           <button type="button" className="pt-step-btn" aria-label={`One fewer ${s.label.toLowerCase()}`} disabled={counts[s.id] <= 0} onClick={() => set(s.id, counts[s.id] - 1)}>−</button>
           <span className="pt-stage-row-count">{counts[s.id]} / {models}</span>
           <button type="button" className="pt-step-btn" aria-label={`One more ${s.label.toLowerCase()}`} disabled={counts[s.id] >= models} onClick={() => set(s.id, counts[s.id] + 1)}>+</button>
