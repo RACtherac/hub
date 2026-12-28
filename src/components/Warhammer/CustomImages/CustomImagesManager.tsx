@@ -30,6 +30,7 @@ interface Props {
   /** Returns false when the change could not be saved. */
   onChange: (next: CustomImages) => boolean;
   minis: PaintedMini[];
+  loadError?: string;
   autoMatch: boolean;
   /** Every army's id, so a mini labelled with another army isn't matched. */
   knownFactions: string[];
@@ -46,7 +47,7 @@ const smallButton = {
 };
 
 /** Pick a Paint Tracker photo or upload a picture for each unit and character of a faction. */
-export default function CustomImagesManager({ factionLabel, entries, armyModels, custom, onChange, minis, autoMatch, knownFactions, enabled, onClose }: Props) {
+export default function CustomImagesManager({ factionLabel, entries, armyModels, custom, onChange, minis, loadError, autoMatch, knownFactions, enabled, onClose }: Props) {
   const [search, setSearch] = useState("");
   const [onlyArmy, setOnlyArmy] = useState(armyModels.size > 0);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +145,7 @@ export default function CustomImagesManager({ factionLabel, entries, armyModels,
             it can be picked here. Name it after the unit and it's used automatically. You can also upload a picture straight away.
           </div>
         )}
-        {error && <div style={{ ...mono, fontSize: "11px", color: "#e57373", padding: "10px 24px 0" }}>{error}</div>}
+        {(loadError || error) && <div style={{ ...mono, fontSize: "11px", color: "#e57373", padding: "10px 24px 0" }}>{loadError || error}</div>}
 
         <div style={{ overflowY: "auto", padding: "8px 24px 20px" }}>
           {shown.length === 0 && (

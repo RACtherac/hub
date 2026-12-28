@@ -3,12 +3,23 @@ import { useEffect, useState } from "react";
 interface ConfirmButtonProps {
     label: string;
     confirmLabel?: string;
+    confirmAriaLabel?: string;
     className?: string;
+    disabled?: boolean;
+    title?: string;
     onConfirm: () => void;
 }
 
 // A delete button that needs a second click, instead of a browser confirm().
-export default function ConfirmButton({ label, confirmLabel = "Click again to delete", className, onConfirm }: ConfirmButtonProps) {
+export default function ConfirmButton({
+    label,
+    confirmLabel = "Click again to delete",
+    confirmAriaLabel,
+    className,
+    disabled = false,
+    title,
+    onConfirm,
+}: ConfirmButtonProps) {
     const [armed, setArmed] = useState(false);
 
     useEffect(() => {
@@ -21,7 +32,11 @@ export default function ConfirmButton({ label, confirmLabel = "Click again to de
         <button
             type="button"
             className={`${className ?? "dms-link-button"}${armed ? " armed" : ""}`}
+            disabled={disabled}
+            aria-label={armed ? confirmAriaLabel ?? confirmLabel : label}
+            title={title}
             onClick={() => {
+                if (disabled) return;
                 if (armed) {
                     setArmed(false);
                     onConfirm();

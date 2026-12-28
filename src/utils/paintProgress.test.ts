@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { armyProgress, collectionProgress, modelMismatch, progressBreakdown, recordModels, recordStages, setStage, type ProgressRecord } from "./paintProgress";
+import { armyProgress, collectionProgress, modelMismatch, progressBreakdown, recordModels, recordStages, setStage, stageProgressRatio, type ProgressRecord } from "./paintProgress";
 
 /** armyProgress() without the per-unit details, for comparing totals. */
 const totals = (p: ReturnType<typeof armyProgress>) => ({ models: p.models, painted: p.painted, units: p.units, unitsDone: p.unitsDone, linked: p.linked });
@@ -77,6 +77,12 @@ test("stages: older records count every stage as painted, and each count is clam
         { built: 10, primed: 10, based: 3, painted: 5, finished: 0 },
     );
     assert.equal(recordModels({ modelCount: 10, modelsPainted: 9, stages: { built: 10, primed: 10, based: 6, painted: 6 } }).painted, 6);
+});
+
+test("stage progress ratios compare different model counts and ignore recipe-only entries", () => {
+    assert.equal(stageProgressRatio({ id: "large", name: "", faction: "", modelCount: 10, stages: { primed: 3 } }, "primed"), 0.3);
+    assert.equal(stageProgressRatio({ id: "small", name: "", faction: "", modelCount: 2, modelsPainted: 1 }, "built"), 0.5);
+    assert.equal(stageProgressRatio({ id: "recipe", name: "", faction: "", recipeOnly: true, modelCount: 1, stages: { finished: 1 } }, "finished"), 0);
 });
 
 test("setting a stage leaves all other stages unchanged", () => {

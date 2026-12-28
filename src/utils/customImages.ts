@@ -1,6 +1,10 @@
 // Lets a player swap the army builder's unit and character images for their own:
 // a photo of a painted mini from the Paint Tracker, or an uploaded picture.
 
+import { getPaintRecords } from "./paintTrackerStorage";
+
+export { PAINT_RECORDS_KEY } from "./paintTrackerStorage";
+
 /** Where a unit's or character's own image comes from. */
 export type CustomImage =
     | { source: "paint"; recordId: string }
@@ -21,8 +25,6 @@ export interface PaintedMini {
 }
 
 export const CUSTOM_IMAGES_KEY = "army-builder-custom-images";
-export const PAINT_RECORDS_KEY = "miniature-paint-records";
-
 export function loadCustomImages(): CustomImages {
     try {
         const parsed = JSON.parse(localStorage.getItem(CUSTOM_IMAGES_KEY) || "{}");
@@ -43,20 +45,15 @@ export function saveCustomImages(images: CustomImages): boolean {
 }
 
 /** Painted minis that have a photo, read from the Paint Tracker's storage. */
-export function loadPaintedMinis(): PaintedMini[] {
-    try {
-        const raw: unknown = JSON.parse(localStorage.getItem(PAINT_RECORDS_KEY) || "[]");
-        if (!Array.isArray(raw)) return [];
-        return raw
-            .filter((r) => r && typeof r.id === "string" && typeof r.imageBase64 === "string" && r.imageBase64)
-            .map((r) => ({
-                id: r.id, name: String(r.name ?? ""), faction: String(r.faction ?? ""), imageBase64: r.imageBase64,
-                modelCount: typeof r.modelCount === "number" ? r.modelCount : undefined,
-                modelsPainted: typeof r.modelsPainted === "number" ? r.modelsPainted : undefined,
-            }));
-    } catch {
-        return [];
-    }
+export async function loadPaintedMinis(): Promise<PaintedMini[]> {
+    const raw = await getPaintRecords<Record<string, unknown>>();
+    return raw
+        .filter((r) => typeof r.id === "string" && typeof r.imageBase64 === "string" && r.imageBase64)
+        .map((r) => ({
+            id: String(r.id), name: String(r.name ?? ""), faction: String(r.faction ?? ""), imageBase64: String(r.imageBase64),
+            modelCount: typeof r.modelCount === "number" ? r.modelCount : undefined,
+            modelsPainted: typeof r.modelsPainted === "number" ? r.modelsPainted : undefined,
+        }));
 }
 
 /** Lower case, letters and digits only: "Space Marines" and "space-marines" both become "spacemarines". */

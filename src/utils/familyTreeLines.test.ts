@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
     connectCousins,
     connectParentChild,
+    connectRelation,
     connectSiblings,
     connectSpouses,
     createPerson,
@@ -76,6 +77,15 @@ test("marriage line joins the facing edges of two cards on the same row", () => 
     const spouse = buildConnectionPaths(tree.members, boxes).find(line => line.type === "spouse");
 
     assert.equal(spouse?.d, "M 180 40 L 240 40");
+});
+
+test("family friends get a distinct connection line", () => {
+    const a = person("A");
+    const b = person("B");
+    const tree = connectRelation({ members: [a, b] }, a.id, b.id, "family-friend").tree;
+    const lines = buildConnectionPaths(tree.members, { [a.id]: box(0, 1), [b.id]: box(2, 1) });
+
+    assert.equal(lines.filter(line => line.type === "family-friend").length, 1);
 });
 
 test("siblings who share a parent get no extra line", () => {

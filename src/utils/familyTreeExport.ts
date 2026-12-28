@@ -47,8 +47,8 @@ const PADDING = 48;
 const TITLE_SPACE = 56;
 
 // Lines on white paper: the screen colours, a bit darker so they print.
-const LINE_COLOURS: Record<ConnectionType, string> = { parent: "#2f7fd1", spouse: "#8e44c7", "ex-spouse": "#8e44c7", sibling: "#c79a12", cousin: "#1d9c8c", "step-parent": "#e07b1a", "step-sibling": "#e07b1a" };
-const LINE_DASH: Partial<Record<ConnectionType, string>> = { "ex-spouse": "4 6", sibling: "5 6", cousin: "8 8", "step-parent": "3 5", "step-sibling": "3 5" };
+const LINE_COLOURS: Record<ConnectionType, string> = { parent: "#2f7fd1", spouse: "#8e44c7", "ex-spouse": "#8e44c7", sibling: "#c79a12", cousin: "#1d9c8c", "step-parent": "#e07b1a", "step-sibling": "#e07b1a", "family-friend": "#287f82" };
+const LINE_DASH: Partial<Record<ConnectionType, string>> = { "ex-spouse": "4 6", sibling: "5 6", cousin: "8 8", "step-parent": "3 5", "step-sibling": "3 5", "family-friend": "2 5" };
 const GENDER_COLOUR: Record<FamilyMember["gender"], string> = { male: "#4faaff", female: "#f783ac", other: "#e8c547" };
 
 const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

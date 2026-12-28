@@ -11,7 +11,19 @@ const STAGE_COLOUR: Record<StageId, string> = {
 };
 
 /** Independent progress tracks for each stage, allowing later stages to exceed earlier ones. */
-export function StageBar({ counts, models, legend = false }: { counts: StageCounts; models: number; legend?: boolean }) {
+export function StageBar({
+  counts,
+  models,
+  legend = false,
+  activeStage,
+  onStageSelect,
+}: {
+  counts: StageCounts;
+  models: number;
+  legend?: boolean;
+  activeStage?: StageId | null;
+  onStageSelect?: (stage: StageId) => void;
+}) {
   const summary = STAGES.map((stage) => `${counts[stage.id]} of ${models} ${stage.label.toLowerCase()}`).join(", ");
   return (
     <div className="pt-stage">
@@ -33,7 +45,21 @@ export function StageBar({ counts, models, legend = false }: { counts: StageCoun
           {STAGES.map((s) => (
             <li key={s.id}>
               <span className="pt-stage-swatch" style={{ backgroundColor: STAGE_COLOUR[s.id] }} />
-              {s.label} <strong>{counts[s.id]}</strong>
+              {onStageSelect ? (
+                <button
+                  type="button"
+                  className={activeStage === s.id ? "pt-stage-sort active" : "pt-stage-sort"}
+                  aria-pressed={activeStage === s.id}
+                  title={activeStage === s.id
+                    ? "Show every miniature"
+                    : `Show only miniatures with every model ${s.label.toLowerCase()}`}
+                  onClick={() => onStageSelect(s.id)}
+                >
+                  {s.label} <strong>{counts[s.id]}</strong>
+                </button>
+              ) : (
+                <>{s.label} <strong>{counts[s.id]}</strong></>
+              )}
             </li>
           ))}
         </ul>

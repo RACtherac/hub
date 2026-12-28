@@ -10,7 +10,9 @@ import {
     addRelative,
     alignToNeighbours,
     clearRelationsBetween,
+    connectParentChild,
     connectRelation,
+    connectSpouses,
     createAutoLayoutPositions,
     createPerson,
     createSampleTree,
@@ -647,9 +649,25 @@ const FamilyTree: React.FC = () => {
         setSearch("");
     };
 
-    const handleAddRelative = (type: RelationshipType) => {
+    const handleAddRelative = (
+        type: RelationshipType,
+        options?: { linkParentsAsSpouses?: boolean; alsoAddAsParent?: boolean }
+    ) => {
         if (!selected) return;
-        const { tree: next, person } = addRelative(tree, selected.id, type);
+        const added = addRelative(tree, selected.id, type);
+        const person = added.person;
+        let next = added.tree;
+        if (type === "parent" && options?.linkParentsAsSpouses && selected.parents.length === 1) {
+            next = connectSpouses(next, person.id, selected.parents[0]);
+        }
+        if (type === "spouse" && options?.alsoAddAsParent) {
+            selected.children.forEach(childId => {
+                next = connectParentChild(next, person.id, childId);
+            });
+        }
+        if (type === "child" && options?.alsoAddAsParent && selected.spouses.length === 1) {
+            next = connectParentChild(next, selected.spouses[0], person.id);
+        }
         const from = memberPositions[selected.id];
         if (from) {
             // Parents go above, children below, everyone else beside.
@@ -670,8 +688,6 @@ const FamilyTree: React.FC = () => {
     const handleDelete = () => {
         if (!selected) return;
         const name = getFullName(selected) || "this person";
-        if (!window.confirm(`Delete ${name}? Their links to other people are removed too.`)) return;
-
         const next = deletePerson(tree, selected.id);
         setTree(next);
         setMemberPositions(prev => fillMissingPositions(next.members, prev));
@@ -698,11 +714,28 @@ const FamilyTree: React.FC = () => {
         setToast({ text: image ? "Photo added." : "Photo removed." });
     };
 
-    const handleConnect = (targetId: string, type: RelationshipType) => {
+    const handleConnect = (
+        targetId: string,
+        type: RelationshipType,
+        options?: { linkParentsAsSpouses?: boolean; alsoAddAsParent?: boolean }
+    ) => {
         if (!selected) return "Pick someone first.";
         const result = connectRelation(tree, selected.id, targetId, type);
         if (result.error) return result.error;
-        setTree(result.tree);
+        let next = result.tree;
+        if (options?.linkParentsAsSpouses && (type === "parent" || type === "child")) {
+            const childId = type === "parent" ? selected.id : targetId;
+            const child = next.members.find(member => member.id === childId);
+            if (child?.parents.length === 2) {
+                next = connectSpouses(next, child.parents[0], child.parents[1]);
+            }
+        }
+        if (type === "spouse" && options?.alsoAddAsParent) {
+            selected.children.forEach(childId => {
+                next = connectParentChild(next, targetId, childId);
+            });
+        }
+        setTree(next);
         return null;
     };
 

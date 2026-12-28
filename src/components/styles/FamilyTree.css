@@ -9,6 +9,7 @@
     --ft-sibling: #f9d34b;
     --ft-cousin: #53dcca;
     --ft-step: #ff9f43;
+    --ft-family-friend: #72c5c1;
     --ft-danger: #ff6b6b;
     --ft-success: #69db7c;
     --ft-radius: 10px;
@@ -97,6 +98,22 @@
     background: var(--accent-dim);
     border-color: var(--accent);
     color: var(--accent);
+}
+
+.ft-delete-confirm {
+    box-sizing: border-box;
+    flex: 0 0 5.5rem;
+    width: 5.5rem;
+    white-space: nowrap;
+    color: var(--ft-danger);
+    border-color: rgba(255, 107, 107, 0.45);
+}
+
+.ft-delete-confirm:hover,
+.ft-delete-confirm.armed {
+    color: var(--ft-danger);
+    border-color: var(--ft-danger);
+    background: rgba(255, 107, 107, 0.12);
 }
 
 .ft-small-button:disabled {
@@ -615,6 +632,7 @@ textarea.ft-input { resize: vertical; }
 .ft-connection--cousin { stroke: var(--ft-cousin); stroke-dasharray: 8 8; }
 .ft-connection--step-parent,
 .ft-connection--step-sibling { stroke: var(--ft-step); stroke-dasharray: 3 5; }
+.ft-connection--family-friend { stroke: var(--ft-family-friend); stroke-dasharray: 2 5; }
 
 .ft-canvas-empty {
     position: absolute;
@@ -870,6 +888,29 @@ textarea.ft-input { resize: vertical; }
     border-bottom: 1px solid var(--border);
 }
 
+.ft-relationship-choice {
+    margin: 0.75rem 1rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    background: var(--surface);
+}
+
+.ft-relationship-choice p {
+    margin: 0 0 0.65rem;
+    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.ft-relationship-choice-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
 .ft-editor-title {
     flex: 1;
     min-width: 0;
@@ -975,6 +1016,7 @@ textarea.ft-input { resize: vertical; }
 .ft-relation--ex-spouse { border-left-color: var(--ft-spouse); }
 .ft-relation--sibling { border-left-color: var(--ft-sibling); }
 .ft-relation--cousin { border-left-color: var(--ft-cousin); }
+.ft-relation--family-friend { border-left-color: var(--ft-family-friend); }
 .ft-relation--step,
 .ft-relation--step-parent,
 .ft-relation--step-child,

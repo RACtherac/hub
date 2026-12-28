@@ -13,7 +13,8 @@ export type RelationshipType =
     | "cousin"
     | "step-parent"
     | "step-child"
-    | "step-sibling";
+    | "step-sibling"
+    | "family-friend";
 
 export interface FamilyMember {
     id: string;
@@ -55,6 +56,7 @@ export interface FamilyMember {
     stepParents: string[];
     stepChildren: string[];
     stepSiblings: string[];
+    familyFriends: string[];
 
     created: string;
     updated: string;

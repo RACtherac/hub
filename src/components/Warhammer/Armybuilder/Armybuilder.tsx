@@ -8,7 +8,8 @@ import { datasheetOrdinals, datasheetPoints } from "../../../utils/armyPoints";
 import KeywordGlossary from "../KeywordGlossary/KeywordGlossary";
 import CustomImagesManager from "../CustomImages/CustomImagesManager";
 import { loadCustomImages, saveCustomImages, loadPaintedMinis, withCustomImage, type CustomImages, type PaintedMini } from "../../../utils/customImages";
-import { armyProgress, loadProgressRecords, progressBreakdown, type ArmyEntry } from "../../../utils/paintProgress";
+import { armyProgress, loadProgressRecords, progressBreakdown, type ArmyEntry, type ProgressRecord } from "../../../utils/paintProgress";
+import { paintStorageError, subscribeToPaintRecords } from "../../../utils/paintTrackerStorage";
 import { readSettings, writeSettings, DisplaySettingsContext, type BuilderSettings, type ListSort } from "../builderSettings";
 import type { UnitCategory, Faction, SuperFaction, Unit } from "../../../types/warhammer";
 import { effectiveWarlord, warlordRule, type WarlordRule, type WarlordSlot } from "../../../utils/warlord";
@@ -510,16 +511,29 @@ export default function ArmyBuilder() {
 
   // The player's own pictures: chosen per unit in Settings → Your images, or matched from the Paint Tracker.
   const [customImages, setCustomImages] = useState<CustomImages>(loadCustomImages);
-  const [paintedMinis, setPaintedMinis] = useState<PaintedMini[]>(loadPaintedMinis);
+  const [paintedMinis, setPaintedMinis] = useState<PaintedMini[]>([]);
   const [imagesOpen, setImagesOpen] = useState(false);
-  const [progressRecords, setProgressRecords] = useState(loadProgressRecords);
+  const [progressRecords, setProgressRecords] = useState<ProgressRecord[]>([]);
+  const [paintRecordsError, setPaintRecordsError] = useState("");
+  const refreshPaintRecords = useCallback(() => {
+    void Promise.all([loadPaintedMinis(), loadProgressRecords()]).then(([minis, records]) => {
+      setPaintedMinis(minis);
+      setProgressRecords(records);
+      setPaintRecordsError("");
+    }).catch((error: unknown) => setPaintRecordsError(paintStorageError(error)));
+  }, []);
   useEffect(() => {
     // Pick up photos added in the Paint Tracker (another tab, or before coming back here).
-    const refresh = () => { setPaintedMinis(loadPaintedMinis()); setProgressRecords(loadProgressRecords()); };
-    window.addEventListener("focus", refresh);
-    window.addEventListener("storage", refresh);
-    return () => { window.removeEventListener("focus", refresh); window.removeEventListener("storage", refresh); };
-  }, []);
+    refreshPaintRecords();
+    window.addEventListener("focus", refreshPaintRecords);
+    window.addEventListener("storage", refreshPaintRecords);
+    const unsubscribe = subscribeToPaintRecords(refreshPaintRecords);
+    return () => {
+      window.removeEventListener("focus", refreshPaintRecords);
+      window.removeEventListener("storage", refreshPaintRecords);
+      unsubscribe();
+    };
+  }, [refreshPaintRecords]);
   const updateCustomImages = (next: CustomImages) => {
     if (!saveCustomImages(next)) return false;
     setCustomImages(next);
@@ -1931,7 +1945,7 @@ export default function ArmyBuilder() {
                         fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase",
                         padding: "6px 14px", cursor: "pointer",
                       }}
-                      onClick={() => { setPaintedMinis(loadPaintedMinis()); setImagesOpen(true); }}
+                      onClick={() => { refreshPaintRecords(); setImagesOpen(true); }}
                     >
                       Choose images for {FACTION_LABELS[selectedFaction]}
                     </button>
@@ -1987,6 +2001,7 @@ export default function ArmyBuilder() {
           custom={customImages}
           onChange={updateCustomImages}
           minis={paintedMinis}
+          loadError={paintRecordsError}
           autoMatch={settings.autoMatchPaintedMinis}
           knownFactions={knownFactions}
           enabled={settings.useCustomImages}

@@ -1,5 +1,7 @@
 // Shared between the Paint Inventory and the Paint Tracker.
 
+import { getPaintRecords } from "./paintTrackerStorage";
+
 export interface InventoryPaint {
     id: string;
     brand: string;
@@ -10,7 +12,6 @@ export interface InventoryPaint {
 }
 
 export const INVENTORY_KEY = "paint-inventory";
-export const RECORDS_KEY = "miniature-paint-records";
 
 export function loadInventory(): InventoryPaint[] {
     try {
@@ -50,16 +51,26 @@ export interface PaintedMiniature {
     collections: { paints: { color: string; brand: string }[] }[];
 }
 
-export function loadMiniatures(): PaintedMiniature[] {
-    try {
-        const parsed = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
-        return Array.isArray(parsed)
-            ? parsed.map((r) => ({ ...r, collections: r.collections ?? (r.paints ? [{ paints: r.paints }] : []) }))
-            : [];
-    }
-    catch {
-        return [];
-    }
+export async function loadMiniatures(): Promise<PaintedMiniature[]> {
+    const parsed = await getPaintRecords<Record<string, unknown>>();
+    return parsed.map((record) => {
+        const collectionValues = Array.isArray(record.collections)
+            ? record.collections
+            : Array.isArray(record.paints) ? [{ paints: record.paints }] : [];
+        const collections = collectionValues
+            .filter((value): value is Record<string, unknown> => !!value && typeof value === "object")
+            .map((collection) => ({
+                paints: (Array.isArray(collection.paints) ? collection.paints : [])
+                    .filter((paint): paint is Record<string, unknown> => !!paint && typeof paint === "object")
+                    .map((paint) => ({ color: String(paint.color ?? ""), brand: String(paint.brand ?? "") })),
+            }));
+        return {
+            id: String(record.id ?? ""),
+            name: String(record.name ?? ""),
+            pinned: record.pinned === true,
+            collections,
+        };
+    });
 }
 
 // The miniatures each inventory paint is used on, by inventory id.

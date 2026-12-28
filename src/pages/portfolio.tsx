@@ -4,6 +4,8 @@ import PhotoRotator from "../components/PhotoRotator";
 import SiteBackup from "../components/SiteBackup";
 import swedishCvPdf from "../assets/portfolio/Oscar Hugosson CV - Swedish.pdf.pdf";
 import englishCvPdf from "../assets/portfolio/Oscar Hugosson CV - English.pdf.pdf";
+import englishCoverLetterPdf from "../assets/portfolio/Cover letter.pdf";
+import swedishCoverLetterPdf from "../assets/portfolio/oscar pb (3).pdf";
 import "../components/styles/portfolio.css";
 
 const skills = ["React", "TypeScript", "HTML5", "CSS3", "SQL", "C#", "Agile", "JavaScript", "git","Node.js","Unity","Blender"];
@@ -33,7 +35,7 @@ const projects = [
 
 export default function Portfolio() {
   const navigate = useNavigate();
-  const [showCvOptions, setShowCvOptions] = useState(false);
+  const [openDownloadMenu, setOpenDownloadMenu] = useState<"cv" | "coverLetter" | null>(null);
 
   return (
     <main className="portfolio">
@@ -44,7 +46,9 @@ export default function Portfolio() {
         <div className="portfolio-hero-left">
           <p className="portfolio-eyebrow">// about me</p>
           <h1 className="portfolio-name">Oscar<br />Hugosson</h1>
-          <p className="portfolio-role">Junior Developer</p>
+          <p className="portfolio-role">Junior Developer </p>
+          <p className="portfolio-role">I wanna be a great developer and learn new skills and develop my career </p>
+          <p className="portfolio-role">This site showcases my projects and skills and who I am and my interests </p>
         </div>
 
         <div className="portfolio-hero-right">
@@ -71,19 +75,40 @@ export default function Portfolio() {
             <button
               type="button"
               className="portfolio-download-link"
-              aria-expanded={showCvOptions}
+              aria-expanded={openDownloadMenu === "cv"}
               aria-controls="cv-options"
-              onClick={() => setShowCvOptions((current) => !current)}
+              onClick={() => setOpenDownloadMenu((current) => current === "cv" ? null : "cv")}
             >
               Download CV <span className="link-arrow">↓</span>
             </button>
-            {showCvOptions && (
+            {openDownloadMenu === "cv" && (
               <div id="cv-options" className="cv-options">
                 <a href={swedishCvPdf} download="Oscar Hugosson CV - Swedish.pdf">
                   Swedish CV <span className="link-arrow">↓</span>
                 </a>
                 <a href={englishCvPdf} download="Oscar Hugosson CV - English.pdf">
                   English CV <span className="link-arrow">↓</span>
+                </a>
+              </div>
+            )}
+          </div>
+          <div className="portfolio-links cv-download">
+            <button
+              type="button"
+              className="portfolio-download-link"
+              aria-expanded={openDownloadMenu === "coverLetter"}
+              aria-controls="cover-letter-options"
+              onClick={() => setOpenDownloadMenu((current) => current === "coverLetter" ? null : "coverLetter")}
+            >
+              Download Cover letter <span className="link-arrow">↓</span>
+            </button>
+            {openDownloadMenu === "coverLetter" && (
+              <div id="cover-letter-options" className="cv-options">
+                <a href={swedishCoverLetterPdf} download="Oscar Hugosson Cover Letter - Swedish.pdf">
+                  Swedish Cover letter <span className="link-arrow">↓</span>
+                </a>
+                <a href={englishCoverLetterPdf} download="Oscar Hugosson Cover Letter - English.pdf">
+                  English Cover letter <span className="link-arrow">↓</span>
                 </a>
               </div>
             )}
@@ -106,9 +131,11 @@ export default function Portfolio() {
             <div className="background-item">
               <span className="background-date">2025 – 2026</span>
               <p>6-month internship at Visma Enterprise AB</p>
+              <span className="extra-label">right after internship</span>
+              <p>3-month project based employment at Visma Enterprise AB</p>
             </div>
               <div className="background-item">
-              <span className="background-date">2026 –</span>
+              <span className="background-date">2026 – Ongoing</span>
               <p>FutureGames — Game developer</p>
             </div>
           </div>
@@ -124,11 +151,11 @@ export default function Portfolio() {
         </section>
 
         <section className="portfolio-section">
-          <p className="section-label">// languages & other</p>
+          <p className="section-label">// languages & other information</p>
           <div className="extras-list">
             <div className="extra-item">
               <span className="extra-label">Swedish</span>
-              <span className="extra-value">Native</span>
+              <span className="extra-value">Native — spoken & written</span>
             </div>
             <div className="extra-item">
               <span className="extra-label">English</span>
@@ -155,8 +182,8 @@ export default function Portfolio() {
             </div>
             <ul className="experience-bullets">
               <li>Maintained and cared for a park and camping site across multiple summer seasons</li>
-              <li>Developed strong teamwork skills working closely with colleagues in a hands-on environment</li>
-              <li>Took ownership and responsibility for assigned tasks and the quality of work delivered</li>
+              <li>Developed strong teamwork skills working closely with colleagues in a hands-on environment as well as independently doing work</li>
+              <li>Took leadership and responsibility for assigned tasks for new initiatives</li>
             </ul>
           </div>
 
@@ -169,9 +196,9 @@ export default function Portfolio() {
               <span className="experience-date">6 months</span>
             </div>
             <ul className="experience-bullets">
-              <li>Rewrote legacy MVC views to React, modernising the frontend across multiple internal sites</li>
+              <li>Rewrote legacy MVC sites to React, modernising the frontend across multiple internal sites and connecting new backend services</li>
               <li>Contributed to backend development, building and maintaining server-side functionality for the sites</li>
-              <li>Got to attend multiple courses on AI-tool usage</li>
+              <li>Got to attend multiple courses on AI-tool usage, and gained experience in implementing AI solutions</li>
             </ul>
           </div>
 
@@ -184,9 +211,10 @@ export default function Portfolio() {
               <span className="experience-date">Project-based employment for 3 months</span>
             </div>
             <ul className="experience-bullets">
-              <li>After my internship they contacted me about a project-based opportunity</li>
-              <li>3 months of project-based work</li>
-              <li>Helped start the creation of a new system through AI integration</li>
+              <li>After my internship they contacted me about a project-based opportunity, 3 months of project-based work </li>
+              
+              <li>Helped start the creation of a new system through AI integration and AI tools</li>
+              <li>Got to help new interns learn the ropes and contribute to ongoing projects</li>
             </ul>
           </div>
         </section>

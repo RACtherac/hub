@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import "../components/styles/paint-tracker.css";
 import PaintPicker from "../components/PaintPicker/PaintPicker";
 import { loadInventory, type InventoryPaint } from "../utils/paintInventory";
-import { UNIT_TYPES, collectionProgress, recordModels, recordStages, type StageCounts } from "../utils/paintProgress";
+import { UNIT_TYPES, collectionProgress, recordModels, recordStages, stageProgressRatio, type StageCounts, type StageId } from "../utils/paintProgress";
 import { loadGoal, loadHistory, saveGoal, saveHistory, withChange, type PaintGoal } from "../utils/paintHistory";
 import { GoalPanel, StageBar, StageEditor } from "../components/PaintProgress/PaintProgress";
+import ConfirmButton from "../components/DmScreen/ConfirmButton";
 import { resizeImageToDataUrl } from "../utils/imageResize";
+import { getPaintRecords, paintStorageError, savePaintRecords } from "../utils/paintTrackerStorage";
 
 
 /** One paint used by a miniature and the part or technique it is applied to. */
@@ -63,38 +65,6 @@ function withStages(record: MiniatureRecord, stages: StageCounts): MiniatureReco
   return { ...record, modelCount: recordModels(record).models, stages, modelsPainted: stages.painted };
 }
 
-const STORAGE_KEY = "miniature-paint-records";
-
-function loadRecords(): MiniatureRecord[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    // Migrate old records that have flat `paints` instead of `collections`
-    return raw.map((r: MiniatureRecord & { paints?: PaintCollection["paints"] }) => {
-      if (!r.collections && r.paints) {
-        return {
-          ...r,
-          collections: [{ id: crypto.randomUUID(), name: "Paint Recipe", paints: r.paints }],
-        };
-      }
-      return r;
-    });
-  } catch {
-    return [];
-  }
-}
-
-function saveRecords(records: MiniatureRecord[]): string | null {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    return null;
-  } catch (error) {
-    if (error instanceof DOMException && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED")) {
-      return "Browser storage is full. Remove an image or export and clear some records.";
-    }
-    return "This change couldn't be saved in browser storage.";
-  }
-}
-
 function newPaint(): PaintEntry {
   return { id: crypto.randomUUID(), brand: "", color: "", area: "", technique: "" };
 }
@@ -117,14 +87,23 @@ function GalleryCard({
   record,
   onClick,
   onTogglePin,
+  selectionMode,
+  selected,
+  onToggleSelection,
 }: {
   record: MiniatureRecord;
   onClick: () => void;
   onTogglePin: () => void;
+  selectionMode: boolean;
+  selected: boolean;
+  onToggleSelection: () => void;
 }) {
   const { models, painted } = recordModels(record);
   return (
-    <article className={record.pinned ? "pt-card pinned" : "pt-card"} onClick={onClick}>
+    <article
+      className={`pt-card${record.pinned ? " pinned" : ""}${selected ? " selected" : ""}`}
+      onClick={selectionMode ? onToggleSelection : onClick}
+    >
       <button
         type="button"
         className={record.pinned ? "pt-pin-btn active" : "pt-pin-btn"}
@@ -134,6 +113,16 @@ function GalleryCard({
       >
         {record.pinned ? "★ pinned" : "☆ pin"}
       </button>
+      {selectionMode && (
+        <button
+          type="button"
+          className={selected ? "pt-card-select-btn active" : "pt-card-select-btn"}
+          aria-pressed={selected}
+          onClick={(event) => { event.stopPropagation(); onToggleSelection(); }}
+        >
+          {selected ? "✓ selected" : "select"}
+        </button>
+      )}
       <div className="pt-card-img-wrap">
         {record.imageBase64 ? (
           <img src={record.imageBase64} alt={record.name} className="pt-card-img" />
@@ -172,7 +161,7 @@ function GalleryCard({
           })}
         </p>
       </div>
-      <span className="pt-card-arrow">→</span>
+      {!selectionMode && <span className="pt-card-arrow">→</span>}
     </article>
   );
 }
@@ -401,14 +390,105 @@ function DetailView({
 
 // ── Editor Form ───────────────────────────────────────────────────────────────
 
+function SuggestionInput({
+  id,
+  value,
+  suggestions,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  suggestions: string[];
+  placeholder: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listId = `${id}-suggestions`;
+  const query = value.trim().toLocaleLowerCase();
+  const matches = suggestions.filter((suggestion) =>
+    suggestion.toLocaleLowerCase().includes(query) &&
+    suggestion.toLocaleLowerCase() !== query
+  );
+
+  function choose(suggestion: string) {
+    onChange(suggestion);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" && matches.length > 0) {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => (index + 1) % matches.length);
+    } else if (event.key === "ArrowUp" && matches.length > 0) {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((index) => index <= 0 ? matches.length - 1 : index - 1);
+    } else if (event.key === "Enter" && open && activeIndex >= 0 && matches[activeIndex]) {
+      event.preventDefault();
+      choose(matches[activeIndex]);
+    } else if (event.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+    }
+  }
+
+  return (
+    <div className="pt-suggestion-wrap">
+      <input
+        id={id}
+        className="pt-input"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open && matches.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          setOpen(true);
+          setActiveIndex(-1);
+        }}
+        onFocus={() => { setOpen(true); setActiveIndex(-1); }}
+        onBlur={() => { setOpen(false); setActiveIndex(-1); }}
+        onKeyDown={handleKeyDown}
+      />
+      {open && matches.length > 0 && (
+        <div className="pt-suggestion-list" id={listId} role="listbox">
+          {matches.map((suggestion, index) => (
+            <div
+              key={suggestion}
+              id={`${listId}-${index}`}
+              className={activeIndex === index ? "pt-suggestion-option active" : "pt-suggestion-option"}
+              role="option"
+              aria-selected={activeIndex === index}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => choose(suggestion)}
+            >
+              {suggestion}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function EditorForm({
   initial,
+  factionSuggestions,
   groupSuggestions,
   reusableRecipes,
   onSave,
   onCancel,
 }: {
   initial?: MiniatureRecord;
+  factionSuggestions: string[];
   groupSuggestions: string[];
   reusableRecipes: MiniatureRecord[];
   onSave: (record: MiniatureRecord) => void;
@@ -679,7 +759,7 @@ function EditorForm({
 
           <div className="pt-field-group">
             <div className="pt-field-label-row">
-              <label className="pt-label">Faction</label>
+              <label className="pt-label" htmlFor="pt-miniature-faction">Faction</label>
               <button
                 type="button"
                 className={noFaction ? "pt-io-btn active" : "pt-io-btn"}
@@ -693,32 +773,30 @@ function EditorForm({
               </button>
             </div>
             {!noFaction && (
-              <input
-                className="pt-input"
-                placeholder="e.g. Ultramarines, Death Guard…"
+              <SuggestionInput
+                id="pt-miniature-faction"
                 value={faction}
-                onChange={(e) => setFaction(e.target.value)}
+                suggestions={factionSuggestions}
+                placeholder="e.g. Ultramarines, Death Guard…"
+                onChange={setFaction}
               />
             )}
             {noFaction && (
               <p className="pt-field-hint">This miniature will be saved without a faction.</p>
             )}
+            {!noFaction && <p className="pt-field-hint">Choose an existing faction or type a new one.</p>}
           </div>
 
           <div className="pt-field-group">
             <label className="pt-label" htmlFor="pt-miniature-group">Group</label>
-            <input
+            <SuggestionInput
               id="pt-miniature-group"
-              className="pt-input"
-              list="pt-miniature-groups"
-              placeholder="e.g. Project 2026, Army box, Commission…"
               value={group}
-              onChange={(e) => setGroup(e.target.value)}
+              suggestions={groupSuggestions}
+              placeholder="e.g. Project 2026, Army box, Commission…"
+              onChange={setGroup}
             />
-            <datalist id="pt-miniature-groups">
-              {groupSuggestions.map((value) => <option key={value} value={value} />)}
-            </datalist>
-            <p className="pt-field-hint">Optional. Use groups for projects, commissions, army boxes or any collection you want to filter.</p>
+            <p className="pt-field-hint">Optional. Choose an existing group or type a new one for projects, commissions, army boxes or other collections.</p>
           </div>
 
           <label className="pt-checkbox-row">
@@ -949,6 +1027,16 @@ type View =
   | { type: "detail"; id: string }
   | { type: "editor"; id: string | null };
 
+const STAGE_SORT_OPTIONS = [
+  { value: "stage-built", stage: "built", label: "Built progress" },
+  { value: "stage-primed", stage: "primed", label: "Primed progress" },
+  { value: "stage-based", stage: "based", label: "Based progress" },
+  { value: "stage-painted", stage: "painted", label: "Battle Ready progress" },
+  { value: "stage-finished", stage: "finished", label: "Finished progress" },
+] as const;
+
+type SortOption = "name-asc" | "name-desc" | "faction" | "newest" | (typeof STAGE_SORT_OPTIONS)[number]["value"];
+
 /** Match a paint row against the gallery search text. */
 function matchesPaint(paint: PaintEntry, q: string): boolean {
   return (
@@ -960,22 +1048,55 @@ function matchesPaint(paint: PaintEntry, q: string): boolean {
 
 export default function PaintTracker() {
   const navigate = useNavigate();
-  const [records, setRecords] = useState<MiniatureRecord[]>(loadRecords);
-  // ?mini=<id> opens that miniature (used by the inventory's "Used in" links).
-  const [view, setView] = useState<View>(() => {
-    const id = new URLSearchParams(window.location.search).get("mini");
-    return id && records.some((r) => r.id === id) ? { type: "detail", id } : { type: "gallery" };
-  });
+  const [records, setRecords] = useState<MiniatureRecord[]>([]);
+  const [recordsReady, setRecordsReady] = useState(false);
+  const [view, setView] = useState<View>({ type: "gallery" });
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
   const [factionFilter, setFactionFilter] = useState("");
   const [groupFilter, setGroupFilter] = useState("");
-  const [sortOption, setSortOption] = useState<"name-asc" | "name-desc" | "faction" | "newest">("name-asc");
+  const [stageFilter, setStageFilter] = useState<StageId | null>(null);
+  const [sortOption, setSortOption] = useState<SortOption>("name-asc");
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedRecordIds, setSelectedRecordIds] = useState<Set<string>>(() => new Set());
+  const [bulkGroup, setBulkGroup] = useState("");
   const [storageError, setStorageError] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    let active = true;
+    void getPaintRecords<MiniatureRecord>().then((stored) => {
+      const loaded = stored.map((record) => {
+        const oldRecord = record as MiniatureRecord & { paints?: PaintCollection["paints"] };
+        if (!oldRecord.collections && oldRecord.paints) {
+          return {
+            ...oldRecord,
+            collections: [{ id: crypto.randomUUID(), name: "Paint Recipe", paints: oldRecord.paints }],
+          };
+        }
+        return oldRecord;
+      });
+      if (!active) return;
+      setRecords(loaded);
+      const miniId = new URLSearchParams(window.location.search).get("mini");
+      setView(miniId && loaded.some((record) => record.id === miniId) ? { type: "detail", id: miniId } : { type: "gallery" });
+      setRecordsReady(true);
+    }).catch((error: unknown) => {
+      if (active) setStorageError(paintStorageError(error));
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!recordsReady) return;
+    void savePaintRecords(records).then(() => setStorageError("")).catch((error: unknown) => {
+      setStorageError(paintStorageError(error));
+    });
+  }, [records, recordsReady]);
+
   // Export a versioned JSON backup that can be restored by the import control.
   function exportAllRecords() {
+    if (!recordsReady) return;
     const data = { version: 1, exportedAt: new Date().toISOString(), records };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -988,6 +1109,7 @@ export default function PaintTracker() {
 
   // Import only records whose IDs are not already in the local library.
   function importRecords(file: File) {
+    if (!recordsReady) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
@@ -1005,10 +1127,6 @@ export default function PaintTracker() {
     };
     reader.readAsText(file);
   }
-
-  useEffect(() => {
-    setStorageError(saveRecords(records) ?? "");
-  }, [records]);
 
   // Every change to a mini's painted count is logged for the goal and the weekly chart.
   // A new mini isn't: it's often one painted long ago being added to the library.
@@ -1048,6 +1166,51 @@ export default function PaintTracker() {
     setView({ type: "gallery" });
   }
 
+  function toggleSelectionMode() {
+    setSelectionMode((current) => !current);
+    setSelectedRecordIds(new Set());
+    setBulkGroup("");
+  }
+
+  function toggleRecordSelection(id: string) {
+    setSelectedRecordIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleVisibleSelection() {
+    const visibleIds = filteredRecords.map((record) => record.id);
+    const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedRecordIds.has(id));
+    setSelectedRecordIds((current) => {
+      const next = new Set(current);
+      visibleIds.forEach((id) => {
+        if (allVisibleSelected) next.delete(id);
+        else next.add(id);
+      });
+      return next;
+    });
+  }
+
+  function assignSelectedToGroup() {
+    const group = bulkGroup.trim();
+    if (!group || selectedRecordIds.size === 0) return;
+    setRecords((current) =>
+      current.map((record) => selectedRecordIds.has(record.id) ? { ...record, group } : record)
+    );
+    setSelectedRecordIds(new Set());
+    setBulkGroup("");
+  }
+
+  function deleteSelectedRecords() {
+    const count = selectedRecordIds.size;
+    if (count === 0) return;
+    setRecords((current) => current.filter((record) => !selectedRecordIds.has(record.id)));
+    setSelectedRecordIds(new Set());
+  }
+
   function handleDuplicate(id: string) {
     const recordToDuplicate = records.find((r) => r.id === id);
     if (!recordToDuplicate) return;
@@ -1067,6 +1230,7 @@ export default function PaintTracker() {
 
   const q = searchQuery.trim().toLowerCase();
   const progress = collectionProgress(records);
+  const activeStage = stageFilter;
   const factionOptions = [...new Set(records.map((r) => r.faction?.trim()).filter((value): value is string => !!value))]
     .sort((a, b) => a.localeCompare(b));
   const hasFactionlessRecords = records.some((r) => !r.faction?.trim());
@@ -1083,6 +1247,7 @@ export default function PaintTracker() {
     : records
   )
     .filter((r) => !typeFilter || (r.unitType || "Other") === typeFilter)
+    .filter((r) => !stageFilter || stageProgressRatio(r, stageFilter) === 1)
     .filter((r) => {
       if (!factionFilter) return true;
       if (factionFilter === "__no_faction__") return !r.faction?.trim();
@@ -1097,6 +1262,11 @@ export default function PaintTracker() {
       const pinnedSort = Number(!!b.pinned) - Number(!!a.pinned);
       if (pinnedSort !== 0) return pinnedSort;
 
+      const stageSort = STAGE_SORT_OPTIONS.find((option) => option.value === sortOption);
+      if (stageSort) {
+        return stageProgressRatio(b, stageSort.stage) - stageProgressRatio(a, stageSort.stage) ||
+          (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
+      }
       if (sortOption === "name-desc") {
         return (b.name || "").localeCompare(a.name || "", undefined, { sensitivity: "base" });
       }
@@ -1111,6 +1281,8 @@ export default function PaintTracker() {
       }
       return (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
     });
+  const allVisibleSelected = filteredRecords.length > 0 &&
+    filteredRecords.every((record) => selectedRecordIds.has(record.id));
 
   return (
     <div className="pt-page">
@@ -1167,13 +1339,15 @@ export default function PaintTracker() {
               <select
                 className="pt-input"
                 value={sortOption}
-                onChange={(e) => setSortOption(e.target.value as "name-asc" | "name-desc" | "faction" | "newest")}
+                onChange={(e) => setSortOption(e.target.value as SortOption)}
                 aria-label="Sort miniatures"
+                title="Stage sorts put the highest percentage of models first"
               >
                 <option value="name-asc">Name A-Z</option>
                 <option value="name-desc">Name Z-A</option>
                 <option value="faction">Faction A-Z</option>
                 <option value="newest">Recently added</option>
+                {STAGE_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
               {(factionFilter || groupFilter) && (
                 <button
@@ -1197,6 +1371,14 @@ export default function PaintTracker() {
               />
               <button className="pt-io-btn" onClick={() => importRef.current?.click()}>Import ↑</button>
               <button
+                type="button"
+                className={selectionMode ? "pt-io-btn pt-selection-toggle active" : "pt-io-btn pt-selection-toggle"}
+                aria-pressed={selectionMode}
+                onClick={toggleSelectionMode}
+              >
+                {selectionMode ? "Cancel selection" : "Select"}
+              </button>
+              <button
                 className="pt-new-btn"
                 onClick={() => setView({ type: "editor", id: null })}
               >
@@ -1204,6 +1386,52 @@ export default function PaintTracker() {
               </button>
             </div>
           </div>
+
+          {selectionMode && (
+            <div className="pt-bulk-actions">
+              <div className="pt-bulk-selection">
+                <span aria-live="polite">{selectedRecordIds.size} selected</span>
+                <button
+                  type="button"
+                  className="pt-io-btn"
+                  disabled={filteredRecords.length === 0}
+                  onClick={toggleVisibleSelection}
+                >
+                  {allVisibleSelected ? "Deselect visible" : "Select visible"}
+                </button>
+              </div>
+              <div className="pt-bulk-controls">
+                <label className="pt-bulk-label" htmlFor="pt-bulk-group">Group selected</label>
+                <input
+                  id="pt-bulk-group"
+                  className="pt-input"
+                  list="pt-bulk-group-options"
+                  value={bulkGroup}
+                  placeholder="Choose or enter a group"
+                  onChange={(event) => setBulkGroup(event.target.value)}
+                />
+                <datalist id="pt-bulk-group-options">
+                  {groupOptions.map((group) => <option key={group} value={group} />)}
+                </datalist>
+                <span className="pt-bulk-help">Replaces the current group on selected entries.</span>
+                <button
+                  type="button"
+                  className="pt-io-btn"
+                  disabled={selectedRecordIds.size === 0 || !bulkGroup.trim()}
+                  onClick={assignSelectedToGroup}
+                >
+                  Assign group
+                </button>
+                <ConfirmButton
+                  className="pt-delete-btn"
+                  label="Delete selected"
+                  confirmLabel={`Confirm deleting ${selectedRecordIds.size} miniature${selectedRecordIds.size === 1 ? "" : "s"}`}
+                  disabled={selectedRecordIds.size === 0}
+                  onConfirm={deleteSelectedRecords}
+                />
+              </div>
+            </div>
+          )}
 
           {records.length > 0 && (
             <section className="pt-progress-panel" aria-label="Painting progress">
@@ -1215,7 +1443,16 @@ export default function PaintTracker() {
                 <p className="pt-progress-sub">
                   {progress.total.unitsDone} of {progress.total.units} unit{progress.total.units !== 1 ? "s" : ""} finished
                 </p>
-                <StageBar counts={progress.stages} models={progress.total.models} legend />
+                <StageBar
+                  counts={progress.stages}
+                  models={progress.total.models}
+                  legend
+                  activeStage={activeStage}
+                  onStageSelect={(stage) => {
+                    setStageFilter((current) => current === stage ? null : stage);
+                  }}
+                />
+                <p className="pt-progress-sub">Click a stage total to show only miniatures where every model has reached that stage.</p>
               </div>
               <div className="pt-progress-types">
                 {progress.byType.map((t) => (
@@ -1250,7 +1487,11 @@ export default function PaintTracker() {
             <div className="pt-empty">
               <p className="pt-empty-title">No results</p>
               <p className="pt-empty-sub">
-                {q ? `No ${typeFilter ? `${typeFilter} ` : ""}miniatures match "${searchQuery}".` : `No ${typeFilter} miniatures yet.`}
+                {stageFilter
+                  ? `No miniatures have every model at the ${STAGE_SORT_OPTIONS.find((option) => option.stage === stageFilter)?.label.replace(" progress", "")} stage.`
+                  : q
+                    ? `No ${typeFilter ? `${typeFilter} ` : ""}miniatures match "${searchQuery}".`
+                    : `No ${typeFilter} miniatures yet.`}
               </p>
             </div>
           ) : (
@@ -1261,6 +1502,9 @@ export default function PaintTracker() {
                   record={r}
                   onClick={() => setView({ type: "detail", id: r.id })}
                   onTogglePin={() => togglePin(r.id)}
+                  selectionMode={selectionMode}
+                  selected={selectedRecordIds.has(r.id)}
+                  onToggleSelection={() => toggleRecordSelection(r.id)}
                 />
               ))}
             </section>
@@ -1283,6 +1527,7 @@ export default function PaintTracker() {
       {view.type === "editor" && (
         <EditorForm
           initial={view.id ? currentRecord : undefined}
+          factionSuggestions={factionOptions}
           groupSuggestions={groupOptions}
           reusableRecipes={records.filter((record) => record.recipeOnly && record.id !== view.id)}
           onSave={handleSave}

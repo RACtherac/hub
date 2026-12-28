@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "../components/styles/paint-tracker.css";
 import ShoppingList from "../components/PaintInventory/ShoppingList";
 import { INVENTORY_KEY, loadInventory, loadMiniatures, paintUsage, type InventoryPaint as InventoryEntry, type PaintUse } from "../utils/paintInventory";
+import { paintStorageError, subscribeToPaintRecords } from "../utils/paintTrackerStorage";
 
 function saveInventory(items: InventoryEntry[]) {
   localStorage.setItem(INVENTORY_KEY, JSON.stringify(items));
@@ -17,7 +18,8 @@ export default function PaintInventory() {
   const colorRef = useRef<HTMLInputElement | null>(null);
   const brandRef = useRef<HTMLInputElement | null>(null);
   const [newCategory, setNewCategory] = useState<string>("base");
-  const [miniatures] = useState(loadMiniatures);
+  const [miniatures, setMiniatures] = useState<Awaited<ReturnType<typeof loadMiniatures>>>([]);
+  const [miniaturesError, setMiniaturesError] = useState("");
   const usage = useMemo(() => paintUsage(items, miniatures), [items, miniatures]);
   const [tab, setTab] = useState<"inventory" | "shopping">(() => (new URLSearchParams(window.location.search).get("tab") === "shopping" ? "shopping" : "inventory"));
   const lowCount = items.filter((it) => it.low).length;
@@ -25,6 +27,28 @@ export default function PaintInventory() {
   useEffect(() => {
     saveInventory(items);
   }, [items]);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void loadMiniatures().then((next) => {
+        if (active) {
+          setMiniatures(next);
+          setMiniaturesError("");
+        }
+      }).catch((error: unknown) => {
+        if (active) setMiniaturesError(paintStorageError(error));
+      });
+    };
+    refresh();
+    const unsubscribe = subscribeToPaintRecords(refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
 
   function addItem() {
     const color = colorRef.current?.value?.trim() || "";
@@ -77,6 +101,7 @@ export default function PaintInventory() {
 
   return (
     <div className="pt-page">
+      {miniaturesError && <div className="pt-storage-error" role="alert">{miniaturesError}</div>}
       <div className="pt-topbar">
         <button className="pt-topbar-back" onClick={() => navigate(-1)}>
           ← back

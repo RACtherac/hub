@@ -57,6 +57,7 @@ export function createPerson(): FamilyMember {
         stepParents: [],
         stepChildren: [],
         stepSiblings: [],
+        familyFriends: [],
 
         created: now,
         updated: now,
@@ -131,6 +132,7 @@ const RELATION_KEYS = [
     "stepParents",
     "stepChildren",
     "stepSiblings",
+    "familyFriends",
 ] as const;
 
 export function deletePerson(
@@ -269,7 +271,7 @@ export function disconnectRelationship(
     tree: FamilyTreeData,
     sourceId: string,
     targetId: string,
-    relationType: "parent" | "child" | "spouse" | "ex-spouse" | "sibling" | "cousin"
+    relationType: "parent" | "child" | "spouse" | "ex-spouse" | "sibling" | "cousin" | "family-friend"
 ): FamilyTreeData {
     const members = tree.members.map((member) => {
         if (member.id === sourceId) {
@@ -298,6 +300,11 @@ export function disconnectRelationship(
                     return {
                         ...member,
                         cousins: member.cousins.filter((id) => id !== targetId),
+                    };
+                case "family-friend":
+                    return {
+                        ...member,
+                        familyFriends: member.familyFriends.filter((id) => id !== targetId),
                     };
                 default:
                     return {
@@ -333,6 +340,11 @@ export function disconnectRelationship(
                     return {
                         ...member,
                         cousins: member.cousins.filter((id) => id !== sourceId),
+                    };
+                case "family-friend":
+                    return {
+                        ...member,
+                        familyFriends: member.familyFriends.filter((id) => id !== sourceId),
                     };
                 default:
                     return {
@@ -490,6 +502,7 @@ export const RELATIONSHIP_TYPES: { value: RelationshipType; label: string }[] = 
     { value: "step-parent", label: "Step-parent" },
     { value: "step-child", label: "Step-child" },
     { value: "step-sibling", label: "Step-sibling" },
+    { value: "family-friend", label: "Family friend" },
 ];
 
 // How `other` is related to `member` ("parent" means other is member's
@@ -504,6 +517,7 @@ export function relationBetween(member: FamilyMember, otherId: string): Relation
     if (member.stepParents.includes(otherId)) return "step-parent";
     if (member.stepChildren.includes(otherId)) return "step-child";
     if (member.stepSiblings.includes(otherId)) return "step-sibling";
+    if (member.familyFriends.includes(otherId)) return "family-friend";
     return null;
 }
 
@@ -603,6 +617,7 @@ export function connectRelation(
         return { tree: linkBothWays(cleared, childId, "stepParents", parentId, "stepChildren") };
     }
     if (type === "step-sibling") return { tree: linkBothWays(cleared, memberId, "stepSiblings", targetId, "stepSiblings") };
+    if (type === "family-friend") return { tree: linkBothWays(cleared, memberId, "familyFriends", targetId, "familyFriends") };
 
     switch (type) {
         case "spouse": return { tree: connectSpouses(cleared, memberId, targetId) };
@@ -613,8 +628,7 @@ export function connectRelation(
 }
 
 // Makes a new person and links them to `memberId` as their `type`. A new
-// child also gets the member's current spouse as a parent, and a new sibling
-// gets the member's parents.
+// sibling also gets the member's parents.
 export function addRelative(
     tree: FamilyTreeData,
     memberId: string,
@@ -628,9 +642,6 @@ export function addRelative(
     let next = addPerson(tree, person);
     next = connectRelation(next, memberId, person.id, type).tree;
 
-    if (member && type === "child" && member.spouses.length === 1) {
-        next = connectParentChild(next, member.spouses[0], person.id);
-    }
     if (member && type === "sibling") {
         member.parents.forEach((parentId) => {
             next = connectParentChild(next, parentId, person.id);
@@ -1143,6 +1154,7 @@ const MIRRORED_RELATIONS: [typeof RELATION_KEYS[number], typeof RELATION_KEYS[nu
     ["stepParents", "stepChildren"],
     ["stepChildren", "stepParents"],
     ["stepSiblings", "stepSiblings"],
+    ["familyFriends", "familyFriends"],
 ];
 
 // Only plain hex colours are accepted, since the value ends up in the SVG.

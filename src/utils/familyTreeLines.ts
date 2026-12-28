@@ -27,7 +27,7 @@ export interface CardBox {
     height: number;
 }
 
-export type ConnectionType = "parent" | "spouse" | "ex-spouse" | "sibling" | "cousin" | "step-parent" | "step-sibling";
+export type ConnectionType = "parent" | "spouse" | "ex-spouse" | "sibling" | "cousin" | "step-parent" | "step-sibling" | "family-friend";
 
 // "classic": straight lines and buses like a paper tree.
 // "curved": a smooth curve from the parents to each child, with an arrowhead,
@@ -443,6 +443,15 @@ export function buildConnectionPaths(
         });
     }
     visible.forEach(member => {
+        member.familyFriends.forEach(friendId => {
+            if (member.id >= friendId || !boxes[friendId]) return;
+            lines.push({
+                id: `${member.id}-family-friend-${friendId}`,
+                d: bracket(boxes[member.id], boxes[friendId], SIBLING_BRACKET_RISE),
+                type: "family-friend",
+            });
+        });
+
         if (siblingLines === "unlinked") member.siblings.forEach(siblingId => {
             const sibling = members.find(m => m.id === siblingId);
             if (member.id >= siblingId || !sibling || !boxes[siblingId]) return;

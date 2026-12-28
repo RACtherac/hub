@@ -186,7 +186,7 @@ test("deletePerson removes every reference to the deleted person", () => {
 
     assert.ok(!updated.members.some(m => m.id === a.id));
     for (const member of updated.members) {
-        for (const key of ["parents", "children", "spouses", "exSpouses", "siblings", "cousins"] as const) {
+        for (const key of ["parents", "children", "spouses", "exSpouses", "siblings", "cousins", "familyFriends"] as const) {
             assert.ok(!member[key].includes(a.id), `${member.firstName}.${key} still has A`);
         }
     }
@@ -278,6 +278,21 @@ test("connectRelation keeps one link per pair, replacing the old one", () => {
     assert.ok(!b2.siblings.includes(a.id));
 });
 
+test("family-friend links are two-way and replace the previous relationship", () => {
+    const a = person("A");
+    const b = person("B");
+    let tree: FamilyTreeData = { members: [a, b] };
+    tree = connectRelation(tree, a.id, b.id, "family-friend").tree;
+
+    assert.deepEqual(tree.members.find(m => m.id === a.id)!.familyFriends, [b.id]);
+    assert.deepEqual(tree.members.find(m => m.id === b.id)!.familyFriends, [a.id]);
+    assert.equal(relationBetween(tree.members.find(m => m.id === a.id)!, b.id), "family-friend");
+
+    tree = connectRelation(tree, a.id, b.id, "sibling").tree;
+    assert.deepEqual(tree.members.find(m => m.id === a.id)!.familyFriends, []);
+    assert.deepEqual(tree.members.find(m => m.id === b.id)!.familyFriends, []);
+});
+
 test("connectRelation refuses to make someone their own ancestor", () => {
     const { tree, g1, a1 } = cousinTree();
     const result = connectRelation(tree, g1.id, a1.id, "parent");
@@ -296,11 +311,12 @@ test("connectRelation turns a spouse into a child cleanly", () => {
     assert.ok(!parent.spouses.includes(g2.id));
 });
 
-test("addRelative links a new child to both members of a couple", () => {
+test("addRelative does not assume a spouse is the new child's parent", () => {
     const { tree, g1, g2 } = cousinTree();
     const { tree: next, person } = addRelative(tree, g1.id, "child");
 
-    assert.deepEqual([...person.parents].sort(), [g1.id, g2.id].sort());
+    assert.deepEqual(person.parents, [g1.id]);
+    assert.ok(!person.parents.includes(g2.id));
     assert.equal(person.lastName, g1.lastName);
     assert.equal(next.members.length, tree.members.length + 1);
 });
@@ -528,6 +544,18 @@ test("saved step links are made two-way on load, and older saves get empty lists
             { id: "b", firstName: "B" },
             { id: "m", firstName: "M" },
         ],
+    });
+
+    test("saved family-friend links are made two-way and older saves get empty lists", () => {
+        const tree = normalizeTree({
+            members: [
+                { id: "a", firstName: "A", familyFriends: ["b"] },
+                { id: "b", firstName: "B" },
+            ],
+        });
+
+        assert.deepEqual(tree.members.find(m => m.id === "a")!.familyFriends, ["b"]);
+        assert.deepEqual(tree.members.find(m => m.id === "b")!.familyFriends, ["a"]);
     });
     const [a, b, m] = tree.members;
     assert.deepEqual(a.stepParents, ["m"]);

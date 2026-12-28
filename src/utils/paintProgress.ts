@@ -1,7 +1,8 @@
 // How far along the painting is: per Paint Tracker mini, across the whole collection,
 // and for an army in the army builder (a unit links to a mini by name or by hand).
 
-import { findMatchingMini, PAINT_RECORDS_KEY, type CustomImages } from "./customImages";
+import { findMatchingMini, type CustomImages } from "./customImages";
+import { getPaintRecords } from "./paintTrackerStorage";
 
 export const UNIT_TYPES = [
     "Character", "Battleline", "Infantry", "Vehicle", "Monster",
@@ -75,6 +76,12 @@ export function recordModels(record: Pick<ProgressRecord, "recipeOnly" | "modelC
     return { models, painted: recordStages(record).painted };
 }
 
+/** A mini's proportion of models that reached one stage; recipe-only entries have no stage progress. */
+export function stageProgressRatio(record: ProgressRecord, stage: StageId): number {
+    if (record.recipeOnly) return 0;
+    return recordStages(record)[stage] / recordModels(record).models;
+}
+
 function add(total: Progress, models: number, painted: number) {
     total.models += models;
     total.painted += painted;
@@ -105,22 +112,17 @@ export function collectionProgress(records: ProgressRecord[]): { total: Progress
 }
 
 /** Every Paint Tracker record, photo or not. */
-export function loadProgressRecords(): ProgressRecord[] {
-    try {
-        const raw: unknown = JSON.parse(localStorage.getItem(PAINT_RECORDS_KEY) || "[]");
-        if (!Array.isArray(raw)) return [];
-        return raw
-            .filter((r) => r && typeof r.id === "string")
-            .map((r) => ({
-                id: r.id, name: String(r.name ?? ""), faction: String(r.faction ?? ""),
-                unitType: typeof r.unitType === "string" ? r.unitType : undefined,
-                recipeOnly: r.recipeOnly === true,
-                modelCount: typeof r.modelCount === "number" ? r.modelCount : undefined,
-                modelsPainted: typeof r.modelsPainted === "number" ? r.modelsPainted : undefined,
-            }));
-    } catch {
-        return [];
-    }
+export async function loadProgressRecords(): Promise<ProgressRecord[]> {
+    const raw = await getPaintRecords<Record<string, unknown>>();
+    return raw
+        .filter((r) => typeof r.id === "string")
+        .map((r) => ({
+            id: String(r.id), name: String(r.name ?? ""), faction: String(r.faction ?? ""),
+            unitType: typeof r.unitType === "string" ? r.unitType : undefined,
+            recipeOnly: r.recipeOnly === true,
+            modelCount: typeof r.modelCount === "number" ? r.modelCount : undefined,
+            modelsPainted: typeof r.modelsPainted === "number" ? r.modelsPainted : undefined,
+        }));
 }
 
 /** A unit or character in the army, with how many models it fields. */

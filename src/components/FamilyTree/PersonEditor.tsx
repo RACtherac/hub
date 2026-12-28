@@ -14,6 +14,7 @@ import {
     relationBetween,
     sortPeople,
 } from "../../utils/FamilyTreeUtils";
+import ConfirmButton from "../DmScreen/ConfirmButton";
 import Menu from "./Menu";
 
 const LINE_COLOR_PRESETS = ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#38d9a9", "#da77f2", "#f783ac"];
@@ -25,9 +26,16 @@ interface PersonEditorProps {
     // A resized JPEG data URL, or undefined to remove the photo.
     onPhoto: (image: string | undefined) => void;
     // Returns an error to show, or null when it worked.
-    onConnect: (targetId: string, type: RelationshipType) => string | null;
+    onConnect: (
+        targetId: string,
+        type: RelationshipType,
+        options?: { linkParentsAsSpouses?: boolean; alsoAddAsParent?: boolean }
+    ) => string | null;
     onDisconnect: (targetId: string) => void;
-    onAddRelative: (type: RelationshipType) => void;
+    onAddRelative: (
+        type: RelationshipType,
+        options?: { linkParentsAsSpouses?: boolean; alsoAddAsParent?: boolean }
+    ) => void;
     onSelect: (id: string) => void;
     onCenter: () => void;
     onDelete: () => void;
@@ -35,6 +43,13 @@ interface PersonEditorProps {
 }
 
 const relationLabel = (type: RelationshipType) => RELATIONSHIP_TYPES.find(t => t.value === type)?.label ?? type;
+
+type PendingRelationshipChoice =
+    | { kind: "new-parent" }
+    | { kind: "new-spouse" }
+    | { kind: "new-child" }
+    | { kind: "connect-spouse"; targetId: string }
+    | { kind: "second-parent"; targetId: string; type: "parent" | "child" };
 
 // Everything someone worked as, oldest first, with how long each lasted.
 // Pinned jobs show on their card.
@@ -124,6 +139,7 @@ export default function PersonEditor(props: PersonEditorProps) {
     const [newType, setNewType] = useState<RelationshipType>("parent");
     const [newTarget, setNewTarget] = useState("");
     const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+    const [pendingRelationshipChoice, setPendingRelationshipChoice] = useState<PendingRelationshipChoice | null>(null);
     const [photoError, setPhotoError] = useState<string | null>(null);
     const [photoBusy, setPhotoBusy] = useState(false);
     const [photoDragOver, setPhotoDragOver] = useState(false);
@@ -134,6 +150,7 @@ export default function PersonEditor(props: PersonEditorProps) {
         setShownId(person?.id ?? null);
         setNewTarget("");
         setMessage(null);
+        setPendingRelationshipChoice(null);
         setPhotoError(null);
     }
 
@@ -187,20 +204,114 @@ export default function PersonEditor(props: PersonEditorProps) {
         return other && !relationBetween(person, id) ? [{ other, label }] : [];
     });
 
-    const connect = () => {
-        if (!newTarget) return;
-        const error = props.onConnect(newTarget, newType);
-        const target = byId.get(newTarget);
+    const finishConnect = (
+        targetId: string,
+        type: RelationshipType,
+        options?: { linkParentsAsSpouses?: boolean; alsoAddAsParent?: boolean }
+    ) => {
+        const error = props.onConnect(targetId, type, options);
+        const target = byId.get(targetId);
         setMessage(error
             ? { text: error, error: true }
-            : { text: `${getFullName(target!) || "They"} added as ${relationLabel(newType).toLowerCase()}.`, error: false });
+            : { text: `${getFullName(target!) || "They"} added as ${relationLabel(type).toLowerCase()}.`, error: false });
         if (!error) setNewTarget("");
     };
 
-    const changeType = (targetId: string, type: RelationshipType) => {
-        const error = props.onConnect(targetId, type);
-        setMessage(error ? { text: error, error: true } : null);
+    const requestConnect = (targetId: string, type: RelationshipType) => {
+        if (type === "spouse" && person.children.length > 0 && !person.spouses.includes(targetId)) {
+            setPendingRelationshipChoice({ kind: "connect-spouse", targetId });
+            return;
+        }
+        if (type === "parent" || type === "child") {
+            const child = type === "parent" ? person : byId.get(targetId);
+            const newParentId = type === "parent" ? targetId : person.id;
+            if (child && child.parents.length === 1 && !child.parents.includes(newParentId)) {
+                setPendingRelationshipChoice({ kind: "second-parent", targetId, type });
+                return;
+            }
+        }
+        finishConnect(targetId, type);
     };
+
+    const requestAddRelative = (type: RelationshipType) => {
+        if (type === "parent" && person.parents.length === 1) {
+            setPendingRelationshipChoice({ kind: "new-parent" });
+        } else if (type === "spouse" && person.children.length > 0) {
+            setPendingRelationshipChoice({ kind: "new-spouse" });
+        } else if (type === "child" && person.spouses.length === 1) {
+            setPendingRelationshipChoice({ kind: "new-child" });
+        } else {
+            props.onAddRelative(type);
+        }
+    };
+
+    const connect = () => {
+        if (newTarget) requestConnect(newTarget, newType);
+    };
+
+    const changeType = (targetId: string, type: RelationshipType) => {
+        requestConnect(targetId, type);
+    };
+
+    const resolveRelationshipChoice = (connectRelatedAsParents: boolean) => {
+        const pending = pendingRelationshipChoice;
+        if (!pending) return;
+        setPendingRelationshipChoice(null);
+
+        if (pending.kind === "second-parent") {
+            finishConnect(pending.targetId, pending.type, { linkParentsAsSpouses: connectRelatedAsParents });
+        } else if (pending.kind === "connect-spouse") {
+            finishConnect(pending.targetId, "spouse", { alsoAddAsParent: connectRelatedAsParents });
+        } else if (pending.kind === "new-parent") {
+            props.onAddRelative("parent", { linkParentsAsSpouses: connectRelatedAsParents });
+        } else if (pending.kind === "new-spouse") {
+            props.onAddRelative("spouse", { alsoAddAsParent: connectRelatedAsParents });
+        } else {
+            props.onAddRelative("child", { alsoAddAsParent: connectRelatedAsParents });
+        }
+    };
+
+    const relationshipQuestion = pendingRelationshipChoice?.kind === "new-parent"
+        ? {
+            prompt: `Should the new parent and ${getFullName(byId.get(person.parents[0])!) || "the existing parent"} also be linked as spouses?`,
+            yes: "Link as spouses",
+            no: "Keep separate",
+        }
+        : pendingRelationshipChoice?.kind === "new-spouse"
+            ? {
+                prompt: `Should the new spouse also be added as a parent to ${person.children.length} existing child${person.children.length === 1 ? "" : "ren"}? Otherwise, they will be a step-parent.`,
+                yes: "Also add as parent",
+                no: "Step-parent only",
+            }
+            : pendingRelationshipChoice?.kind === "connect-spouse"
+                ? {
+                    prompt: `Should ${getFullName(byId.get(pendingRelationshipChoice.targetId)!) || "the spouse"} also be added as a parent to ${person.children.length} existing child${person.children.length === 1 ? "" : "ren"}? Otherwise, they will be a step-parent.`,
+                    yes: "Also add as parent",
+                    no: "Step-parent only",
+                }
+            : pendingRelationshipChoice?.kind === "new-child"
+                ? {
+                    prompt: `Should ${getFullName(byId.get(person.spouses[0])!) || "the spouse"} also be added as a parent of the new child?`,
+                    yes: "Add both parents",
+                    no: "Only add selected parent",
+                }
+                : pendingRelationshipChoice?.kind === "second-parent"
+                    ? (() => {
+                        const child = pendingRelationshipChoice.type === "parent"
+                            ? person
+                            : byId.get(pendingRelationshipChoice.targetId);
+                        const existingParent = child?.parents.find(id =>
+                            id !== (pendingRelationshipChoice.type === "parent" ? pendingRelationshipChoice.targetId : person.id)
+                        );
+                        const existingParentName = existingParent ? getFullName(byId.get(existingParent)!) : "the existing parent";
+                        const newParentName = getFullName(byId.get(pendingRelationshipChoice.targetId)!) || "the new parent";
+                        return {
+                            prompt: `Link ${existingParentName} and ${newParentName} as spouses too?`,
+                            yes: "Link as spouses",
+                            no: "Keep separate",
+                        };
+                    })()
+                    : null;
 
     return (
         <aside className="ft-editor">
@@ -217,7 +328,7 @@ export default function PersonEditor(props: PersonEditorProps) {
                         { heading: `New person linked to ${person.firstName || "them"}` },
                         ...RELATIONSHIP_TYPES.map(type => ({
                             label: `New ${type.label.toLowerCase()}`,
-                            onSelect: () => props.onAddRelative(type.value),
+                            onSelect: () => requestAddRelative(type.value),
                         })),
                     ]}
                 />
@@ -229,11 +340,46 @@ export default function PersonEditor(props: PersonEditorProps) {
                     entries={[
                         { label: "Center on tree", icon: "◎", onSelect: props.onCenter },
                         { label: "Close", icon: "✕", onSelect: props.onClose },
-                        { divider: true },
-                        { label: "Delete person", icon: "×", danger: true, onSelect: props.onDelete },
                     ]}
                 />
+                <ConfirmButton
+                    className="ft-small-button ft-delete-confirm"
+                    label="Delete"
+                    confirmLabel="Confirm?"
+                    confirmAriaLabel={`Confirm deleting ${name}; their relationship links will also be removed`}
+                    title={`Deleting ${name} also removes their relationship links.`}
+                    onConfirm={props.onDelete}
+                />
             </header>
+
+            {pendingRelationshipChoice && relationshipQuestion && (
+                <div className="ft-relationship-choice" role="group" aria-label="Confirm family relationships">
+                    <p>{relationshipQuestion.prompt}</p>
+                    <div className="ft-relationship-choice-actions">
+                        <button
+                            type="button"
+                            className="ft-small-button ft-small-button--primary"
+                            onClick={() => resolveRelationshipChoice(true)}
+                        >
+                            {relationshipQuestion.yes}
+                        </button>
+                        <button
+                            type="button"
+                            className="ft-small-button"
+                            onClick={() => resolveRelationshipChoice(false)}
+                        >
+                            {relationshipQuestion.no}
+                        </button>
+                        <button
+                            type="button"
+                            className="ft-link-button"
+                            onClick={() => setPendingRelationshipChoice(null)}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <div className="ft-editor-scroll">
                 <details className="ft-section" open>
@@ -391,10 +537,10 @@ export default function PersonEditor(props: PersonEditorProps) {
                     <div className="ft-connect">
                         <span className="ft-field-label">Link to someone already in the tree</span>
                         <div className="ft-connect-row">
-                            <select className="ft-input" value={newType} onChange={e => setNewType(e.target.value as RelationshipType)} aria-label="Relationship">
+                            <select className="ft-input" value={newType} onChange={e => setNewType(e.target.value as RelationshipType)} aria-label="Relationship" disabled={!!pendingRelationshipChoice}>
                                 {RELATIONSHIP_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                             </select>
-                            <select className="ft-input" value={newTarget} onChange={e => setNewTarget(e.target.value)} aria-label="Person">
+                            <select className="ft-input" value={newTarget} onChange={e => setNewTarget(e.target.value)} aria-label="Person" disabled={!!pendingRelationshipChoice}>
                                 <option value="">Choose person…</option>
                                 {others.map(other => {
                                     const current = relationBetween(person, other.id);
@@ -406,7 +552,7 @@ export default function PersonEditor(props: PersonEditorProps) {
                                 })}
                             </select>
                         </div>
-                        <button type="button" className="ft-small-button ft-small-button--primary" onClick={connect} disabled={!newTarget}>
+                        <button type="button" className="ft-small-button ft-small-button--primary" onClick={connect} disabled={!newTarget || !!pendingRelationshipChoice}>
                             Link as {relationLabel(newType).toLowerCase()}
                         </button>
                         {message && <p className={message.error ? "ft-error" : "ft-success"}>{message.text}</p>}
